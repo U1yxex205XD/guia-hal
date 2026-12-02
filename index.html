@@ -3,6 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#1f7a5a">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Guía HAL">
 <meta name="description" content="Guía interactiva del simulador de paciente HAL S3201 de Gaumard: modelo 3D, fichas por sistema con video, monitor animado y modo examen.">
 <title>HAL S3201 de estudio</title>
 <meta name="claude:viewport-fit-sides" content="cover">
@@ -116,6 +122,22 @@ select{font:inherit;color:var(--ink);background:var(--panel);border:1px solid va
 .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
 .ok{color:var(--accent);font-weight:600}.no{color:var(--bad);font-weight:600}
 details{margin-top:12px;font-size:13px}summary{cursor:pointer;color:var(--accent);font-weight:600}
+@media (max-width:420px){.tabs button{font-size:12px;padding:12px 4px}}
+.simops{display:grid;gap:8px;margin-top:14px}.simop{border-radius:8px;justify-content:flex-start;text-align:left;padding:10px 12px;font-size:14px}
+.pbar{height:6px;border-radius:3px;background:var(--line);margin-top:8px;overflow:hidden}.pbar i{display:block;height:100%;background:var(--accent);transition:width .3s}
+.steps{list-style:none;padding:0!important;counter-reset:st}.steps li{display:flex;gap:8px;align-items:flex-start;justify-content:space-between;border:1px solid var(--line);border-radius:8px;padding:8px 10px}
+.steps label{display:flex;gap:9px;align-items:flex-start;cursor:pointer;flex:1}.steps input{margin-top:4px;accent-color:var(--accent);width:16px;height:16px;flex:none}
+.steps input:checked+span{color:var(--muted);text-decoration:line-through}.steps .vh{font-size:11.5px;padding:3px 8px;flex:none}
+table.vt{border-collapse:collapse;width:100%;margin-top:10px;font-size:13px}.vt th,.vt td{border-bottom:1px solid var(--line);padding:7px 6px;text-align:left;vertical-align:top}
+.vt th{font:600 11px var(--f-mono);letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}.vt td.num{font-family:var(--f-mono);white-space:nowrap}
+@media (max-width:480px){.vt td.num{white-space:normal}}
+.rit{border:1px solid var(--line);border-radius:8px;padding:10px 12px;margin-top:10px}.rit p{margin-top:6px}.rith{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.strip{display:block;width:100%;height:70px;border-radius:6px;margin-top:8px}
+.gq{width:100%;box-sizing:border-box;font:inherit;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:8px 10px;margin-top:12px}
+.glos dt{font-weight:600;margin-top:10px}.glos dd{margin:2px 0 0;color:var(--muted)}
+.gt{font:inherit;color:inherit;background:none;border:0;padding:0;border-bottom:1.5px dotted var(--accent);cursor:help}
+.gpop{position:fixed;z-index:50;background:var(--panel);color:var(--ink);border:1px solid var(--accent);border-radius:8px;padding:9px 11px;font-size:13px;line-height:1.45;box-shadow:0 6px 24px rgba(0,0,0,.18);box-sizing:border-box}
+.gpop b{display:block;margin-bottom:2px}
 </style>
 </head>
 <body>
@@ -143,6 +165,8 @@ details{margin-top:12px;font-size:13px}summary{cursor:pointer;color:var(--accent
     <div class="tabs" role="tablist">
       <button role="tab" id="tab-explorar" aria-selected="true">Explorar</button>
       <button role="tab" id="tab-casos" aria-selected="false">Casos</button>
+      <button role="tab" id="tab-procesos" aria-selected="false">Procesos</button>
+      <button role="tab" id="tab-consulta" aria-selected="false">Consulta</button>
       <button role="tab" id="tab-examen" aria-selected="false">Examen</button>
     </div>
     <div class="card" id="card" aria-live="polite"></div>
@@ -334,7 +358,7 @@ const CASOS={
  crisis:{t:'Crisis asmática',r:'sinus',hr:118,sys:136,dia:84,rr:30,spo2:86,etco2:52,temp:37.1,co2shape:'fin',
   ves:'Taquicardia, SpO₂ baja y capnografía en “aleta de tiburón”.',man:'Sibilancias en los cuatro campos y cianosis leve en los labios.',hacer:[[C,'Oxígeno, broncodilatador inhalado y esteroide.'],[C,'Vigila el cansancio: un CO₂ que sube es signo de alarma.']],prog:[[V,'Ruidos pulmonares “Sibilancias” o “Asma” y cianosis en el panel Cefálico.']]},
 };
-const RHNAME={sinus:'Ritmo sinusal',vt:'Taquicardia ventricular',vf:'Fibrilación ventricular',asys:'Asistolia'};
+const RHNAME={sinus:'Ritmo sinusal',vt:'Taquicardia ventricular',vf:'Fibrilación ventricular',asys:'Asistolia',af:'Fibrilación auricular',svt:'Taquicardia supraventricular'};
 
 // Datos del sitio oficial de Gaumard (gaumard.com/advanced-hal-s3201 y páginas de los kits de trauma), consultado el 18-11-2026.
 const O='o';
@@ -383,7 +407,7 @@ const REGS=[{id:'reg_cabeza',r:'cabeza',x:260,y:70},{id:'reg_cuello',r:'cuello',
  {id:'reg_pelvis',r:'pelvis',x:260,y:470},{id:'reg_pierna_d',r:'pierna',x:205,y:610},{id:'reg_pierna_i',r:'pierna',x:315,y:610}];
 const RSHORT={cabeza:'Cabeza',cuello:'Cuello',torax:'Tórax',brazo:'Brazo',abdomen:'Abdomen',pelvis:'Pelvis',pierna:'Pierna'};
 // Un punto se ve si está en la región tocada, en el sistema elegido abajo o es la ficha abierta. En el examen se ven todos.
-const visible=f=>mode==='examen'||(region&&regOf(f)===region)||(filtro&&f.tema===filtro)||(current&&current.id===f.id&&mode==='explorar');
+const visible=f=>mode==='examen'||(mode==='procesos'&&typeof procFoco!=='undefined'&&procFoco===f.id)||(region&&regOf(f)===region)||(filtro&&f.tema===filtro)||(current&&current.id===f.id&&mode==='explorar');
 function regionTag(){const n=FEAT.filter(f=>!f.sinModelo&&visible(f)).length;
   const pts=n===1?'1 punto':n+' puntos';if(region)return `${RNAME[region]} · ${pts}`;if(filtro)return `${filtro} · ${pts}`;return current?current.nombre:'Toca una región del cuerpo';}
 function setRegion(r){region=r;if(r)filtro=null;if(window.onRegion3D)onRegion3D(r?FEAT.filter(f=>!f.sinModelo&&regOf(f)===r).map(f=>f.id):null);if(mode!=='explorar'&&mode!=='examen')setMode('explorar');renderLegend();drawPoints();tag.textContent=regionTag();}
@@ -496,7 +520,7 @@ function featCard(f){
    <p>Toca una región del cuerpo (cabeza, cuello, tórax, brazos, abdomen, pelvis o piernas) o un sistema en los botones de abajo para ver sus puntos. También puedes elegir una ficha de la lista. Cada ficha dice qué puedes practicar, cómo se hace y dónde lo controla el instructor, con el fragmento del video donde se ve.</p>
    <p class="analog"><b>Para ubicarte:</b> HAL es el paciente, la computadora del instructor es su “cerebro” y el monitor es lo que verías en la cabecera de la cama. Lo que hagas sobre el maniquí aparece en la bitácora del instructor.</p>
    <p class="node" id="how3d">Arrastra el maniquí para girarlo; usa la rueda o pellizca para acercar. Modelo 3D generado con Meshy AI a partir del video Hal 1.</p>
-   <p>En <b>Casos</b> ves ritmos y signos vitales en un monitor animado. En <b>Examen</b> pones a prueba lo que aprendiste.</p>
+   <p>En <b>Casos</b> ves ritmos en un monitor animado y resuelves casos tomando decisiones. En <b>Procesos</b> sigues procedimientos paso a paso. En <b>Consulta</b> tienes valores normales, ritmos de ECG, cuidado del simulador y un glosario. En <b>Examen</b> pones a prueba lo que aprendiste.</p>
    <p class="legend"><span class="src v">V</span>se ve en los videos de la carpeta · <span class="src c">C</span>complemento clínico general; confírmalo con tus guías y el manual del simulador · <span class="src o">O</span>sitio oficial de Gaumard, <a href="https://www.gaumard.com/advanced-hal-s3201" target="_blank" rel="noopener">gaumard.com</a> (consultado en noviembre de 2026)</p>`;
   const clips=[f.id,...(f.extra||[])];
   return `<div class="eyebrow">${f.sinModelo?'Fuera del maniquí':f.tema}</div><h1>${f.nombre}</h1><div class="node" id="clipnode">${clipNode(f.id)}</div>
@@ -513,12 +537,16 @@ card.addEventListener('click',e=>{const b=e.target.closest('[data-clip]');if(!b)
   card.querySelectorAll('[data-clip]').forEach(x=>x.setAttribute('aria-pressed',x===b));});
 function renderList(){
   list.hidden=mode==='examen';
+  if(mode==='procesos'){list.innerHTML=`<div class="group"><h2>Procedimientos</h2><div class="chips">${PROC.map(p=>{const d=(procDone[p.id]||[]).filter(Boolean).length;return `<button class="chip" data-proc="${p.id}" aria-pressed="${p.id===procId}">${p.t}${d?` <span class="node">${d}/${p.p.length}</span>`:''}</button>`;}).join('')}</div></div>`;return;}
+  if(mode==='consulta'){list.innerHTML=`<div class="group"><h2>Consulta rápida</h2><div class="chips">${Object.entries(REFSEC).map(([k,t])=>`<button class="chip" data-ref="${k}" aria-pressed="${k===refSec}">${t}</button>`).join('')}</div></div>`;return;}
   if(mode==='casos'){list.innerHTML=`<div class="group"><h2>Casos de ejemplo</h2><div class="chips">${Object.entries(CASOS).map(([k,c])=>`<button class="chip" data-caso="${k}" aria-pressed="${k===casoId}">${c.t}</button>`).join('')}</div></div>`;return;}
   list.innerHTML=ORDER.map(t=>`<div class="group"><h2>${t}</h2><div class="chips">${FEAT.filter(f=>f.tema===t).map(f=>
    `<button class="chip${f.sinModelo?' sm':''}" data-id="${f.id}" aria-pressed="${!!(current&&current.id===f.id)}"><span class="dot" style="background:${TCOL[f.tema]}"></span>${f.nombre}</button>`).join('')}</div></div>`).join('');
 }
 list.addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;
   if(b.dataset.caso){setCaso(b.dataset.caso);return;}
+  if(b.dataset.proc){procId=procId===b.dataset.proc?null:b.dataset.proc;procFoco=null;if(window.onSelect3D)onSelect3D(null);renderProc();renderList();tag.textContent=procId?PROC.find(p=>p.id===procId).t:'Procesos';return;}
+  if(b.dataset.ref){refSec=b.dataset.ref;renderRef();renderList();return;}
   const f=byId(b.dataset.id);select(current&&current.id===f.id?null:f);});
 function select(f){current=f;card.innerHTML=featCard(f);card.scrollTop=0;if(f)addSubs($('vid'),f.id);tag.textContent=f?f.nombre:regionTag();
   if(f&&!f.sinModelo&&view!=='man')setView('man');renderList();drawPoints();if(window.onSelect3D)onSelect3D(f);}
@@ -541,14 +569,20 @@ const css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim
 const gs=(t,c,w)=>Math.exp(-((t-c)*(t-c))/(2*w*w));
 let mstate={...CASOS.sano};
 function beat(t,hr){const p=60/hr;return [((t%p)+p)%p,p];}
+// fibrilación auricular: latidos a intervalos irregulares (secuencia fija que se repite)
+const AFRR=[.62,.48,.81,.55,.7,.44,.93,.58,.66,.5,.77,.61,.46,.88,.54,.72],AFT=AFRR.reduce((a,b)=>a+b,0);
+function afTau(t){let x=((t%AFT)+AFT)%AFT;for(const r of AFRR){if(x<r)return x;x-=r;}return x;}
+function pulseAF(t,delay){const x=afTau(t-delay)/.6;return Math.min(1,x/.12)*Math.exp(-Math.max(0,x-.12)*3.2)+.18*gs(x,.42,.04);}
 function ecgV(t){const s=mstate;
   if(s.r==='vf') return (.42*Math.sin(2*Math.PI*4.6*t)+.28*Math.sin(2*Math.PI*6.1*t+1)+.2*Math.sin(2*Math.PI*2.9*t+2))*(.65+.35*Math.sin(.6*t));
   if(s.r==='asys') return .025*Math.sin(.8*t)+.01*Math.sin(9*t);
+  if(s.r==='af'){const ff=.05*Math.sin(2*Math.PI*6.3*t)+.035*Math.sin(2*Math.PI*8.1*t+1);const tau=afTau(t);return ff+1.0*gs(tau,.05,.009)-.28*gs(tau,.07,.01)+.24*gs(tau,.28,.045);}
+  if(s.r==='svt'){const [tau,p]=beat(t,s.hr);return 1.0*gs(tau,.05,.009)-.28*gs(tau,.07,.01)+.22*gs(tau,.05+Math.min(.2,p*.5),.035);}
   const [tau,p]=beat(t,s.hr);
   if(s.r==='vt'){const ph=tau/p;return .9*Math.sin(2*Math.PI*ph)+.25*Math.sin(4*Math.PI*ph+.6);}
   const tT=Math.min(.36,p*.42);
   return .12*gs(tau,.06,.022)-.12*gs(tau,.15,.008)+1.0*gs(tau,.17,.009)-.28*gs(tau,.19,.01)+.28*gs(tau,.17+tT,.045);}
-function pulseV(t,delay){const s=mstate;if(s.r==='vf'||s.r==='asys'||!s.hr)return 0;const [tau,p]=beat(t-delay,s.hr);const x=tau/p;
+function pulseV(t,delay){const s=mstate;if(s.r==='vf'||s.r==='asys'||!s.hr)return 0;if(s.r==='af')return pulseAF(t,delay);const [tau,p]=beat(t-delay,s.hr);const x=tau/p;
   return Math.min(1,x/.12)*Math.exp(-Math.max(0,x-.12)*3.2)+.18*gs(x,.42,.04);}
 function respV(t){const s=mstate;if(!s.rr)return 0;const p=60/s.rr,x=((t%p)+p)%p/p;return x<.4?.5-.5*Math.cos(Math.PI*x/.4):.5+.5*Math.cos(Math.PI*(x-.4)/.6);}
 function co2V(t){const s=mstate;if(!s.etco2)return 0;const rr=s.rr||10,p=60/rr,x=((t%p)+p)%p/p;
@@ -575,11 +609,12 @@ function tickMon(now){if(view!=='mon'||!MW){lastT=null;return;}
   if(!prevY)prevY=cs.map(ch=>ch.y0);
   cs.forEach((ch,i)=>{const y=ch.y0-(ch.f(t)+ch.off)*ch.h*ch.sc;ctx.strokeStyle=css(ch.c);ctx.lineWidth=1.6;ctx.beginPath();ctx.moveTo(x0,prevY[i]);ctx.lineTo(x1,y);ctx.stroke();prevY[i]=y;});
   sweepX=x1;if(sweepX>=cs[0].wW){sweepX=0;prevY=null;}}
-function setCaso(k){casoId=k;mstate={...CASOS[k]};if(mode==='casos')renderCaso();renderList();if(view==='mon')drawNums();}
+function setCaso(k){casoId=k;sim=null;mstate={...CASOS[k]};if(mode==='casos')renderCaso();renderList();if(view==='mon')drawNums();}
 function renderCaso(){const c=CASOS[casoId];
   card.innerHTML=`<div class="eyebrow">Casos · monitor animado</div><h1>${c.t}</h1><div class="node">${RHNAME[c.r]}</div>
    <div class="vit"><div><span>FC</span><b>${c.hr||'---'}</b></div><div><span>PA</span><b>${c.sys?c.sys+'/'+c.dia:'---'}</b></div><div><span>SpO₂</span><b>${c.spo2||'---'}</b></div><div><span>FR</span><b>${c.rr}</b></div><div><span>EtCO₂</span><b>${c.etco2}</b></div><div><span>Temp</span><b>${c.temp.toFixed(1)}</b></div></div>
    <h3>En el monitor</h3><p>${c.ves}</p><h3>En el maniquí</h3><p>${c.man}</p>
+   ${SIM[casoId]?`<div class="analog" style="margin-top:14px"><b>Ponte a prueba:</b> resuelve este caso tomando decisiones; HAL mejora o empeora según lo que elijas.<div class="row" style="margin-top:8px"><button class="btn primary" id="sim-go">Resolver el caso</button></div></div>`:''}
    ${sec('Qué hace el equipo',li(c.hacer))}${sec('Cómo se programa',li(c.prog))}
    <p class="legend">Valores de ejemplo para estudiar, no son paletas de fábrica. <span class="src v">V</span>visto en los videos · <span class="src c">C</span>complemento clínico general</p>`;}
 
@@ -652,15 +687,348 @@ function renderQuiz(){
   $('q-skip').onclick=()=>advance(false,null);$('q-end').onclick=()=>finishQuiz();}
 
 // ---------- pestañas
-function setMode(m){mode=m;['explorar','casos','examen'].forEach(x=>$('tab-'+x).setAttribute('aria-selected',x===m));
+const MODOS=['explorar','casos','procesos','consulta','examen'];
+function setMode(m){mode=m;sim=null;procFoco=null;MODOS.forEach(x=>$('tab-'+x).setAttribute('aria-selected',x===m));
   if(m!=='examen'){quiz.active=false;quiz.items=[];}
   if(m==='explorar'){card.innerHTML=featCard(current);mstate={...CASOS[casoId]};}
   if(m==='casos'){renderCaso();mstate={...CASOS[casoId]};setView('mon');}
   if(m==='examen'){renderQuiz();}
-  tag.textContent=m==='casos'?'Monitor · '+CASOS[casoId].t:m==='examen'?'Modo examen':regionTag();
+  if(m==='procesos'){renderProc();if(view!=='man')setView('man');}
+  if(m==='consulta'){mstate={...CASOS[casoId]};renderRef();}
+  tag.textContent=m==='casos'?'Monitor · '+CASOS[casoId].t:m==='examen'?'Modo examen':m==='procesos'?(procId?PROC.find(p=>p.id===procId).t:'Procesos'):m==='consulta'?'Consulta · '+REFSEC[refSec]:regionTag();
   renderList();drawPoints();if(view==='mon')drawNums();if(window.onSelect3D)onSelect3D(m==='explorar'?current:null);}
-['explorar','casos','examen'].forEach(x=>$('tab-'+x).onclick=()=>setMode(x));
+MODOS.forEach(x=>$('tab-'+x).onclick=()=>setMode(x));
 const _setCaso=setCaso;setCaso=k=>{_setCaso(k);tag.textContent='Monitor · '+CASOS[k].t;if(view==='mon')clearMon();};
+
+// ---------- casos con decisiones: el alumno elige qué hacer y HAL mejora o empeora
+const SIM={
+ bradi:{intro:'Hombre de 68 años, mareado y pálido. Ya tiene monitor y una vía IV.',ini:'a',n:{
+  a:{v:{r:'sinus',hr:40,sys:84,dia:52,rr:16,spo2:94,etco2:38,temp:36.8},txt:'FC 40, PA 84/52. Dice que se siente débil y que “se le va la luz”.',
+   ops:[{t:'Atropina 1 mg IV',ir:'b',ok:1,fb:'Bien: es el primer fármaco en una bradicardia con síntomas.'},
+    {t:'Adenosina 6 mg IV rápido',ir:'x',ok:0,fb:'La adenosina frena el corazón: sirve para taquicardias, no para bradicardias.'},
+    {t:'Esperar y repetir signos en 15 minutos',ir:'x',ok:0,fb:'Con síntomas e hipotensión no hay que esperar: hay que tratar ya.'}]},
+  x:{v:{r:'sinus',hr:32,sys:70,dia:40,rr:20,spo2:90,etco2:34,temp:36.8},txt:'HAL empeora: FC 32, PA 70/40, responde solo al llamarlo fuerte.',
+   ops:[{t:'Atropina 1 mg IV',ir:'b',ok:1,fb:'Bien, aunque perdiste tiempo valioso.'},{t:'Amiodarona 300 mg IV',ir:'x2',ok:0,fb:'La amiodarona es antiarrítmico para taquicardias y FV; aquí empeora la bradicardia.'}]},
+  x2:{v:{r:'asys',hr:0,sys:0,dia:0,rr:0,spo2:0,etco2:8,temp:36.8},txt:'HAL pierde el pulso: asistolia.',fin:'mal',cierre:'Inicia RCP y epinefrina 1 mg. En la práctica real, la bradicardia con síntomas se trata con atropina y, si no responde, marcapasos o infusión de dopamina o epinefrina.'},
+  b:{v:{r:'sinus',hr:48,sys:90,dia:56,rr:16,spo2:95,etco2:38,temp:36.8},txt:'Sube un poco: FC 48, PA 90/56, pero sigue mareado. Ya recibió 3 mg de atropina en total.',
+   ops:[{t:'Marcapasos transcutáneo',ir:'c',ok:1,fb:'Correcto: si la atropina no basta, el siguiente paso es el marcapasos (o dopamina o epinefrina en infusión).'},
+    {t:'Otra dosis de atropina',ir:'b2',ok:0,fb:'Ya llegó a la dosis máxima de 3 mg. Más atropina no va a ayudar.'},
+    {t:'Dar de alta con cita mañana',ir:'x',ok:0,fb:'Sigue con síntomas: no es seguro dejarlo ir.'}]},
+  b2:{v:{r:'sinus',hr:46,sys:86,dia:54,rr:17,spo2:94,etco2:37,temp:36.8},txt:'Sin cambios: FC 46, PA 86/54.',
+   ops:[{t:'Marcapasos transcutáneo',ir:'c',ok:1,fb:'Correcto.'},{t:'Infusión de dopamina',ir:'c',ok:1,fb:'También es una opción válida mientras se prepara el marcapasos.'}]},
+  c:{v:{r:'sinus',hr:70,sys:112,dia:70,rr:14,spo2:97,etco2:39,temp:36.8},txt:'Con el marcapasos hay captura: FC 70, PA 112/70. Dice que ya no se marea.',fin:'bien',cierre:'Siguiente paso: buscar la causa (fármacos, infarto, potasio) y pedir valoración para un marcapasos definitivo.'}}},
+ tv:{intro:'Mujer de 55 años con palpitaciones y dolor de pecho. Monitor colocado.',ini:'a',n:{
+  a:{v:{r:'vt',hr:170,sys:82,dia:50,rr:22,spo2:92,etco2:30,temp:37},txt:'QRS anchos a 170 lpm. Tiene pulso, PA 82/50 y está sudorosa.',
+   ops:[{t:'Cardioversión sincronizada',ir:'c',ok:1,fb:'Correcto: TV con pulso e inestable → cardioversión sincronizada.'},
+    {t:'Desfibrilación no sincronizada',ir:'b',ok:0,fb:'La descarga sin sincronizar se reserva para cuando no hay pulso; con pulso puede provocar FV.'},
+    {t:'Observar y pedir un ECG de 12 derivaciones',ir:'x',ok:0,fb:'Con hipotensión y dolor de pecho está inestable: no hay tiempo para esperar.'}]},
+  b:{v:{r:'vf',hr:0,sys:0,dia:0,rr:0,spo2:0,etco2:12,temp:37},txt:'La descarga cayó en la onda T: ahora está en fibrilación ventricular, sin pulso.',
+   ops:[{t:'RCP y desfibrilar',ir:'c2',ok:1,fb:'Bien: FV sin pulso → RCP de alta calidad y desfibrilación.'},{t:'Cardioversión sincronizada',ir:'b',ok:0,fb:'En FV no hay QRS que sincronizar: el equipo no descarga. Desfibrila sin sincronizar.'}]},
+  x:{v:{r:'vf',hr:0,sys:0,dia:0,rr:0,spo2:0,etco2:12,temp:37},txt:'Mientras esperabas, perdió el pulso: fibrilación ventricular.',
+   ops:[{t:'RCP y desfibrilar',ir:'c2',ok:1,fb:'Bien.'},{t:'Amiodarona y esperar',ir:'x',ok:0,fb:'Sin RCP y sin descarga no hay circulación: el fármaco no llega a ningún lado.'}]},
+  c:{v:{r:'sinus',hr:96,sys:118,dia:74,rr:16,spo2:97,etco2:38,temp:37},txt:'Después de la cardioversión: ritmo sinusal 96, PA 118/74.',fin:'bien',cierre:'Después: ECG de 12 derivaciones, electrolitos y buscar isquemia.'},
+  c2:{v:{r:'sinus',hr:104,sys:96,dia:60,rr:14,spo2:95,etco2:36,temp:37},txt:'Después de RCP y descarga regresa el pulso: sinusal 104, PA 96/60.',fin:'medio',cierre:'Salió adelante, pero el camino ideal era cardiovertir desde el principio.'}}},
+ fv:{intro:'Un hombre se desploma en la sala de espera. No responde y no respira normal.',ini:'a',n:{
+  a:{v:{r:'vf',hr:0,sys:0,dia:0,rr:0,spo2:0,etco2:12,temp:37},txt:'No hay pulso. El monitor muestra fibrilación ventricular.',
+   ops:[{t:'RCP y desfibrilar cuanto antes',ir:'b',ok:1,fb:'Correcto: cada minuto sin descarga baja la supervivencia.'},
+    {t:'Intubar primero',ir:'x',ok:0,fb:'La vía aérea avanzada no va antes que las compresiones y la descarga.'},
+    {t:'Dar amiodarona y luego evaluar',ir:'x',ok:0,fb:'Primero RCP y descarga. La amiodarona va después de la tercera descarga.'}]},
+  x:{v:{r:'vf',hr:0,sys:0,dia:0,rr:0,spo2:0,etco2:6,temp:37},txt:'Pasó tiempo sin compresiones: el EtCO₂ baja a 6 y la FV se ve más fina.',
+   ops:[{t:'RCP y desfibrilar',ir:'b',ok:1,fb:'Bien, aunque perdiste tiempo.'}]},
+  b:{v:{r:'vf',hr:0,sys:0,dia:0,rr:0,spo2:0,etco2:18,temp:37},txt:'Después de la descarga y 2 minutos de RCP sigue en FV.',
+   ops:[{t:'Otra descarga, RCP y epinefrina 1 mg',ir:'c',ok:1,fb:'Correcto: en FV que persiste, epinefrina después de la segunda descarga.'},
+    {t:'Revisar el pulso por un minuto',ir:'b2',ok:0,fb:'La revisión del pulso dura menos de 10 segundos. Un minuto sin compresiones es demasiado.'}]},
+  b2:{v:{r:'vf',hr:0,sys:0,dia:0,rr:0,spo2:0,etco2:7,temp:37},txt:'Sigue en FV y el EtCO₂ cayó a 7.',
+   ops:[{t:'Otra descarga, RCP y epinefrina 1 mg',ir:'c',ok:1,fb:'Bien.'}]},
+  c:{v:{r:'vf',hr:0,sys:0,dia:0,rr:0,spo2:0,etco2:20,temp:37},txt:'Tercera revisión: continúa la FV.',
+   ops:[{t:'Descarga, RCP y amiodarona 300 mg',ir:'d',ok:1,fb:'Correcto: amiodarona 300 mg después de la tercera descarga.'},
+    {t:'Suspender la reanimación',ir:'c',ok:0,fb:'Todavía hay un ritmo desfibrilable y buen EtCO₂: no es momento de parar.'}]},
+  d:{v:{r:'sinus',hr:108,sys:92,dia:58,rr:12,spo2:94,etco2:42,temp:37},txt:'El EtCO₂ sube de golpe a 42 y aparece pulso: retorno de la circulación espontánea.',fin:'bien',cierre:'Un aumento brusco del EtCO₂ durante la RCP es una de las primeras pistas de que volvió el pulso. Ahora: cuidados posparo y buscar la causa.'}}},
+ crisis:{intro:'Mujer de 24 años con asma, no puede terminar una frase.',ini:'a',n:{
+  a:{v:{r:'sinus',hr:118,sys:136,dia:84,rr:30,spo2:86,etco2:52,temp:37.1,co2shape:'fin'},txt:'Sibilancias en los cuatro campos, SpO₂ 86 % y capnografía en “aleta de tiburón”.',
+   ops:[{t:'Oxígeno y salbutamol nebulizado',ir:'b',ok:1,fb:'Correcto: oxígeno y broncodilatador de acción corta.'},
+    {t:'Dar un sedante para calmarla',ir:'x',ok:0,fb:'Sedar a un paciente con asma grave le quita el esfuerzo respiratorio que la mantiene viva.'},
+    {t:'Furosemida IV',ir:'x2',ok:0,fb:'El diurético es para edema pulmonar; aquí el problema es el broncoespasmo.'}]},
+  x:{v:{r:'sinus',hr:128,sys:120,dia:76,rr:10,spo2:80,etco2:68,temp:37.1,co2shape:'fin'},txt:'Se queda dormida: FR 10, EtCO₂ 68, SpO₂ 80 %. Está agotándose.',
+   ops:[{t:'Ventilar con bolsa y preparar la intubación',ir:'c',ok:1,fb:'Bien: ya hay falla respiratoria; hay que apoyar la ventilación.'}]},
+  x2:{v:{r:'sinus',hr:124,sys:128,dia:80,rr:32,spo2:85,etco2:55,temp:37.1,co2shape:'fin'},txt:'No mejora: sigue con sibilancias y SpO₂ 85 %.',
+   ops:[{t:'Oxígeno y salbutamol nebulizado',ir:'b',ok:1,fb:'Bien.'}]},
+  b:{v:{r:'sinus',hr:110,sys:130,dia:80,rr:26,spo2:91,etco2:46,temp:37.1,co2shape:'fin'},txt:'Mejora un poco: SpO₂ 91 %, todavía con sibilancias.',
+   ops:[{t:'Esteroide sistémico e ipratropio',ir:'d',ok:1,fb:'Correcto: el esteroide reduce la inflamación y el ipratropio suma broncodilatación.'},
+    {t:'Suspender el oxígeno porque ya mejoró',ir:'x2',ok:0,fb:'Sigue con SpO₂ baja: mantén el oxígeno.'}]},
+  c:{v:{r:'sinus',hr:112,sys:118,dia:72,rr:14,spo2:94,etco2:44,temp:37.1},txt:'Con ventilación asistida mejora la oxigenación. Se traslada a cuidados intensivos.',fin:'medio',cierre:'Lo rescataste, pero la sedación la llevó a la falla respiratoria. Evítala en asma grave.'},
+  d:{v:{r:'sinus',hr:98,sys:124,dia:78,rr:20,spo2:95,etco2:40,temp:37.1},txt:'A los 20 minutos: SpO₂ 95 %, FR 20 y la capnografía vuelve a ser cuadrada.',fin:'bien',cierre:'Vigila el cansancio y el CO₂: un CO₂ que sube en una crisis asmática es signo de alarma.'}}},
+ taqsin:{intro:'Hombre de 72 años con fiebre y confusión desde ayer. Tiene una sonda vesical que huele mal.',ini:'a',n:{
+  a:{v:{r:'sinus',hr:130,sys:86,dia:50,rr:26,spo2:93,etco2:30,temp:38.9},txt:'FC 130, PA 86/50, FR 26, T 38.9 °C. Sospechas sepsis.',
+   ops:[{t:'Hemocultivos, antibiótico y 30 mL/kg de cristaloide',ir:'b',ok:1,fb:'Correcto: cultivos, antibiótico temprano y líquidos para la hipotensión.'},
+    {t:'Bajar la fiebre y esperar',ir:'x',ok:0,fb:'El antitérmico no trata la infección ni la hipotensión.'},
+    {t:'Adenosina para bajar la frecuencia',ir:'x',ok:0,fb:'Es taquicardia sinusal por la sepsis: se trata la causa, no el ritmo.'}]},
+  x:{v:{r:'sinus',hr:142,sys:72,dia:40,rr:30,spo2:90,etco2:26,temp:39.2},txt:'Empeora: PA 72/40 y orina muy poca.',
+   ops:[{t:'Hemocultivos, antibiótico y cristaloide',ir:'b',ok:1,fb:'Bien, aunque el retraso del antibiótico aumenta la mortalidad.'}]},
+  b:{v:{r:'sinus',hr:116,sys:88,dia:52,rr:24,spo2:94,etco2:32,temp:38.6},txt:'Tras los líquidos la PA sigue en 88/52 (presión media de unos 64).',
+   ops:[{t:'Iniciar norepinefrina',ir:'c',ok:1,fb:'Correcto: si la presión media sigue por debajo de 65 después de los líquidos, se inicia un vasopresor.'},
+    {t:'Otro bolo grande sin revalorar',ir:'b2',ok:0,fb:'Antes de dar más volumen hay que revalorar (pulmones, respuesta a líquidos).'}]},
+  b2:{v:{r:'sinus',hr:112,sys:86,dia:50,rr:28,spo2:90,etco2:32,temp:38.6},txt:'Ahora tiene crepitantes en las bases y la SpO₂ bajó a 90 %.',
+   ops:[{t:'Iniciar norepinefrina',ir:'c',ok:1,fb:'Bien.'}]},
+  c:{v:{r:'sinus',hr:102,sys:108,dia:64,rr:20,spo2:95,etco2:36,temp:38.1},txt:'Con norepinefrina la PA es 108/64 y empieza a orinar.',fin:'bien',cierre:'Siguiente paso: cambiar la sonda y controlar el foco de infección.'}}}
+};
+let sim=null;
+function simStart(k){const S=SIM[k];sim={k,nodo:S.ini,ok:0,mal:0,pasos:0,fb:null,hist:[]};simShow();}
+function simShow(){const S=SIM[sim.k],N=S.n[sim.nodo];mstate={...N.v,t:CASOS[sim.k].t};if(view!=='mon')setView('mon');clearMon();
+  const fin=N.fin,res={bien:['ok','Buen resultado'],medio:['','Resultado regular'],mal:['no','Mal resultado']}[fin]||null;
+  card.innerHTML=`<div class="eyebrow">Caso con decisiones · ${CASOS[sim.k].t}</div><h1>${fin?res[1]:'¿Qué haces?'}</h1>
+   ${sim.pasos===0?`<p>${S.intro}</p>`:''}
+   ${sim.fb?`<p class="${sim.fb.ok?'ok':'no'}">${sim.fb.ok?'✓':'✗'} ${sim.fb.t}</p>`:''}
+   <div class="vit"><div><span>FC</span><b>${N.v.hr||'---'}</b></div><div><span>PA</span><b>${N.v.sys?N.v.sys+'/'+N.v.dia:'---'}</b></div><div><span>SpO₂</span><b>${N.v.spo2||'---'}</b></div><div><span>FR</span><b>${N.v.rr}</b></div><div><span>EtCO₂</span><b>${N.v.etco2}</b></div><div><span>Temp</span><b>${N.v.temp.toFixed(1)}</b></div></div>
+   <p>${N.txt}</p>
+   ${fin?`<p class="analog">${N.cierre}</p><p class="node">Decisiones correctas: ${sim.ok} de ${sim.pasos}</p>
+     <div class="row"><button class="btn primary" id="sim-again">Repetir el caso</button><button class="btn" id="sim-out">Volver al caso</button></div>`
+    :`<div class="simops">${N.ops.map((o,i)=>`<button class="btn simop" data-o="${i}">${o.t}</button>`).join('')}</div>
+     <div class="row"><button class="btn" id="sim-out">Salir</button></div>`}
+   <p class="legend"><span class="src c">C</span>Caso de práctica basado en guías clínicas generales (ACLS y sepsis). Confírmalo con las guías vigentes de tu institución.</p>`;
+  card.scrollTop=0;tag.textContent='Caso · '+CASOS[sim.k].t;
+  card.querySelectorAll('[data-o]').forEach(b=>b.onclick=()=>{const o=N.ops[+b.dataset.o];sim.pasos++;if(o.ok)sim.ok++;sim.fb={ok:o.ok,t:o.fb};sim.nodo=o.ir;simShow();});
+  if($('sim-again'))$('sim-again').onclick=()=>simStart(sim.k);
+  $('sim-out').onclick=()=>{sim=null;mstate={...CASOS[casoId]};clearMon();renderCaso();tag.textContent='Monitor · '+CASOS[casoId].t;};}
+card.addEventListener('click',e=>{const b=e.target.closest('#sim-go');if(b)simStart(casoId);});
+
+// ---------- procedimientos paso a paso (listas de cotejo que se guardan en este dispositivo)
+// Cada paso: [texto, id de la ficha del maniquí relacionada o null]
+const PROC=[
+ {id:'abcde',t:'Evaluación inicial ABCDE',f:'ojos',d:'El orden para valorar a cualquier paciente grave: primero lo que mata más rápido.',p:[
+  ['Seguridad de la escena y uso de guantes. Preséntate y pregunta su nombre.','voz'],
+  ['A, vía aérea: ¿habla? ¿hay estridor, ruidos o secreciones?','estridor'],
+  ['B, respiración: frecuencia, elevación del tórax, auscultación y SpO₂.','pulmones'],
+  ['C, circulación: pulsos, presión arterial, llenado capilar y monitor.','pulsos'],
+  ['D, déficit neurológico: nivel de conciencia, pupilas y glucosa.','ojos'],
+  ['E, exposición: busca sangrado, lesiones o erupciones y cuida la temperatura.','trauma'],
+  ['Reevalúa después de cada intervención y pide ayuda a tiempo.',null]]},
+ {id:'rcp',t:'RCP de alta calidad (adulto)',f:'rcp',d:'Lo que más influye en la supervivencia de un paro cardíaco.',p:[
+  ['Confirma que no responde y no respira normal. Pide ayuda y el desfibrilador.',null],
+  ['Busca el pulso carotídeo por no más de 10 segundos.','pulsos'],
+  ['Talón de la mano en la mitad inferior del esternón, brazos rectos.','rcp'],
+  ['Comprime de 5 a 6 cm, a 100–120 por minuto, dejando que el pecho regrese por completo.','rcp'],
+  ['Sin vía aérea avanzada: 30 compresiones y 2 ventilaciones.','bvm'],
+  ['Con vía aérea avanzada: compresiones continuas y 1 ventilación cada 6 segundos.','bvm'],
+  ['Revisa en el software la frecuencia de compresión y los avisos.','rcp'],
+  ['Cambia de reanimador cada 2 minutos, en menos de 10 segundos.',null]]},
+ {id:'bvm',t:'Ventilación con bolsa-mascarilla',f:'bvm',d:'La forma básica de dar oxígeno a quien no respira bien.',p:[
+  ['Conecta la bolsa al oxígeno a 15 L/min y elige la mascarilla del tamaño correcto.',null],
+  ['Abre la vía aérea: extensión de la cabeza y elevación del mentón.','intubacion'],
+  ['Sella la mascarilla con la técnica C-E (o con dos manos si hay ayudante).','bvm'],
+  ['Aprieta la bolsa en 1 segundo, solo lo necesario para ver subir el pecho.','bvm'],
+  ['Observa la elevación del tórax de ambos lados.','pulmones'],
+  ['Confirma con la SpO₂ y, si tienes, el CO₂ exhalado.','co2']]},
+ {id:'iot',t:'Intubación orotraqueal',f:'intubacion',d:'Asegurar la vía aérea con un tubo en la tráquea.',p:[
+  ['Prepara el equipo: laringoscopio con luz, tubo con globo probado, guía, jeringa, succión y CO₂.',null],
+  ['Preoxigena con bolsa-mascarilla.','bvm'],
+  ['Lubrica el tubo y la hoja con el lubricante que indica el fabricante del simulador.','intubacion'],
+  ['Posición de olfateo, laringoscopia y visualiza las cuerdas vocales.','intubacion'],
+  ['Pasa el tubo entre las cuerdas e infla el globo.','intubacion'],
+  ['Confirma con capnografía o detector de CO₂, elevación del tórax y auscultación.','co2'],
+  ['Revisa que no quedó en el bronquio derecho y fija el tubo.','pulmones']]},
+ {id:'desfib',t:'Desfibrilación manual',f:'desfib',d:'Descarga para FV o TV sin pulso.',p:[
+  ['Sigue las reglas de seguridad del manual del simulador antes de usar energía real.',null],
+  ['Continúa la RCP mientras colocas los parches: debajo de la clavícula derecha y en el costado izquierdo.','desfib'],
+  ['Confirma un ritmo desfibrilable (FV o TV sin pulso).','ecg'],
+  ['Carga a la energía indicada por el fabricante del desfibrilador.','desfib'],
+  ['Avisa “todos fuera” y verifica que nadie toque al paciente ni la camilla.',null],
+  ['Descarga y reinicia las compresiones de inmediato por 2 minutos.','rcp']]},
+ {id:'iv',t:'Canalización intravenosa',f:'iv',d:'Poner una vía venosa periférica.',p:[
+  ['Higiene de manos, guantes y prepara el material.',null],
+  ['Coloca el torniquete y elige una vena recta del antebrazo.','iv'],
+  ['Limpia la piel y deja secar.','iv'],
+  ['Punciona con el bisel hacia arriba, a 15–30 grados, hasta ver retorno.','iv'],
+  ['Avanza el catéter, retira la aguja y suelta el torniquete.','iv'],
+  ['Conecta la línea y verifica que el líquido fluya sin hinchazón.','iv'],
+  ['En HAL usa solo agua y al terminar limpia el brazo con el sistema de drenaje.','farmacos']]},
+ {id:'sonda',t:'Sondaje vesical',f:'sonda',d:'Colocar una sonda Foley con técnica estéril.',p:[
+  ['Explica el procedimiento y prepara el campo estéril.',null],
+  ['Limpia el meato urinario con la técnica estéril.','sonda'],
+  ['Lubrica la sonda e introdúcela hasta obtener orina (líquido).','sonda'],
+  ['Avanza un poco más e infla el globo con el volumen indicado.','sonda'],
+  ['Conecta la bolsa colectora por debajo del nivel de la vejiga y fija la sonda.','sonda']]},
+ {id:'hemo',t:'Control de hemorragia',f:'trauma',d:'Detener un sangrado que pone en riesgo la vida.',p:[
+  ['Identifica el sangrado abundante en la extremidad.','trauma'],
+  ['Aplica presión directa firme sobre la herida.','trauma'],
+  ['Si no se detiene, coloca un torniquete 5 a 7 cm por encima de la lesión.','trauma'],
+  ['Aprieta hasta que deje de sangrar y no se sienta el pulso distal.','pulsos'],
+  ['Anota la hora en que colocaste el torniquete.',null],
+  ['Vigila signos de choque: FC, PA y llenado capilar.','pulsos']]}
+];
+let procId=null,procFoco=null;
+const PKEY='hal-procesos';let procDone={};try{procDone=JSON.parse(localStorage.getItem(PKEY)||'{}')||{};}catch(e){}
+const procSave=()=>{try{localStorage.setItem(PKEY,JSON.stringify(procDone));}catch(e){}};
+function procCard(){const P=PROC.find(x=>x.id===procId);
+  if(!P)return `<div class="eyebrow">Procesos · paso a paso</div><h1>Procedimientos</h1>
+   <p>Elige un procedimiento de la lista. Cada uno trae una lista de cotejo: marca los pasos mientras practicas en HAL. Con <b>Ver en HAL</b> se ilumina el punto del maniquí donde se hace ese paso.</p>
+   <p class="node">Tus marcas se guardan en este dispositivo.</p>`;
+  const d=procDone[P.id]||[],n=d.filter(Boolean).length;
+  return `<div class="eyebrow">Procesos · paso a paso</div><h1>${P.t}</h1><div class="node">${n} de ${P.p.length} pasos</div>
+   <div class="pbar"><i style="width:${100*n/P.p.length}%"></i></div>
+   ${clipHTML(P.f)}<p>${P.d}</p>
+   <ol class="steps">${P.p.map(([t,f],i)=>`<li><label><input type="checkbox" data-s="${i}" ${d[i]?'checked':''}><span>${t}</span></label>${f?`<button class="chip sm vh" data-ver="${f}" aria-pressed="${procFoco===f}">Ver en HAL</button>`:''}</li>`).join('')}</ol>
+   ${n===P.p.length?'<p class="ok">¡Completaste todos los pasos!</p>':''}
+   <div class="row"><button class="btn" id="p-reset">Borrar marcas</button></div>
+   <p class="legend"><span class="src c">C</span>Pasos clínicos generales; confírmalos con tus guías y el manual del simulador. El video es de la ficha relacionada.</p>`;}
+function renderProc(){card.innerHTML=procCard();card.scrollTop=0;if(procId){const P=PROC.find(x=>x.id===procId);addSubs($('vid'),P.f);}}
+card.addEventListener('change',e=>{const c=e.target.closest('[data-s]');if(!c||mode!=='procesos')return;const a=procDone[procId]=procDone[procId]||[];a[+c.dataset.s]=c.checked;procSave();
+  const st=card.scrollTop;card.innerHTML=procCard();card.scrollTop=st;renderList();});
+card.addEventListener('click',e=>{if(mode!=='procesos')return;const v=e.target.closest('[data-ver]');
+  if(v){const id=v.dataset.ver;procFoco=procFoco===id?null:id;if(view!=='man')setView('man');drawPoints();tag.textContent=procFoco?byId(procFoco).nombre:'Procesos';
+    if(window.onSelect3D)onSelect3D(procFoco?byId(procFoco):null);card.querySelectorAll('[data-ver]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.ver===procFoco));return;}
+  if(e.target.closest('#p-reset')){procDone[procId]=[];procSave();renderProc();renderList();}});
+
+// ---------- consulta rápida: valores normales, ritmos de ECG, cuidado del simulador y glosario
+const VALORES=[
+ ['Frecuencia cardíaca','60–100 lpm','Menos de 60: bradicardia. Más de 100: taquicardia.'],
+ ['Presión arterial','90–120 / 60–80 mmHg','Sistólica menor de 90 o presión media menor de 65: hipotensión. 140/90 o más: hipertensión.'],
+ ['Presión arterial media','70–100 mmHg','Se calcula como (sistólica + 2 × diastólica) / 3. Menos de 65 compromete la perfusión.'],
+ ['Frecuencia respiratoria','12–20 rpm','Más de 20 es taquipnea; menos de 10, depresión respiratoria.'],
+ ['SpO₂','95–100 %','Menos de 90 % es hipoxemia. En EPOC se acepta 88–92 %.'],
+ ['EtCO₂','35–45 mmHg','Menos de 10 durante la RCP: compresiones de mala calidad. Un salto brusco hacia arriba sugiere que volvió el pulso.'],
+ ['Temperatura','36.5–37.5 °C','38 °C o más es fiebre; menos de 35 °C, hipotermia.'],
+ ['Glucosa capilar','70–100 mg/dL en ayuno','Menos de 70: hipoglucemia; trátala antes de seguir con la evaluación neurológica.'],
+ ['Llenado capilar','Menos de 2 segundos','Más lento sugiere mala perfusión.'],
+ ['Escala de Glasgow','15 puntos','8 o menos: la vía aérea suele necesitar protección.'],
+ ['Pupilas','2–4 mm, iguales y reactivas','Una más grande que no reacciona (anisocoria) es signo de alarma neurológica.']];
+const RITMOS=[
+ {k:'sano',n:'Ritmo sinusal normal',s:{r:'sinus',hr:75},d:'Una onda P antes de cada QRS, intervalos regulares, 60–100 lpm.',h:'Nada que tratar: valora al paciente completo.'},
+ {k:'bradi',n:'Bradicardia sinusal',s:{r:'sinus',hr:42},d:'Igual que el sinusal, pero a menos de 60 lpm.',h:'Si hay síntomas: atropina 1 mg; si no responde, marcapasos o infusión.'},
+ {k:'taq',n:'Taquicardia sinusal',s:{r:'sinus',hr:130},d:'P antes de cada QRS a más de 100 lpm.',h:'Trata la causa: dolor, fiebre, sangrado, sepsis, ansiedad.'},
+ {k:'tsv',n:'Taquicardia supraventricular',s:{r:'svt',hr:180},d:'QRS estrechos, muy rápidos y regulares; no se ven ondas P.',h:'Estable: maniobras vagales y adenosina. Inestable: cardioversión sincronizada.'},
+ {k:'fa',n:'Fibrilación auricular',s:{r:'af',hr:110},d:'QRS estrechos, irregularmente irregulares, sin ondas P; línea de base temblorosa.',h:'Controlar la frecuencia y valorar anticoagulación. Inestable: cardioversión sincronizada.'},
+ {k:'tv',n:'Taquicardia ventricular',s:{r:'vt',hr:170},d:'QRS anchos, rápidos y regulares.',h:'Con pulso e inestable: cardioversión sincronizada. Sin pulso: RCP y desfibrilación.'},
+ {k:'fv',n:'Fibrilación ventricular',s:{r:'vf',hr:0},d:'Ondas caóticas, sin QRS identificables. No hay pulso.',h:'RCP y desfibrilación inmediata.'},
+ {k:'asis',n:'Asistolia',s:{r:'asys',hr:0},d:'Línea casi plana. Confírmala en más de una derivación.',h:'RCP y epinefrina 1 mg. No se desfibrila.'}];
+const CUIDADO=[
+ ['Antes de la práctica',[
+  [V,'HAL S3201 es inalámbrico y usa batería: cárgalo antes del curso. Abre el software, elige HAL y espera la conexión inalámbrica.'],
+  [O,'La batería interna dura hasta 6 horas, según las funciones que estén activas.'],
+  [C,'Revisa que tengas repuestos: parches de piel del cuello, insertos intraóseos y cartucho de CO₂.']]],
+ ['Durante la práctica',[
+  [V,'Lubrica tubos, laringoscopio y sondas con el lubricante que indica el fabricante: otros productos dañan la vía aérea del maniquí.'],
+  [V,'Usa solo agua en los brazos IV. Nunca medicamentos reales ni líquidos con azúcar.'],
+  [V,'Sigue las reglas de seguridad del manual del simulador antes de desfibrilar con energía real.'],
+  [C,'No escribas sobre la piel con pluma o marcador ni uses yodo: manchan el vinilo y no se quitan.'],
+  [C,'Cada práctica de cricotiroidotomía o traqueostomía gasta un parche de piel del cuello.']]],
+ ['Al terminar',[
+  [V,'Brazo de fármacos: conecta la manguera de drenaje al puerto negro y la jeringa con solución de alcohol al puerto blanco para purgar el sistema.'],
+  [C,'Vacía y seca los depósitos de líquido (brazos, vejiga, sangre del módulo de trauma) para evitar moho.'],
+  [C,'Limpia la piel con un paño húmedo y jabón neutro. Evita solventes y alcohol sobre la piel.'],
+  [C,'Guarda a HAL cubierto, lejos del sol y sin objetos encima que marquen la piel.']]]];
+const GLOS={
+ 'ABCDE':'Orden de la evaluación inicial: vía aérea, respiración, circulación, déficit neurológico y exposición.',
+ 'anisocoria':'Pupilas de distinto tamaño. Si una está dilatada y no reacciona, hace pensar en lesión dentro del cráneo.',
+ 'reflejo consensual':'Cuando iluminas un ojo, la pupila del otro también se contrae.',
+ 'cianosis':'Color azulado de labios y piel por falta de oxígeno en la sangre.',
+ 'estado epiléptico':'Convulsión que dura más de 5 minutos o varias seguidas sin recuperar la conciencia.',
+ 'laringoscopia':'Mirar la laringe y las cuerdas vocales con un laringoscopio, normalmente para intubar.',
+ 'cricotiroidotomía':'Abrir la membrana entre los cartílagos tiroides y cricoides para dar aire cuando no se puede intubar ni oxigenar.',
+ 'traqueostomía':'Abertura en la tráquea, en la parte baja del cuello, para colocar una cánula.',
+ 'estridor':'Sonido agudo al respirar que indica obstrucción de la vía aérea superior.',
+ 'capnografía':'Medición continua del CO₂ que exhala el paciente, con su curva.',
+ 'EtCO₂':'CO₂ al final de la espiración. Normal: 35–45 mmHg.',
+ 'compliance':'Qué tan fácil se estira el pulmón. Si baja, se necesita más presión para el mismo volumen.',
+ 'PEEP':'Presión positiva que se mantiene al final de la espiración para que los alvéolos no se cierren.',
+ 'SDRA':'Síndrome de dificultad respiratoria aguda: inflamación grave de los pulmones con hipoxemia.',
+ 'neumotórax':'Aire entre el pulmón y la pared del tórax que colapsa el pulmón.',
+ 'Korotkoff':'Ruidos que se escuchan con el estetoscopio al desinflar el brazalete al tomar la presión.',
+ 'SpO₂':'Saturación de oxígeno medida con el oxímetro de pulso.',
+ 'desfibrilación':'Descarga eléctrica sin sincronizar para FV o TV sin pulso.',
+ 'cardioversión':'Descarga sincronizada con el QRS para taquicardias con pulso inestables.',
+ 'marcapasos':'Aparato que da impulsos eléctricos para que el corazón lata a una frecuencia adecuada.',
+ 'fibrilación ventricular':'Actividad eléctrica caótica de los ventrículos: no hay pulso.',
+ 'asistolia':'Ausencia de actividad eléctrica del corazón.',
+ 'atropina':'Fármaco que acelera la frecuencia cardíaca; primera línea en bradicardia con síntomas.',
+ 'epinefrina':'Adrenalina. En el paro se da 1 mg IV o IO cada 3 a 5 minutos.',
+ 'amiodarona':'Antiarrítmico. En FV o TV sin pulso: 300 mg después de la tercera descarga.',
+ 'intraóseo':'Acceso a la médula del hueso, normalmente la tibia, para pasar líquidos y fármacos.',
+ 'intramuscular':'Inyección dentro del músculo, por ejemplo deltoides o vasto lateral.',
+ 'Foley':'Sonda vesical con globo que la mantiene dentro de la vejiga.',
+ 'torniquete':'Banda que se aprieta por encima de una herida para detener un sangrado grave.',
+ 'debriefing':'Conversación guiada después de la simulación para analizar lo que pasó y aprender.',
+ 'paleta':'En el software de HAL, un estado del paciente guardado que se aplica con un clic.',
+ 'sibilancias':'Silbidos al respirar por estrechez de los bronquios, típicos del asma.',
+ 'crepitantes':'Ruidos finos como de papel arrugado, por líquido en los alvéolos.',
+ 'bolsa-válvula-mascarilla':'Bolsa autoinflable con mascarilla para ventilar a un paciente.',
+ 'Fowler':'Posición semisentada, con la cabecera a unos 45 grados.',
+ 'RCE':'Retorno de la circulación espontánea: vuelve el pulso después de un paro.',
+ 'sepsis':'Respuesta grave del cuerpo a una infección, que daña órganos.',
+ 'presión media':'Presión arterial promedio durante el latido. Se busca 65 mmHg o más.'};
+let refSec='valores';
+const REFSEC={valores:'Valores normales',ritmos:'Ritmos de ECG',cuidado:'Cuidado del simulador',glosario:'Glosario',app:'Usar sin internet'};
+function refCard(){let h=`<div class="eyebrow">Consulta rápida</div><h1>${REFSEC[refSec]}</h1>`;
+  if(refSec==='valores')h+=`<p class="node">Adulto en reposo</p><table class="vt"><thead><tr><th>Signo</th><th>Normal</th><th>Cuándo preocuparse</th></tr></thead><tbody>${VALORES.map(([a,b,c])=>`<tr><td>${a}</td><td class="num">${b}</td><td>${c}</td></tr>`).join('')}</tbody></table>
+   <p class="legend"><span class="src c">C</span>Valores de referencia generales para adultos; pueden variar según la guía o el laboratorio.</p>`;
+  if(refSec==='ritmos')h+=`<p>Así se ve cada ritmo en la derivación II. Toca <b>Ver en el monitor</b> para verlo en movimiento.</p>${RITMOS.map((r,i)=>`<div class="rit"><div class="rith"><b>${r.n}</b><button class="chip sm" data-rit="${i}">Ver en el monitor</button></div><canvas class="strip" data-strip="${i}" height="70"></canvas><p>${r.d}</p><p class="node">${r.h}</p></div>`).join('')}
+   <p class="legend"><span class="src c">C</span>Trazos dibujados para estudiar, no son registros reales.</p>`;
+  if(refSec==='cuidado')h+=`<p>Para que HAL dure y funcione bien en cada práctica.</p>${CUIDADO.map(([t,a])=>sec(t,li(a))).join('')}
+   <p class="legend"><span class="src v">V</span>visto en los videos · <span class="src o">O</span>sitio oficial de Gaumard · <span class="src c">C</span>cuidado general de simuladores de vinilo; confírmalo con el manual de tu equipo.</p>`;
+  if(refSec==='glosario')h+=`<input type="search" id="g-q" class="gq" placeholder="Buscar término" aria-label="Buscar en el glosario"><dl class="glos" id="g-list"></dl>
+   <p class="node">En las fichas, las palabras subrayadas con puntos también muestran su significado al tocarlas.</p>`;
+  if(refSec==='app')h+=appHTML();
+  return h;}
+function glosList(q){const n=s=>s.normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();q=n(q||'');
+  $('g-list').innerHTML=Object.keys(GLOS).sort((a,b)=>a.localeCompare(b,'es')).filter(k=>!q||n(k).includes(q)||n(GLOS[k]).includes(q)).map(k=>`<dt>${k}</dt><dd>${GLOS[k]}</dd>`).join('')||'<p class="node">Sin resultados.</p>';}
+function drawStrip(cv,st){const w=cv.clientWidth||300,hh=70,d=Math.min(devicePixelRatio||1,2);cv.width=w*d;cv.height=hh*d;const x=cv.getContext('2d');x.setTransform(d,0,0,d,0,0);
+  x.fillStyle=css('--mon-bg');x.fillRect(0,0,w,hh);x.strokeStyle=css('--mon-grid');x.lineWidth=1;for(let gx=0;gx<w;gx+=12){x.beginPath();x.moveTo(gx,0);x.lineTo(gx,hh);x.stroke();}
+  const keep=mstate;mstate={...CASOS.sano,...st};x.strokeStyle=css('--mon-ecg');x.lineWidth=1.6;x.beginPath();const secs=4;
+  for(let i=0;i<=w;i++){const t=i/w*secs+1,y=hh*.62-ecgV(t)*hh*.5;i?x.lineTo(i,y):x.moveTo(i,y);}x.stroke();mstate=keep;}
+function renderRef(){card.innerHTML=refCard();card.scrollTop=0;tag.textContent='Consulta · '+REFSEC[refSec];
+  if(refSec==='ritmos')card.querySelectorAll('[data-strip]').forEach(cv=>drawStrip(cv,RITMOS[+cv.dataset.strip].s));
+  if(refSec==='glosario'){glosList('');$('g-q').oninput=e=>glosList(e.target.value);}if(refSec==='app')appWire();}
+card.addEventListener('click',e=>{const b=e.target.closest('[data-rit]');if(!b)return;const r=RITMOS[+b.dataset.rit];
+  mstate={...CASOS.sano,...r.s,t:r.n,sys:r.s.hr?CASOS.sano.sys:0,dia:r.s.hr?CASOS.sano.dia:0,spo2:r.s.hr?97:0,rr:r.s.hr?14:0};setView('mon');clearMon();tag.textContent='Monitor · '+r.n;});
+addEventListener('resize',()=>{if(mode==='consulta'&&refSec==='ritmos')card.querySelectorAll('[data-strip]').forEach(cv=>drawStrip(cv,RITMOS[+cv.dataset.strip].s));});
+
+// glosario dentro de las fichas: subraya la primera aparición de cada término y muestra su significado al tocarlo
+const GKEYS=Object.keys(GLOS).sort((a,b)=>b.length-a.length);
+const GRE=new RegExp('(^|[^\\wáéíóúñü])('+GKEYS.map(k=>k.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('|')+')(?![\\wáéíóúñü])','i');
+function glossify(root){const seen=new Set(),walk=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,{acceptNode:n=>n.parentElement.closest('h1,button,.src,.node,video,dl,table,.legend,.gt,label,input,.vit,.eyebrow')?NodeFilter.FILTER_REJECT:NodeFilter.FILTER_ACCEPT});
+  const nodes=[];while(walk.nextNode())nodes.push(walk.currentNode);
+  for(let n of nodes){let m;while(n&&(m=GRE.exec(n.data))){const word=m[2],key=GKEYS.find(k=>k.toLowerCase()===word.toLowerCase());const start=m.index+m[1].length;
+    if(seen.has(key)){const rest=n.splitText(start+word.length);n=rest;continue;}seen.add(key);
+    const mid=n.splitText(start),rest=mid.splitText(word.length);const b=document.createElement('button');b.className='gt';b.type='button';b.dataset.g=key;b.textContent=word;mid.replaceWith(b);n=rest;}}}
+const gpop=document.createElement('div');gpop.className='gpop';gpop.hidden=true;gpop.setAttribute('role','tooltip');document.body.appendChild(gpop);
+document.addEventListener('click',e=>{const b=e.target.closest('.gt');if(!b){gpop.hidden=true;return;}
+  gpop.innerHTML=`<b>${b.dataset.g}</b>${GLOS[b.dataset.g]}`;gpop.hidden=false;const r=b.getBoundingClientRect(),pw=Math.min(300,innerWidth-24);gpop.style.width=pw+'px';
+  let x=Math.min(Math.max(12,r.left),innerWidth-pw-12),y=r.bottom+6;gpop.style.left=x+'px';gpop.style.top=y+'px';
+  const ph=gpop.offsetHeight;if(y+ph>innerHeight-8)gpop.style.top=(r.top-ph-6)+'px';});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')gpop.hidden=true;});
+card.addEventListener('scroll',()=>{gpop.hidden=true;});
+const mo=new MutationObserver(()=>{if(mode==='explorar'||mode==='casos'||mode==='procesos'){mo.disconnect();glossify(card);mo.observe(card,{childList:true});}});mo.observe(card,{childList:true});
+
+// ---------- instalar como app y guardar todo para usar sin internet (service worker sw.js)
+let deferredInstall=null;
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredInstall=e;if(mode==='consulta'&&refSec==='app')renderRef();});
+const swOK='serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost');
+if(swOK)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+const isIOS=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
+const CLIPFILES=[...new Set(Object.values(CLIPS).map(c=>c[0]))];
+function appHTML(){
+  if(!swOK)return `<p>Esta función está disponible en la dirección pública de la guía (<a href="https://u1yxex205xd.github.io/guia-hal/" target="_blank" rel="noopener">u1yxex205xd.github.io/guia-hal</a>).</p>`;
+  return `<p>La guía se puede instalar en tu celular o computadora como una app y abrirse en el laboratorio aunque no haya señal.</p>
+   <h3>1. Instalar</h3>
+   ${standalone?'<p class="ok">Ya la estás usando como app.</p>':deferredInstall?'<div class="row"><button class="btn primary" id="a-inst">Instalar la guía</button></div>':
+    isIOS?'<p>En iPhone o iPad abre la guía en Safari, toca el botón <b>Compartir</b> y elige <b>Agregar a pantalla de inicio</b>.</p>':
+    '<p>En Chrome o Edge abre el menú (⋮) y elige <b>Instalar app</b> o <b>Agregar a la pantalla principal</b>.</p>'}
+   <h3>2. Guardar para usar sin internet</h3>
+   <p>El modelo 3D y las fichas se guardan solos la primera vez que abres la guía. Los videos pesan unos 32 MB; guárdalos con este botón cuando tengas wifi.</p>
+   <div class="row"><button class="btn primary" id="a-vid">Guardar los videos</button></div><p class="node" id="a-st"></p>`;}
+async function appWire(){const st=$('a-st');
+  if($('a-inst'))$('a-inst').onclick=async()=>{deferredInstall.prompt();await deferredInstall.userChoice;deferredInstall=null;renderRef();};
+  if(!$('a-vid'))return;
+  const urls=Object.keys(CLIPS).map(id=>'clips/'+id+'.mp4');
+  try{const c=await caches.open('hal-videos');const have=(await Promise.all(urls.map(u=>c.match(u)))).filter(Boolean).length;
+    st.textContent=have===urls.length?'Los videos ya están guardados en este dispositivo.':have?`Hay ${have} de ${urls.length} videos guardados.`:'';}catch(e){}
+  $('a-vid').onclick=async()=>{const b=$('a-vid');b.disabled=true;let ok=0,fail=0;
+    try{const c=await caches.open('hal-videos');
+      for(const u of urls){if(await c.match(u)){ok++;}else{try{const r=await fetch(u);if(!r.ok)throw 0;await c.put(u,r);ok++;}catch(e){fail++;}}
+        st.textContent=`Guardando videos: ${ok+fail} de ${urls.length}…`;}
+      st.textContent=fail?`Se guardaron ${ok} videos; ${fail} fallaron. Intenta de nuevo con mejor señal.`:'Listo: los videos quedaron guardados en este dispositivo.';}
+    catch(e){st.textContent='Este navegador no permitió guardar los videos.';}b.disabled=false;};}
 
 $('t-lbl').checked=innerWidth>=700;
 drawBody();card.innerHTML=featCard(null);renderList();renderLegend();
@@ -1111,5 +1479,6 @@ try{
   document.getElementById('reset3d').hidden=true;
   svgEl.setAttribute('viewBox','-150 0 820 720');drawBody();window.DONE=1;}
 </script>
+
 </body>
 </html>
