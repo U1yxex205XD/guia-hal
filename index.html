@@ -123,6 +123,10 @@ select{font:inherit;color:var(--ink);background:var(--panel);border:1px solid va
 .ok{color:var(--accent);font-weight:600}.no{color:var(--bad);font-weight:600}
 details{margin-top:12px;font-size:13px}summary{cursor:pointer;color:var(--accent);font-weight:600}
 @media (max-width:420px){.tabs button{font-size:12px;padding:12px 4px}}
+.rgx{pointer-events:none!important;opacity:.55}
+.tapmk circle{fill:none;stroke:#2fb36b;stroke-width:3}.tapmk line{stroke:#d64535;stroke-width:3.5;stroke-linecap:round}
+.chip.qok{border-color:var(--accent);background:var(--accent-soft);font-weight:600}.chip.qno{border-color:var(--bad);color:var(--bad)}.chip[disabled]{cursor:default}
+.qtimer{margin-top:10px}.qtimer i{transition:width .1s linear}
 .simops{display:grid;gap:8px;margin-top:14px}.simop{border-radius:8px;justify-content:flex-start;text-align:left;padding:10px 12px;font-size:14px}
 .pbar{height:6px;border-radius:3px;background:var(--line);margin-top:8px;overflow:hidden}.pbar i{display:block;height:100%;background:var(--accent);transition:width .3s}
 .steps{list-style:none;padding:0!important;counter-reset:st}.steps li{display:flex;gap:8px;align-items:flex-start;justify-content:space-between;border:1px solid var(--line);border-radius:8px;padding:8px 10px}
@@ -407,7 +411,7 @@ const REGS=[{id:'reg_cabeza',r:'cabeza',x:260,y:70},{id:'reg_cuello',r:'cuello',
  {id:'reg_pelvis',r:'pelvis',x:260,y:470},{id:'reg_pierna_d',r:'pierna',x:205,y:610},{id:'reg_pierna_i',r:'pierna',x:315,y:610}];
 const RSHORT={cabeza:'Cabeza',cuello:'Cuello',torax:'Tórax',brazo:'Brazo',abdomen:'Abdomen',pelvis:'Pelvis',pierna:'Pierna'};
 // Un punto se ve si está en la región tocada, en el sistema elegido abajo o es la ficha abierta. En el examen se ven todos.
-const visible=f=>mode==='examen'||(mode==='procesos'&&typeof procFoco!=='undefined'&&procFoco===f.id)||(region&&regOf(f)===region)||(filtro&&f.tema===filtro)||(current&&current.id===f.id&&mode==='explorar');
+const visible=f=>mode==='examen'?quiz.reveal===f.id:(mode==='procesos'&&typeof procFoco!=='undefined'&&procFoco===f.id)||(region&&regOf(f)===region)||(filtro&&f.tema===filtro)||(current&&current.id===f.id&&mode==='explorar');
 function regionTag(){const n=FEAT.filter(f=>!f.sinModelo&&visible(f)).length;
   const pts=n===1?'1 punto':n+' puntos';if(region)return `${RNAME[region]} · ${pts}`;if(filtro)return `${filtro} · ${pts}`;return current?current.nombre:'Toca una región del cuerpo';}
 function setRegion(r){region=r;if(r)filtro=null;if(window.onRegion3D)onRegion3D(r?FEAT.filter(f=>!f.sinModelo&&regOf(f)===r).map(f=>f.id):null);if(mode!=='explorar'&&mode!=='examen')setMode('explorar');renderLegend();drawPoints();tag.textContent=regionTag();}
@@ -469,7 +473,7 @@ function pos(f){return P3?P3(f):{x:f.x,y:f.y,vis:true};}
 function drawPoints(){
   const old=svg.querySelector('#pts');if(old)old.remove();
   const g=el('g',{id:'pts'});
-  const showLbl=($('t-lbl').checked||region||filtro)&&mode!=='examen';
+  const showLbl=mode==='examen'?!!quiz.reveal:($('t-lbl').checked||region||filtro);
   const feats=FEAT.filter(f=>!f.sinModelo);
   const PP={};feats.forEach(f=>PP[f.id]=pos(f));
   const W3=P3?svg.viewBox.baseVal.width:0;
@@ -488,20 +492,23 @@ function drawPoints(){
       }
     }
   }
-  if(mode==='explorar'&&!region&&!filtro&&!current){
+  const exReg=mode==='examen'&&quiz.active&&quiz.nivel==='facil'&&quiz.items[quiz.i]&&quiz.items[quiz.i].kind==='zona'&&!quiz.res;
+  if((mode==='explorar'&&!region&&!filtro&&!current)||exReg){
     for(const rg of REGS){const p=pos(rg);if(p.x<-50)continue; // todos los marcadores miran hacia el frente
-      const gg=el('g',{class:'rg','data-reg':rg.r,tabindex:'0',role:'button','aria-label':'Región: '+RNAME[rg.r]},g);
+      const gg=exReg?el('g',{class:'rg rgx','aria-hidden':'true'},g):el('g',{class:'rg','data-reg':rg.r,tabindex:'0',role:'button','aria-label':'Región: '+RNAME[rg.r]},g);
       el('circle',{class:'rgr',cx:p.x,cy:p.y,r:9},gg);el('circle',{class:'rgo',cx:p.x,cy:p.y,r:9},gg);el('circle',{class:'rgi',cx:p.x,cy:p.y,r:3.5},gg);
       const tx=el('text',{x:p.x+18,y:p.y+4},gg);tx.textContent=RSHORT[rg.r];let w;try{w=tx.getComputedTextLength()+12;}catch(e){w=0}if(!w)w=RSHORT[rg.r].length*6.6+12;
       const rc=el('rect',{x:p.x+12,y:p.y-9,width:w,height:18,rx:9});gg.insertBefore(rc,tx);}
   }
   for(const f of feats){if(!visible(f))continue;
-    const on=(mode==='explorar'&&current&&current.id===f.id)||(mode==='examen'&&quiz.flash===f.id);
+    const on=(mode==='explorar'&&current&&current.id===f.id)||(mode==='examen'&&quiz.reveal===f.id);
     const p=PP[f.id];
     const hg=el('g',{class:'hs'+(on?' on':'')+(p.vis?'':' back'),'data-id':f.id,tabindex:showLbl?'-1':'0',role:'button','aria-label':mode==='examen'?'Punto del maniquí':f.nombre},g);
     el('circle',{class:'ring',cx:p.x,cy:p.y,r:P3?10:12},hg);
-    el('circle',{class:'dotc',cx:p.x,cy:p.y,r:P3?6:7,fill:TCOL[f.tema]},hg);
+    el('circle',{class:'dotc',cx:p.x,cy:p.y,r:P3?6:7,fill:mode==='examen'?'#2fb36b':TCOL[f.tema]},hg);
   }
+  if(mode==='examen'&&quiz.tapW&&window.projW){const t=projW(quiz.tapW);if(t){const ok=quiz.res&&quiz.res.good,tg=el('g',{class:'tapmk '+(ok?'good':'bad')},g);
+    if(ok)el('circle',{cx:t.x,cy:t.y,r:8},tg);else{el('line',{x1:t.x-7,y1:t.y-7,x2:t.x+7,y2:t.y+7},tg);el('line',{x1:t.x-7,y1:t.y+7,x2:t.x+7,y2:t.y-7},tg);}}}
 }
 svg.addEventListener('click',e=>{const rg=e.target.closest('[data-reg]');if(rg){setRegion(rg.dataset.reg);return;}const t=e.target.closest('[data-id]');
   if(!t){if(P3)return;const r=svg.getBoundingClientRect(),m=svg.getScreenCTM();if(!m)return;const pt=new DOMPoint(e.clientX,e.clientY).matrixTransform(m.inverse());
@@ -552,7 +559,7 @@ function select(f){current=f;card.innerHTML=featCard(f);card.scrollTop=0;if(f)ad
   if(f&&!f.sinModelo&&view!=='man')setView('man');renderList();drawPoints();if(window.onSelect3D)onSelect3D(f);}
 function renderLegend(){
   $('legendbar').innerHTML=ORDER.filter(t=>t!==T7).map(t=>`<button data-t="${t}" title="${t}" aria-pressed="${filtro===t}"><span class="dot" style="background:${TCOL[t]}"></span>${TSHORT[t]}</button>`).join('');
-  $('legendbar').hidden=view!=='man';}
+  $('legendbar').hidden=view!=='man'||mode==='examen';$('lbl-wrap').hidden=view!=='man'||mode==='examen';}
 $('legendbar').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(!b)return;filtro=filtro===b.dataset.t?null:b.dataset.t;if(filtro)region=null;if(window.onRegion3D)onRegion3D(filtro?FEAT.filter(f=>!f.sinModelo&&f.tema===filtro).map(f=>f.id):null);renderLegend();drawPoints();tag.textContent=regionTag();});
 $('t-lbl').onchange=drawPoints;
 
@@ -619,9 +626,22 @@ function renderCaso(){const c=CASOS[casoId];
    <p class="legend">Valores de ejemplo para estudiar, no son paletas de fábrica. <span class="src v">V</span>visto en los videos · <span class="src c">C</span>complemento clínico general</p>`;}
 
 // ---------- examen
-const MODES={zona:{t:'Ubica en el maniquí',d:'Te digo una habilidad y tocas el punto del maniquí donde se practica.'},
+const MODES={zona:{t:'Ubica en el maniquí',d:'Te digo una habilidad o una situación y tocas el lugar del cuerpo donde se hace. No hay puntos: toca directo sobre HAL.'},
  opcion:{t:'Opción múltiple',d:'Preguntas sobre qué puede hacer HAL y dónde se controla.'},
  ritmo:{t:'Lee el monitor',d:'El monitor muestra un caso y eliges qué ritmo es.'}};
+const NIVELES={facil:{t:'Fácil',d:'Se ven las regiones del cuerpo, la cámara se acerca sola a la cara y no hay tiempo límite.'},
+ dificil:{t:'Difícil',d:'Sin ayudas y con 15 segundos por pregunta.'}};
+// Preguntas de práctica real para "Ubica en el maniquí" (además de “¿Dónde practicas…?”)
+const ZQ={ojos:['¿Dónde revisas el reflejo pupilar con la linterna?'],cianosis:['¿Dónde buscas la cianosis central?'],voz:['¿De dónde sale la voz de HAL cuando el instructor le habla?'],
+ intubacion:['¿Por dónde introduces el tubo endotraqueal?'],traqueo:['¿Dónde haces una cricotiroidotomía?'],estridor:['¿Dónde pones el estetoscopio para oír el estridor?'],
+ bvm:['¿Dónde colocas la mascarilla de la bolsa?'],pulmones:['¿Dónde auscultas los ruidos pulmonares por delante?'],torax:['¿Dónde haces la descompresión con aguja?'],
+ co2:['¿Dónde conectas el detector de CO₂?'],corazon:['¿Dónde auscultas el foco mitral?'],ecg:['¿Dónde colocas los electrodos del ECG en el tórax?'],
+ desfib:['¿Dónde va el parche del desfibrilador del lado izquierdo?'],rcp:['¿Dónde pones las manos para las compresiones?'],pulsos:['¿Dónde palpas el pulso radial?'],
+ spo2:['¿Dónde colocas el sensor del oxímetro?'],iv:['¿Dónde canalizas una vena periférica?'],farmacos:['¿Dónde inyectas para que HAL reconozca el fármaco?'],
+ io:['¿Dónde pones la aguja intraósea?'],im:['¿Dónde aplicas una inyección en el deltoides?'],intestino:['¿Dónde auscultas los ruidos intestinales?'],
+ sonda:['¿Dónde colocas la sonda Foley?'],trauma:['¿Dónde pones el torniquete de la pierna de trauma?']};
+// Sitios del otro lado del cuerpo que también cuentan como correctos (coordenadas de la vista frontal 800×1000)
+const ALT={ojos:[[420,106]],pulsos:[[240,462]],iv:[[568,400]],spo2:[[247,545]],im:[[548,190]],pulmones:[[500,300]],torax:[[465,235]],io:[[348,740]]};
 const QB=[
  ['¿Qué tipo de estridor NO aparece entre los sonidos de vía aérea de HAL?',['Inspiratorio','Bifásico','Espiratorio','Continuo nocturno'],3,'Trae normal, inspiratorio, espiratorio y bifásico.'],
  ['¿Dónde se programa la dilatación de las pupilas?',['Panel Cefálico','Panel Circulación','Pestaña Habla','Laboratorios'],0,'Ojos, pupilas, cianosis y convulsiones están en Cefálico.'],
@@ -637,54 +657,88 @@ const QB=[
  ['¿Cuántas señales de video y audio graba el sistema de debriefing?',['2','4','8','16'],2,'Hasta 8 de video y audio y 4 monitores.'],
  ['La sonda vesical se practica con genitales…',['Solo masculinos','Solo femeninos','Intercambiables masculinos y femeninos','No se puede'],2,'El video los muestra lado a lado.'],
  ['¿Qué complicaciones de vía aérea activa el instructor?',['Edema de lengua, inflamación faríngea, laringoespasmo','Fractura de cadera','Otitis','Hipoglucemia'],0,'Están en el panel Vía aérea.'],
-
  ['Según Gaumard, ¿cuánto dura HAL S3201 con su batería interna?',['Hasta 1 hora','Hasta 6 horas','Hasta 24 horas','No tiene batería'],1,'Hasta 6 horas, según las funciones que estén activas.'],
  ['¿Qué rango de PEEP sostiene el modelo pulmonar de HAL según el sitio oficial?',['0 a 2 cmH₂O','5 a 20 cmH₂O','30 a 50 cmH₂O','No sostiene PEEP'],1,'Sostiene PEEP de 5 a 20 cmH₂O con un ventilador real.'],
  ['¿Cuántos sitios de ruidos pulmonares independientes tiene HAL?',['2','4','8','12'],2,'Superior e inferior, derecho e izquierdo, por delante y por detrás.'],
  ['¿Cuánta sangre guarda el brazo de amputación traumática?',['10 mL','100 mL','1 L','No sangra'],1,'100 mL en el propio módulo, con sangrado pulsátil de tres arterias.'],
 ];
-let quiz={mode:'zona',active:false,items:[],i:0,ok:0,errors:[],last:null,flash:null,record:0};
-try{quiz.record=+localStorage.getItem('hal-record')||0;}catch(e){}
+let quiz={mode:'zona',nivel:'facil',active:false,items:[],i:0,ok:0,errors:[],res:null,reveal:null,tapW:null,record:0,t0:0,timer:null};
+try{quiz.record=+localStorage.getItem('hal-record')||0;quiz.nivel=localStorage.getItem('hal-nivel')||'facil';}catch(e){}
 const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
+const ZTOL=f=>f.zona==='cabeza'||f.zona==='cuello'?34:75; // tolerancia en px de la vista frontal (1000 = estatura)
 function makeItems(m){
-  if(m==='zona')return shuffle(FEAT.filter(f=>!f.sinModelo)).slice(0,8).map(f=>({kind:'zona',prompt:`¿Dónde practicas «${f.nombre}»?`,ans:f}));
+  if(m==='zona')return shuffle(FEAT.filter(f=>!f.sinModelo&&f.id!=='convulsiones'&&f.id!=='ventilador')).slice(0,10).map(f=>{const q=ZQ[f.id]&&Math.random()<.6?ZQ[f.id][0]:`¿Dónde practicas «${f.nombre}»?`;return {kind:'zona',prompt:q,ans:f};});
   if(m==='opcion')return shuffle(QB).slice(0,8).map(([q,o,a,w])=>{const opts=shuffle(o.map((x,k)=>({label:x,good:k===a})));return {kind:'choice',prompt:q,options:opts,why:w,ansLabel:o[a]};});
   const ks=['sano','bradi','taqsin','tv','fv','asis'];
   return shuffle(ks.concat(shuffle(ks).slice(0,2))).map(k=>{const r=CASOS[k].r;const names=k==='bradi'?'Bradicardia sinusal':k==='taqsin'?'Taquicardia sinusal':k==='sano'?'Ritmo sinusal normal':RHNAME[r];
    const all=['Ritmo sinusal normal','Bradicardia sinusal','Taquicardia sinusal','Taquicardia ventricular','Fibrilación ventricular','Asistolia'];
    return {kind:'choice',caso:k,prompt:'¿Qué ritmo muestra el monitor?',options:shuffle(all).map(x=>({label:x,good:x===names})),ansLabel:names,why:CASOS[k].ves};});
 }
-function startQuiz(m,items){quiz.mode=m;quiz.items=items||makeItems(m);quiz.i=0;quiz.ok=0;quiz.errors=[];quiz.last=null;quiz.active=true;quiz.flash=null;showItem();}
-function showItem(){const it=quiz.items[quiz.i];if(it.caso){mstate={...CASOS[it.caso],t:'Caso de examen',hr:it.caso==='fv'||it.caso==='asis'?0:CASOS[it.caso].hr};setView('mon');clearMon();}
-  else if(it.kind==='zona')setView('man');drawPoints();renderQuiz();}
-function advance(good,picked){const it=quiz.items[quiz.i];if(good)quiz.ok++;else quiz.errors.push(it);quiz.last={good,picked,it};quiz.i++;
-  if(it.kind==='zona'){quiz.flash=it.ans.id;setTimeout(()=>{quiz.flash=null;drawPoints();},1600);}
-  if(quiz.i>=quiz.items.length)return finishQuiz();showItem();}
-function answerZona(f){if(!quiz.active)return;const it=quiz.items[quiz.i];if(!it||it.kind!=='zona')return;advance(f.id===it.ans.id||f.zona===it.ans.zona&&f.tema===it.ans.tema,f);}
-function finishQuiz(){quiz.active=false;const pct=Math.round(100*quiz.ok/quiz.items.length);quiz.newRecord=false;
+const headIds=()=>FEAT.filter(f=>!f.sinModelo&&(f.zona==='cabeza'||f.zona==='cuello')).map(f=>f.id);
+function zoomTo(which){if(!window.onRegion3D)return;if(which==='cara')onRegion3D(headIds());else onRegion3D(null);}
+function startQuiz(m,items){quiz.mode=m;quiz.items=items||makeItems(m);quiz.i=0;quiz.ok=0;quiz.errors=[];quiz.active=true;quiz.res=null;showItem();}
+function stopTimer(){if(quiz.timer){clearInterval(quiz.timer);quiz.timer=null;}}
+function showItem(){const it=quiz.items[quiz.i];quiz.res=null;quiz.reveal=null;quiz.tapW=null;stopTimer();
+  if(window.onSelect3D)onSelect3D(null);
+  if(it.caso){mstate={...CASOS[it.caso],t:'Caso de examen',hr:it.caso==='fv'||it.caso==='asis'?0:CASOS[it.caso].hr};setView('mon');clearMon();}
+  else if(it.kind==='zona'){setView('man');if(quiz.nivel==='facil'&&(it.ans.zona==='cabeza'||it.ans.zona==='cuello'))setTimeout(()=>zoomTo('cara'),950);}
+  if(it.kind==='zona'&&quiz.nivel==='dificil'){quiz.t0=performance.now();quiz.timer=setInterval(()=>{const left=15-(performance.now()-quiz.t0)/1000,b=$('q-timer');
+    if(b)b.style.width=Math.max(0,left/15*100)+'%';if(left<=0){stopTimer();answer(false,{timeout:true});}},100);}
+  drawPoints();renderQuiz();}
+function answer(good,info){const it=quiz.items[quiz.i];if(quiz.res)return;stopTimer();if(good)quiz.ok++;else quiz.errors.push(it);quiz.res={good,...info};
+  if(it.kind==='zona'){quiz.reveal=it.ans.id;if(window.onSelect3D)onSelect3D(it.ans,true);}
+  drawPoints();renderQuiz();}
+function nextItem(){quiz.i++;if(quiz.i>=quiz.items.length)return finishQuiz();showItem();}
+// Toque sobre el cuerpo durante el examen: (px,py) en la vista frontal 800×1000 y el punto 3D tocado
+window.onExamTap=(t)=>{if(!quiz.active||quiz.res)return;const it=quiz.items[quiz.i];if(!it||it.kind!=='zona')return;
+  if(!t){return;} // tocó fuera del cuerpo: no cuenta
+  const f=it.ans,sites=[ANCHOR3[f.id],...(ALT[f.id]||[])].filter(Boolean);const d=Math.min(...sites.map(([x,y])=>Math.hypot(t.px-x,t.py-y)));
+  quiz.tapW=t.w;const good=d<=ZTOL(f);
+  // qué ficha está más cerca del toque, para explicar el error
+  let near=null,nd=1e9;for(const g of FEAT){if(g.sinModelo||!ANCHOR3[g.id])continue;for(const [x,y] of [ANCHOR3[g.id],...(ALT[g.id]||[])]){const dd=Math.hypot(t.px-x,t.py-y);if(dd<nd){nd=dd;near=g;}}}
+  answer(good,{near:nd<70?near:null,cerca:!good&&d<=ZTOL(f)*2});};
+// Respaldo sin 3D (dibujo SVG): tocar un punto
+function answerZona(f){if(!quiz.active||quiz.res)return;const it=quiz.items[quiz.i];if(!it||it.kind!=='zona')return;answer(f.id===it.ans.id,{near:f});}
+function finishQuiz(){stopTimer();quiz.active=false;quiz.res=null;quiz.reveal=null;quiz.tapW=null;const pct=Math.round(100*quiz.ok/quiz.items.length);quiz.newRecord=false;
   if(pct>quiz.record){quiz.record=pct;quiz.newRecord=true;try{localStorage.setItem('hal-record',pct);}catch(e){}}
-  mstate={...CASOS[casoId]};drawPoints();renderQuiz();}
-function fbHTML(){const l=quiz.last;if(!l)return'';const it=l.it;
-  if(it.kind==='zona')return l.good?`<p class="ok">Correcto: ${it.ans.nombre}.</p>`:`<p class="no">Ese punto es ${l.picked?l.picked.nombre:'otro'}. La respuesta parpadea en el maniquí.</p>`;
-  return `<p class="${l.good?'ok':'no'}">${l.good?'Correcto':'Era “'+it.ansLabel+'”'}. ${it.why||''}</p>`;}
+  if(window.onSelect3D)onSelect3D(null);mstate={...CASOS[casoId]};drawPoints();renderQuiz();}
+function fbHTML(){const r=quiz.res;if(!r)return'';const it=quiz.items[quiz.i];
+  if(it.kind==='zona'){const f=it.ans;
+    if(r.good)return `<p class="ok">✓ Correcto: ${f.nombre}.</p>`;
+    return `<p class="no">✗ ${r.timeout?'Se acabó el tiempo.':r.skip?'':r.cerca?'Cerca, pero no.':r.near?`Ahí está «${r.near.nombre}».`:'Ese no es el lugar.'} La respuesta era «${f.nombre}»: el punto verde en el maniquí.</p>`;}
+  return `<p class="${r.good?'ok':'no'}">${r.good?'✓ Correcto':'✗ Era “'+it.ansLabel+'”'}. ${it.why||''}</p>`;}
 function renderQuiz(){
   if(!quiz.active&&!quiz.items.length){
     card.innerHTML=`<div class="eyebrow">Modo examen</div><h1>Elige un tipo de examen</h1>
      <div class="chips qmodes">${Object.entries(MODES).map(([k,m])=>`<button class="chip" data-m="${k}" aria-pressed="${quiz.mode===k}">${m.t}</button>`).join('')}</div>
-     <p>${MODES[quiz.mode].d}</p>${quiz.record?`<p class="node">Tu mejor resultado: ${quiz.record} %</p>`:''}
+     <p>${MODES[quiz.mode].d}</p>
+     ${quiz.mode==='zona'?`<h3>Nivel</h3><div class="chips" style="margin-top:8px">${Object.entries(NIVELES).map(([k,n])=>`<button class="chip" data-n="${k}" aria-pressed="${quiz.nivel===k}">${n.t}</button>`).join('')}</div><p class="node">${NIVELES[quiz.nivel].d}</p>`:''}
+     ${quiz.record?`<p class="node">Tu mejor resultado: ${quiz.record} %</p>`:''}
      <div class="row"><button class="btn primary" id="q-go">Empezar</button></div>`;
-    card.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{quiz.mode=b.dataset.m;renderQuiz();});$('q-go').onclick=()=>startQuiz(quiz.mode);return;}
+    card.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{quiz.mode=b.dataset.m;renderQuiz();});
+    card.querySelectorAll('[data-n]').forEach(b=>b.onclick=()=>{quiz.nivel=b.dataset.n;try{localStorage.setItem('hal-nivel',quiz.nivel);}catch(e){}renderQuiz();drawPoints();});
+    $('q-go').onclick=()=>startQuiz(quiz.mode);return;}
   if(!quiz.active){
-    card.innerHTML=`<div class="eyebrow">Resultado · ${MODES[quiz.mode].t}</div><h1>${quiz.ok} de ${quiz.items.length}</h1>${quiz.newRecord?'<p class="ok">¡Nuevo récord!</p>':''}${fbHTML()}
-     <div class="row">${quiz.errors.length?`<button class="btn primary" id="q-rev">Repasar errores (${quiz.errors.length})</button>`:''}<button class="btn" id="q-again">Otra ronda</button><button class="btn" id="q-menu">Cambiar examen</button></div>`;
+    const errs=quiz.errors,byT={};errs.forEach(it=>{const t=it.ans?it.ans.tema:'Otras preguntas';(byT[t]=byT[t]||[]).push(it);});
+    card.innerHTML=`<div class="eyebrow">Resultado · ${MODES[quiz.mode].t}${quiz.mode==='zona'?' · '+NIVELES[quiz.nivel].t:''}</div><h1>${quiz.ok} de ${quiz.items.length}</h1>${quiz.newRecord?'<p class="ok">¡Nuevo récord!</p>':''}
+     ${errs.length?`<h3>Para repasar</h3>${Object.entries(byT).map(([t,a])=>`<p class="node" style="margin-top:10px">${t}</p><div class="chips" style="margin-top:6px">${a.map(it=>it.ans?`<button class="chip" data-open="${it.ans.id}"><span class="dot" style="background:${TCOL[it.ans.tema]}"></span>${it.ans.nombre}</button>`:`<span class="chip opt">${it.prompt}</span>`).join('')}</div>`).join('')}
+       ${quiz.mode==='zona'?'<p class="node">Toca una ficha para abrirla y ver dónde está.</p>':''}`:'<p class="ok">Sin errores. ¡Muy bien!</p>'}
+     <div class="row">${errs.length?`<button class="btn primary" id="q-rev">Repasar errores (${errs.length})</button>`:''}<button class="btn" id="q-again">Otra ronda</button><button class="btn" id="q-menu">Cambiar examen</button></div>`;
     if($('q-rev'))$('q-rev').onclick=()=>startQuiz(quiz.mode,quiz.errors.slice());
+    card.querySelectorAll('[data-open]').forEach(b=>b.onclick=()=>{quiz.items=[];setMode('explorar');select(byId(b.dataset.open));});
     $('q-again').onclick=()=>startQuiz(quiz.mode);$('q-menu').onclick=()=>{quiz.items=[];renderQuiz();};return;}
-  const it=quiz.items[quiz.i];
-  card.innerHTML=`<div class="eyebrow">${MODES[quiz.mode].t} · Pregunta ${quiz.i+1} de ${quiz.items.length} · aciertos ${quiz.ok}</div><h1 class="qh">${it.prompt}</h1>
-   ${it.kind==='zona'?'<p class="node">Toca un punto en el maniquí. Las etiquetas están ocultas.</p>':`<div class="chips" style="margin-top:12px">${it.options.map((o,k)=>`<button class="chip" data-c="${k}">${o.label}</button>`).join('')}</div>`}
-   ${fbHTML()}<div class="row"><button class="btn" id="q-skip">No sé, siguiente</button><button class="btn" id="q-end">Terminar</button></div>`;
-  card.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>advance(it.options[+b.dataset.c].good,null));
-  $('q-skip').onclick=()=>advance(false,null);$('q-end').onclick=()=>finishQuiz();}
+  const it=quiz.items[quiz.i],r=quiz.res,last=quiz.i+1>=quiz.items.length;
+  card.innerHTML=`<div class="eyebrow">${MODES[quiz.mode].t}${it.kind==='zona'?' · '+NIVELES[quiz.nivel].t:''} · Pregunta ${quiz.i+1} de ${quiz.items.length} · aciertos ${quiz.ok}</div><h1 class="qh">${it.prompt}</h1>
+   ${it.kind==='zona'&&quiz.nivel==='dificil'&&!r?'<div class="pbar qtimer"><i id="q-timer" style="width:100%"></i></div>':''}
+   ${it.kind==='zona'?(r?'':`<p class="node">Toca directo sobre el cuerpo de HAL. Puedes girarlo y acercarlo antes de tocar.</p>
+     <div class="row"><button class="btn" id="q-cara">Acercar a la cara</button><button class="btn" id="q-todo">Ver todo el cuerpo</button></div>`)
+    :`<div class="chips" style="margin-top:12px">${it.options.map((o,k)=>`<button class="chip${r?(o.good?' qok':r.pick===k?' qno':''):''}" data-c="${k}" ${r?'disabled':''}>${o.label}</button>`).join('')}</div>`}
+   ${fbHTML()}
+   <div class="row">${r?`<button class="btn primary" id="q-next">${last?'Ver resultado':'Siguiente'}</button>`:`<button class="btn" id="q-skip">No sé</button>`}<button class="btn" id="q-end">Terminar</button></div>`;
+  card.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>answer(it.options[+b.dataset.c].good,{pick:+b.dataset.c}));
+  if($('q-cara'))$('q-cara').onclick=()=>zoomTo('cara');if($('q-todo'))$('q-todo').onclick=()=>zoomTo('todo');
+  if($('q-skip'))$('q-skip').onclick=()=>answer(false,{skip:true});if($('q-next'))$('q-next').onclick=nextItem;
+  $('q-end').onclick=()=>finishQuiz();}
 
 // ---------- pestañas
 const MODOS=['explorar','casos','procesos','consulta','examen'];
@@ -1209,6 +1263,7 @@ try{
     camera.aspect=w/h;camera.updateProjectionMatrix();svgEl.setAttribute('viewBox',`0 0 ${w} ${h}`);if(first)home();dirty=true;};
 
   const v=new THREE.Vector3(), toCam=new THREE.Vector3();
+  window.ANCHOR3=ANCHOR;window.projW=p=>{v.copy(p).project(camera);return v.z<1?{x:(v.x+1)/2*W,y:(1-v.y)/2*Hs}:null;};
   window.P3=P3=f=>{const a=anchors[f.id];if(!a)return {x:-99,y:-99,vis:false};
     v.copy(a.p).project(camera);toCam.copy(camera.position).sub(a.p).normalize();
     return {x:(v.x+1)/2*W,y:(1-v.y)/2*Hs,vis:a.n.dot(toCam)>0.12&&v.z<1};};
@@ -1219,6 +1274,7 @@ try{
    canvas.addEventListener('pointerup',e=>{if(!down)return;const mv=Math.hypot(e.clientX-down[0],e.clientY-down[1]);down=null;if(mv>6)return;
      const r=canvas.getBoundingClientRect();nd.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);rc.setFromCamera(nd,camera);
      const h=rc.intersectObject(model,true)[0];const s=svgEl.getBoundingClientRect();let reg=null;
+     if(mode==='examen'){if(h&&window.onExamTap){const q=pivot.worldToLocal(h.point.clone());onExamTap({px:q.x/Wimg*800+400,py:(H/2-q.y)/H*1000,w:h.point.clone()});dirty=true;}return;}
      if(h){// punto tocado en el marco del maniquí de pie → coordenadas de la imagen frontal (800×1000)
        const q=pivot.worldToLocal(h.point.clone()),px=q.x/Wimg*800+400,py=(H/2-q.y)/H*1000,dx=Math.abs(px-400);
        reg=py<170?'cabeza':py<215&&dx<70?'cuello':dx>=130&&py<620?'brazo':py<350?'torax':py<470?'abdomen':py<600?'pelvis':'pierna';}
@@ -1454,8 +1510,8 @@ try{
     const t=THREE.MathUtils.degToRad(camera.fov/2),d=r/Math.sin(t)/Math.min(1,camera.aspect)*1.05;
     const dir=camera.position.clone().sub(controls.target).normalize();if(dir.y<.45){dir.y=.45;dir.normalize();}
     flyTo(c.clone().addScaledVector(dir,d),c);};
-  window.onSelect3D=async f=>{const tok=++animToken;clearFx();EYES.forEach(e=>e.g.visible=!!(f&&f.id==='ojos'&&mode==='explorar'));dirty=true;
-    if(!f||f.sinModelo||!ANIM[f.id]||mode==='examen'){if(!f||mode==='examen'){const sp=camera.position.clone(),st=controls.target.clone();home();const hp=camera.position.clone(),ht=controls.target.clone();camera.position.copy(sp);controls.target.copy(st);flyTo(hp,ht);}return;}
+  window.onSelect3D=async (f,force)=>{const tok=++animToken;clearFx();EYES.forEach(e=>e.g.visible=!!(f&&f.id==='ojos'&&(mode==='explorar'||force)));dirty=true;
+    if(!f||f.sinModelo||!ANIM[f.id]||(mode==='examen'&&!force)){if(!f||mode==='examen'&&!force){const sp=camera.position.clone(),st=controls.target.clone();home();const hp=camera.position.clone(),ht=controls.target.clone();camera.position.copy(sp);controls.target.copy(st);flyTo(hp,ht);}else if(force&&!f.sinModelo)onRegion3D([f.id]);return;}
     const cfg=ANIM[f.id],a=A(f.id);
     const dir=(cfg.dir||a.n).clone().add(new THREE.Vector3(0,.9,.35)).normalize();
     flyTo(a.p.clone().addScaledVector(dir,cfg.z*1.6/Math.min(1.25,Math.max(.7,camera.aspect))),a.p.clone());
