@@ -636,14 +636,18 @@ const ZQ={ojos:['¿Dónde revisas el reflejo pupilar con la linterna?'],cianosis
  intubacion:['¿Por dónde introduces el tubo endotraqueal?'],traqueo:['¿Dónde haces una cricotiroidotomía?'],estridor:['¿Dónde pones el estetoscopio para oír el estridor?'],
  bvm:['¿Dónde colocas la mascarilla de la bolsa?'],pulmones:['¿Dónde auscultas los ruidos pulmonares por delante?'],torax:['¿Dónde haces la descompresión con aguja?'],
  co2:['¿Dónde conectas el detector de CO₂?'],corazon:['¿Dónde auscultas el foco mitral?'],ecg:['¿Dónde colocas los electrodos del ECG en el tórax?'],
- desfib:['¿Dónde va el parche del desfibrilador del lado izquierdo?'],rcp:['¿Dónde pones las manos para las compresiones?'],pulsos:['¿Dónde palpas el pulso radial?'],
+ desfib:['¿Dónde va el parche del desfibrilador del lado izquierdo?',['desfib']],rcp:['¿Dónde pones las manos para las compresiones?'],pulsos:['¿Dónde palpas el pulso radial?',['pulsos','pulsos_b']],
  spo2:['¿Dónde colocas el sensor del oxímetro?'],iv:['¿Dónde canalizas una vena periférica?'],farmacos:['¿En qué brazo inyectas para que HAL reconozca el fármaco?'],
- io:['¿Dónde pones la aguja intraósea?'],im:['¿Dónde aplicas una inyección en el deltoides?'],intestino:['¿Dónde auscultas los ruidos intestinales?'],
+ io:['¿Dónde pones la aguja intraósea?'],im:['¿Dónde aplicas una inyección en el deltoides?',['im','im_b']],intestino:['¿Dónde auscultas los ruidos intestinales?'],
  sonda:['¿Dónde colocas la sonda Foley?'],trauma:['¿Dónde pones el torniquete de la pierna de trauma?']};
+// Lugares que cuentan como correctos para cada ficha (ids de puntos del modelo 3D). Sin entrada: el punto y, si existe, el del otro lado.
+const ZSITES={voz:['x_boca'],cianosis:['cianosis','x_boca'],intubacion:['intubacion','x_boca','x_nariz'],co2:['co2','x_boca'],bvm:['bvm','x_boca','x_nariz'],
+ desfib:['desfib','x_desfR'],pulsos:['pulsos','pulsos_b','x_carot','x_carotB','x_brazo','x_brazoB'],im:['im','im_b','x_muslo','x_musloB'],ecg:['ecg','x_ecgR','rcp'],intestino:['intestino','x_abd'],
+ pulmones:['pulmones','pulmones_b','x_pulmS','x_pulmSB'],trauma:['trauma','x_traumaB']};
+const sitesOf=id=>ZSITES[id]||[id,id+'_b'];
 // Sitios del otro lado del cuerpo que también cuentan como correctos (coordenadas de la vista frontal 800×1000)
 // Aclaraciones cuando el sitio existe en un solo lado del cuerpo
-const ZNOTA={farmacos:'Solo el antebrazo derecho de HAL tiene el lector que identifica la jeringa; el izquierdo sirve para canalizar, pero no reconoce fármacos.',trauma:'La pierna de trauma va en un solo lado del maniquí.'};
-const ALT={ojos:[[420,106]],pulsos:[[240,462]],iv:[[568,400]],spo2:[[247,545]],im:[[548,190]],pulmones:[[500,300]],torax:[[465,235]],io:[[348,740]]};
+const ZNOTA={farmacos:'Solo el antebrazo derecho de HAL tiene el lector que identifica la jeringa; el izquierdo sirve para canalizar, pero no reconoce fármacos.'};
 const QB=[
  ['¿Qué tipo de estridor NO aparece entre los sonidos de vía aérea de HAL?',['Inspiratorio','Bifásico','Espiratorio','Continuo nocturno'],3,'Trae normal, inspiratorio, espiratorio y bifásico.'],
  ['¿Dónde se programa la dilatación de las pupilas?',['Panel Cefálico','Panel Circulación','Pestaña Habla','Laboratorios'],0,'Ojos, pupilas, cianosis y convulsiones están en Cefálico.'],
@@ -669,7 +673,7 @@ try{quiz.record=+localStorage.getItem('hal-record')||0;quiz.nivel=localStorage.g
 const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
 const ZTOL=f=>f.zona==='cabeza'||f.zona==='cuello'?34:75; // tolerancia en px de la vista frontal (1000 = estatura)
 function makeItems(m){
-  if(m==='zona')return shuffle(FEAT.filter(f=>!f.sinModelo&&f.id!=='convulsiones'&&f.id!=='ventilador')).slice(0,10).map(f=>{const q=ZQ[f.id]&&Math.random()<.6?ZQ[f.id][0]:`¿Dónde practicas «${f.nombre}»?`;return {kind:'zona',prompt:q,ans:f};});
+  if(m==='zona')return shuffle(FEAT.filter(f=>!f.sinModelo&&f.id!=='convulsiones'&&f.id!=='ventilador')).slice(0,10).map(f=>{const z=ZQ[f.id]&&Math.random()<.6?ZQ[f.id]:null;return {kind:'zona',prompt:z?z[0]:`¿Dónde practicas «${f.nombre}»?`,sites:z&&z[1]?z[1]:sitesOf(f.id),ans:f};});
   if(m==='opcion')return shuffle(QB).slice(0,8).map(([q,o,a,w])=>{const opts=shuffle(o.map((x,k)=>({label:x,good:k===a})));return {kind:'choice',prompt:q,options:opts,why:w,ansLabel:o[a]};});
   const ks=['sano','bradi','taqsin','tv','fv','asis'];
   return shuffle(ks.concat(shuffle(ks).slice(0,2))).map(k=>{const r=CASOS[k].r;const names=k==='bradi'?'Bradicardia sinusal':k==='taqsin'?'Taquicardia sinusal':k==='sano'?'Ritmo sinusal normal':RHNAME[r];
@@ -693,12 +697,11 @@ function answer(good,info){const it=quiz.items[quiz.i];if(quiz.res)return;stopTi
 function nextItem(){quiz.i++;if(quiz.i>=quiz.items.length)return finishQuiz();showItem();}
 // Toque sobre el cuerpo durante el examen: (px,py) en la vista frontal 800×1000 y el punto 3D tocado
 window.onExamTap=(t)=>{if(!quiz.active||quiz.res)return;const it=quiz.items[quiz.i];if(!it||it.kind!=='zona')return;
-  if(!t){return;} // tocó fuera del cuerpo: no cuenta
-  const f=it.ans,sites=[ANCHOR3[f.id],...(ALT[f.id]||[])].filter(Boolean);const d=Math.min(...sites.map(([x,y])=>Math.hypot(t.px-x,t.py-y)));
-  quiz.tapW=t.w;const good=d<=ZTOL(f);
+  if(!t||!t.w||!window.anchorDist)return; // tocó fuera del cuerpo: no cuenta
+  const f=it.ans,d=anchorDist(it.sites||sitesOf(f.id),t.w);quiz.tapW=t.w;const good=d<=ZTOL(f);
   // qué ficha está más cerca del toque, para explicar el error
-  let near=null,nd=1e9;for(const g of FEAT){if(g.sinModelo||!ANCHOR3[g.id])continue;for(const [x,y] of [ANCHOR3[g.id],...(ALT[g.id]||[])]){const dd=Math.hypot(t.px-x,t.py-y);if(dd<nd){nd=dd;near=g;}}}
-  answer(good,{near:nd<70?near:null,cerca:!good&&d<=ZTOL(f)*2});};
+  let near=null,nd=1e9;for(const g of FEAT){if(g.sinModelo||g.id==='convulsiones'||g.id==='ventilador')continue;const dd=anchorDist(sitesOf(g.id),t.w);if(dd<nd){nd=dd;near=g;}}
+  answer(good,{near:nd<70&&near!==f?near:null,cerca:!good&&d<=ZTOL(f)*2});};
 // Respaldo sin 3D (dibujo SVG): tocar un punto
 function answerZona(f){if(!quiz.active||quiz.res)return;const it=quiz.items[quiz.i];if(!it||it.kind!=='zona')return;answer(f.id===it.ans.id,{near:f});}
 function finishQuiz(){stopTimer();quiz.active=false;quiz.res=null;quiz.reveal=null;quiz.tapW=null;const pct=Math.round(100*quiz.ok/quiz.items.length);quiz.newRecord=false;
@@ -1101,7 +1104,9 @@ import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 
 // Puntos sobre el modelo: coordenadas de una vista frontal de 800×1000 px que cubre la altura del modelo
 // (x a la izquierda de la imagen = lado derecho del paciente).
-const ANCHOR={ojos:[381,106],bvm:[400,135],intubacion:[400,147],cianosis:[388,148],co2:[414,148],voz:[364,100],
+const ANCHOR={x_boca:[400,155],x_nariz:[400,135],x_desfR:[335,225],x_muslo:[340,620],x_musloB:[460,620],x_carot:[372,188],x_carotB:[428,188],x_ecgR:[360,240],x_abd:[385,410],x_pulmS:[345,250],x_pulmSB:[455,250],x_brazo:[245,300],x_brazoB:[555,300],x_traumaB:[462,840],
+  ojos_b:[420,106],pulsos_b:[240,462],iv_b:[568,400],spo2_b:[247,545],im_b:[548,190],pulmones_b:[500,300],torax_b:[465,235],io_b:[348,740],
+  ojos:[381,106],bvm:[400,135],intubacion:[400,147],cianosis:[388,148],co2:[414,148],voz:[364,100],
  estridor:[384,185],traqueo:[400,192],ventilador:[426,205],im:[252,190],torax:[335,235],pulmones:[300,300],
  ecg:[458,240],corazon:[440,285],desfib:[490,300],rcp:[400,290],intestino:[415,385],sonda:[395,540],
  convulsiones:[404,62],brazo_sup:[238,280],reg_cabeza:[400,85],reg_cuello:[400,188],reg_torax:[400,290],reg_brazo_d:[240,360],reg_brazo_i:[560,360],reg_abdomen:[400,428],reg_pelvis:[400,500],reg_pierna_d:[345,690],reg_pierna_i:[455,810],iv:[232,400],farmacos:[240,460],pulsos:[560,462],spo2:[553,545],io:[452,740],trauma:[318,840]};
@@ -1265,7 +1270,7 @@ try{
     camera.aspect=w/h;camera.updateProjectionMatrix();svgEl.setAttribute('viewBox',`0 0 ${w} ${h}`);if(first)home();dirty=true;};
 
   const v=new THREE.Vector3(), toCam=new THREE.Vector3();
-  window.ANCHOR3=ANCHOR;window.projW=p=>{v.copy(p).project(camera);return v.z<1?{x:(v.x+1)/2*W,y:(1-v.y)/2*Hs}:null;};
+  window.anchorDist=(ids,w)=>{let m=1e9;for(const id of ids){const a=anchors[id];if(a)m=Math.min(m,a.p.distanceTo(w));}return m/H*1000;};window.projW=p=>{v.copy(p).project(camera);return v.z<1?{x:(v.x+1)/2*W,y:(1-v.y)/2*Hs}:null;};
   window.P3=P3=f=>{const a=anchors[f.id];if(!a)return {x:-99,y:-99,vis:false};
     v.copy(a.p).project(camera);toCam.copy(camera.position).sub(a.p).normalize();
     return {x:(v.x+1)/2*W,y:(1-v.y)/2*Hs,vis:a.n.dot(toCam)>0.12&&v.z<1};};
