@@ -297,7 +297,7 @@ const FEAT=[
   pasos:[[V,'Busca la vena, punciona y canaliza como en un paciente.'],[V,'Conecta la línea y verifica que el líquido fluya.'],[V,'El líquido sale por el puerto de drenaje del brazo.']],
   tip:'Usa agua, nunca medicamentos reales ni líquidos con azúcar dentro del maniquí.'},
  {id:'farmacos',tema:T5,nombre:'Reconocimiento de fármacos',x:108,y:420,zona:'brazo',lado:'L',
-  resumen:'El brazo reconoce qué fármaco y cuánta dosis se inyectó, y el software aplica su efecto en los signos vitales.',
+  resumen:'El antebrazo derecho reconoce qué fármaco y cuánta dosis se inyectó, y el software aplica su efecto en los signos vitales.',
   pasos:[[V,'En el software elige el fármaco de la lista y su concentración.'],[V,'Coloca la jeringa perpendicular al antebrazo y pulsa “Agregar” para identificarla.'],[V,'Inyecta: el software anota fármaco y dosis (por ejemplo, epinefrina 1 ml → 1 mg).']],
   software:[[V,'Lista de medicamentos, modelos de efecto y respuestas automáticas dentro del escenario.'],[V,'Limpieza después de usar: conecta la manguera de drenaje al puerto negro y la jeringa con solución de alcohol al puerto blanco para purgar el sistema.']],
   extra:['limpieza']},
@@ -637,10 +637,12 @@ const ZQ={ojos:['¿Dónde revisas el reflejo pupilar con la linterna?'],cianosis
  bvm:['¿Dónde colocas la mascarilla de la bolsa?'],pulmones:['¿Dónde auscultas los ruidos pulmonares por delante?'],torax:['¿Dónde haces la descompresión con aguja?'],
  co2:['¿Dónde conectas el detector de CO₂?'],corazon:['¿Dónde auscultas el foco mitral?'],ecg:['¿Dónde colocas los electrodos del ECG en el tórax?'],
  desfib:['¿Dónde va el parche del desfibrilador del lado izquierdo?'],rcp:['¿Dónde pones las manos para las compresiones?'],pulsos:['¿Dónde palpas el pulso radial?'],
- spo2:['¿Dónde colocas el sensor del oxímetro?'],iv:['¿Dónde canalizas una vena periférica?'],farmacos:['¿Dónde inyectas para que HAL reconozca el fármaco?'],
+ spo2:['¿Dónde colocas el sensor del oxímetro?'],iv:['¿Dónde canalizas una vena periférica?'],farmacos:['¿En qué brazo inyectas para que HAL reconozca el fármaco?'],
  io:['¿Dónde pones la aguja intraósea?'],im:['¿Dónde aplicas una inyección en el deltoides?'],intestino:['¿Dónde auscultas los ruidos intestinales?'],
  sonda:['¿Dónde colocas la sonda Foley?'],trauma:['¿Dónde pones el torniquete de la pierna de trauma?']};
 // Sitios del otro lado del cuerpo que también cuentan como correctos (coordenadas de la vista frontal 800×1000)
+// Aclaraciones cuando el sitio existe en un solo lado del cuerpo
+const ZNOTA={farmacos:'Solo el antebrazo derecho de HAL tiene el lector que identifica la jeringa; el izquierdo sirve para canalizar, pero no reconoce fármacos.',trauma:'La pierna de trauma va en un solo lado del maniquí.'};
 const ALT={ojos:[[420,106]],pulsos:[[240,462]],iv:[[568,400]],spo2:[[247,545]],im:[[548,190]],pulmones:[[500,300]],torax:[[465,235]],io:[[348,740]]};
 const QB=[
  ['¿Qué tipo de estridor NO aparece entre los sonidos de vía aérea de HAL?',['Inspiratorio','Bifásico','Espiratorio','Continuo nocturno'],3,'Trae normal, inspiratorio, espiratorio y bifásico.'],
@@ -705,7 +707,7 @@ function finishQuiz(){stopTimer();quiz.active=false;quiz.res=null;quiz.reveal=nu
 function fbHTML(){const r=quiz.res;if(!r)return'';const it=quiz.items[quiz.i];
   if(it.kind==='zona'){const f=it.ans;
     if(r.good)return `<p class="ok">✓ Correcto: ${f.nombre}.</p>`;
-    return `<p class="no">✗ ${r.timeout?'Se acabó el tiempo.':r.skip?'':r.cerca?'Cerca, pero no.':r.near?`Ahí está «${r.near.nombre}».`:'Ese no es el lugar.'} La respuesta era «${f.nombre}»: el punto verde en el maniquí.</p>`;}
+    return `<p class="no">✗ ${r.timeout?'Se acabó el tiempo.':r.skip?'':r.cerca?'Cerca, pero no.':r.near?`Ahí está «${r.near.nombre}».`:'Ese no es el lugar.'} La respuesta era «${f.nombre}»: el punto verde en el maniquí.</p>${ZNOTA[f.id]?`<p class="node">${ZNOTA[f.id]}</p>`:''}`;}
   return `<p class="${r.good?'ok':'no'}">${r.good?'✓ Correcto':'✗ Era “'+it.ansLabel+'”'}. ${it.why||''}</p>`;}
 function renderQuiz(){
   if(!quiz.active&&!quiz.items.length){
