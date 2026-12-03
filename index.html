@@ -85,6 +85,23 @@ aside{background:var(--panel);border:1px solid var(--line);border-radius:10px;di
 .tabs{display:flex;border-bottom:1px solid var(--line)}
 .tabs button{flex:1;background:none;border:0;border-bottom:2px solid transparent;color:var(--muted);font:600 13px var(--f-body);padding:12px 8px;cursor:pointer}
 .tabs button[aria-selected="true"]{color:var(--ink);border-bottom-color:var(--accent)}
+.snd{margin-top:16px}.snd .node{margin-top:4px}
+.sndb{display:flex;align-items:flex-start;gap:10px;width:100%;text-align:left;font:inherit;color:var(--ink);background:var(--bg);border:1.5px solid var(--line);border-radius:10px;padding:9px 11px;margin-top:8px;cursor:pointer}
+.sndb:hover{border-color:var(--accent)}.sndb[aria-pressed=true]{background:var(--accent-soft);border-color:var(--accent)}
+.sndb .pl{flex:0 0 30px;height:30px;border-radius:50%;display:grid;place-items:center;background:var(--accent);color:var(--panel);font:700 12px/1 var(--f-body)}
+.sndb b{display:block;font:600 13.5px/1.25 var(--f-body)}.sndb small{display:block;font:400 12.5px/1.35 var(--f-body);color:var(--muted);margin-top:2px}
+.metro{margin-top:16px;border:1.5px solid var(--accent);border-radius:12px;padding:12px 14px;background:var(--bg)}
+.metro .mh{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap}.metro .mh h3{margin:0}
+.mgrid{display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:8px;margin-top:10px}.mgrid>div{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:8px 10px}
+.mgrid b{display:block;font:700 26px/1.1 var(--f-mono);color:var(--ink)}.mgrid .mbig b{font-size:34px;color:var(--accent)}.mgrid span{font:500 11px var(--f-mono);text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+.mbar{height:8px;border-radius:4px;background:var(--line);margin-top:10px;overflow:hidden}.mbar i{display:block;height:100%;background:var(--accent);transition:width .15s}
+.mmsg{margin-top:8px!important;font-weight:500}.mmsg.warn{color:var(--warn)}
+.prog{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}.prog>div{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.prog b{display:block;font:700 28px/1.1 var(--f-mono);color:var(--accent)}.prog b small{font-size:14px;color:var(--muted)}.prog span{font:500 11px var(--f-mono);text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+.plist{display:grid;gap:9px;margin-top:10px}.plist>div{display:grid;grid-template-columns:1fr auto;gap:2px 8px;align-items:baseline}.plist .pbar{grid-column:1/-1;margin:2px 0 0}
+.card.navmin .refnav{display:flex;overflow-x:auto;gap:6px;padding:8px 22px;scrollbar-width:thin}
+.card.navmin .refb{flex:0 0 auto;padding:5px 10px 5px 6px;gap:6px;border-radius:8px}.card.navmin .refb small{display:none}.card.navmin .refb b{font-size:12.5px;white-space:nowrap}
+.card.navmin .refb .ri{flex-basis:22px;height:22px;font-size:11px;border-radius:6px}
 .refnav{position:sticky;top:-18px;z-index:2;margin:-18px -22px 14px;padding:12px 22px;background:var(--panel);border-bottom:1px solid var(--line);display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .refb{display:flex;align-items:center;gap:9px;text-align:left;font:inherit;color:var(--ink);background:var(--bg);border:1.5px solid var(--line);border-radius:10px;padding:9px 10px;cursor:pointer;min-width:0}
 .refb:hover{border-color:var(--accent)}
@@ -577,6 +594,7 @@ function featCard(f){
    ${clipHTML(f.id)}
    ${clips.length>1?`<div class="cliprow">${clips.map((c,k)=>`<button class="chip" data-clip="${c}" aria-pressed="${k===0}">${k===0?'Principal':CLIPNAME[c]}</button>`).join('')}</div>`:''}
    <p>${f.resumen}</p>
+   ${SONFOR[f.id]?sndHTML(SONFOR[f.id]):''}${f.id==='rcp'?metroHTML():''}
    ${DIAGMAP[f.id]?diagHTML(DIAGMAP[f.id]):''}
    ${f.opciones?`<h3>Opciones que trae</h3><div class="chips" style="margin-top:8px">${f.opciones.map(o=>`<span class="chip opt">${o}</span>`).join('')}</div>`:''}
    ${sec('Cómo practicarlo',li(f.pasos))}${sec('En el software del instructor',li(f.software))}${sec('Para la clínica',li(f.clinica))}${OFI[f.id]?sec('Según el sitio oficial de Gaumard',li(OFI[f.id].map(t=>[O,t]))):''}
@@ -599,7 +617,7 @@ list.addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return
   if(b.dataset.proc){pickProc(b.dataset.proc);return;}
   if(b.dataset.ref){refSec=b.dataset.ref;renderRef();renderList();return;}
   const f=byId(b.dataset.id);select(current&&current.id===f.id?null:f);});
-function select(f){current=f;card.innerHTML=featCard(f);card.scrollTop=0;if(f)addSubs($('vid'),f.id);tag.textContent=f?f.nombre:regionTag();
+function select(f){audioStop();if(f)marcaVisto(f.id);current=f;card.innerHTML=featCard(f);card.scrollTop=0;if(f)addSubs($('vid'),f.id);tag.textContent=f?f.nombre:regionTag();
   if(f&&!f.sinModelo&&view!=='man')setView('man');renderList();drawPoints();if(window.onSelect3D)onSelect3D(f);}
 function renderLegend(){
   $('legendbar').innerHTML=ORDER.filter(t=>t!==T7).map(t=>`<button data-t="${t}" title="${t}" aria-pressed="${filtro===t}"><span class="dot" style="background:${TCOL[t]}"></span>${TSHORT[t]}</button>`).join('');
@@ -609,7 +627,7 @@ $('t-lbl').onchange=drawPoints;
 
 // ---------- vista
 function setView(v){view=v;$('v-man').setAttribute('aria-pressed',v==='man');$('v-mon').setAttribute('aria-pressed',v==='mon');
-  svg.hidden=v!=='man';svg.style.display=v==='man'?'':'none';mon.hidden=v!=='mon';if(P3){$('gl').hidden=v!=='man';$('reset3d').hidden=v!=='man';}$('lbl-wrap').hidden=v!=='man';renderLegend();if(v==='mon')resizeMon();}
+  svg.hidden=v!=='man';svg.style.display=v==='man'?'':'none';mon.hidden=v!=='mon';if(P3){$('gl').hidden=v!=='man';$('reset3d').hidden=v!=='man';}$('lbl-wrap').hidden=v!=='man';renderLegend();if(v==='mon')resizeMon();caso3D();}
 $('v-man').onclick=()=>setView('man');$('v-mon').onclick=()=>setView('mon');
 
 // ---------- monitor
@@ -652,7 +670,7 @@ function clearMon(){ctx.fillStyle=css('--mon-bg');ctx.fillRect(0,0,MW,MH);drawGr
 // alarmas: valores fuera de rango parpadean en rojo y aparece un aviso arriba
 let blinkOn=false,lastBlink=0;
 function alarms(s){const a={};const dead=s.r==='vf'||s.r==='asys';
-  if(dead)a[0]=s.r==='vf'?'FV':'ASISTOLIA';else if(s.hr<50)a[0]='FC BAJA';else if(s.hr>120)a[0]='FC ALTA';
+  if(dead)a[0]=typeof mode!=='undefined'&&mode==='examen'?'SIN PULSO':s.r==='vf'?'FV':'ASISTOLIA';else if(s.hr<50)a[0]='FC BAJA';else if(s.hr>120)a[0]='FC ALTA';
   if(!s.sys)a[1]='SIN PA';else if(s.sys<90)a[1]='PA BAJA';
   if(!s.spo2)a[2]='SIN SpO₂';else if(s.spo2<90)a[2]='SpO₂ BAJA';
   if(!s.rr)a[3]='APNEA';else if(s.rr<8)a[3]='FR BAJA';else if(s.rr>28)a[3]='FR ALTA';
@@ -684,10 +702,12 @@ function tickMon(now){if(view!=='mon'||!MW){lastT=null;return;}
   if(!prevY)prevY=cs.map(ch=>ch.y0);
   cs.forEach((ch,i)=>{const y=ch.y0-(ch.f(t)+ch.off)*ch.h*ch.sc;ctx.strokeStyle=css(ch.c);ctx.lineWidth=1.6;ctx.beginPath();ctx.moveTo(x0,prevY[i]);ctx.lineTo(x1,y);ctx.stroke();prevY[i]=y;});
   sweepX=x1;if(sweepX>=cs[0].wW){sweepX=0;prevY=null;}}
-function setCaso(k){casoId=k;sim=null;mstate={...CASOS[k]};if(mode==='casos')renderCaso();renderList();if(view==='mon')drawNums();}
-function renderCaso(){const c=CASOS[casoId];
+function setCaso(k){casoId=k;sim=null;mstate={...CASOS[k]};if(mode==='casos')renderCaso();renderList();if(view==='mon')drawNums();caso3D();}
+function caso3D(){const b=$('c-ver');if(b&&mode==='casos')b.textContent=view==='man'?'Ver el monitor':'Ver el caso en el maniquí 3D';if(mode==='casos'&&view==='man'&&window.onCase3D)onCase3D(casoId);}
+function renderCaso(){const c=CASOS[casoId];card.classList.remove('navmin');
   card.innerHTML=`${casoNav()}<div class="eyebrow">Casos · monitor animado</div><h1>${c.t}</h1><div class="node">${RHNAME[c.r]}</div>
    <div class="vit"><div><span>FC</span><b>${c.hr||'---'}</b></div><div><span>PA</span><b>${c.sys?c.sys+'/'+c.dia:'---'}</b></div><div><span>SpO₂</span><b>${c.spo2||'---'}</b></div><div><span>FR</span><b>${c.rr}</b></div><div><span>EtCO₂</span><b>${c.etco2}</b></div><div><span>Temp</span><b>${c.temp.toFixed(1)}</b></div></div>
+   <div class="row" style="margin-top:12px"><button class="btn" id="c-ver">${view==='man'?'Ver el monitor':'Ver el caso en el maniquí 3D'}</button></div>
    <h3>En el monitor</h3><p>${c.ves}</p><h3>En el maniquí</h3><p>${c.man}</p>
    ${SIM[casoId]?`<div class="analog" style="margin-top:14px"><b>Ponte a prueba:</b> resuelve este caso tomando decisiones; HAL mejora o empeora según lo que elijas.<div class="row" style="margin-top:8px"><button class="btn primary" id="sim-go">Resolver el caso</button></div></div>`:''}
    ${sec('Qué hace el equipo',li(c.hacer))}${sec('Cómo se programa',li(c.prog))}
@@ -696,7 +716,7 @@ function renderCaso(){const c=CASOS[casoId];
 // ---------- examen
 const MODES={zona:{t:'Ubica en el maniquí',d:'Te digo una habilidad o una situación y tocas el lugar del cuerpo donde se hace. No hay puntos: toca directo sobre HAL.'},
  opcion:{t:'Opción múltiple',d:'Preguntas sobre qué puede hacer HAL y dónde se controla.'},
- ritmo:{t:'Lee el monitor',d:'El monitor muestra un caso y eliges qué ritmo es.'}};
+ ritmo:{t:'Lee el monitor',d:'El monitor muestra uno de los 8 ritmos de Consulta (incluidas la TSV y la fibrilación auricular) y eliges cuál es.'}};
 const NIVELES={facil:{t:'Fácil',d:'Se ven las regiones del cuerpo, la cámara se acerca sola a la cara y no hay tiempo límite.'},
  dificil:{t:'Difícil',d:'Sin ayudas y con 15 segundos por pregunta.'}};
 // Preguntas de práctica real para "Ubica en el maniquí" (además de “¿Dónde practicas…?”)
@@ -743,10 +763,10 @@ const ZTOL=f=>f.zona==='cabeza'||f.zona==='cuello'?34:75; // tolerancia en px de
 function makeItems(m){
   if(m==='zona')return shuffle(FEAT.filter(f=>!f.sinModelo&&f.id!=='convulsiones'&&f.id!=='ventilador')).slice(0,10).map(f=>{const z=ZQ[f.id]&&Math.random()<.6?ZQ[f.id]:null;return {kind:'zona',prompt:z?z[0]:`¿Dónde practicas «${f.nombre}»?`,sites:z&&z[1]?z[1]:sitesOf(f.id),ans:f};});
   if(m==='opcion')return shuffle(QB).slice(0,8).map(([q,o,a,w])=>{const opts=shuffle(o.map((x,k)=>({label:x,good:k===a})));return {kind:'choice',prompt:q,options:opts,why:w,ansLabel:o[a]};});
-  const ks=['sano','bradi','taqsin','tv','fv','asis'];
-  return shuffle(ks.concat(shuffle(ks).slice(0,2))).map(k=>{const r=CASOS[k].r;const names=k==='bradi'?'Bradicardia sinusal':k==='taqsin'?'Taquicardia sinusal':k==='sano'?'Ritmo sinusal normal':RHNAME[r];
-   const all=['Ritmo sinusal normal','Bradicardia sinusal','Taquicardia sinusal','Taquicardia ventricular','Fibrilación ventricular','Asistolia'];
-   return {kind:'choice',caso:k,prompt:'¿Qué ritmo muestra el monitor?',options:shuffle(all).map(x=>({label:x,good:x===names})),ansLabel:names,why:CASOS[k].ves};});
+  const names=RITMOS.map(r=>r.n);
+  return shuffle(RITMOS).map(r=>{const st={...CASOS.sano,...r.s,t:'Caso de examen'};if(!r.s.hr){Object.assign(st,{sys:0,dia:0,spo2:0,rr:0,etco2:10});}
+   const opts=shuffle([r.n,...shuffle(names.filter(x=>x!==r.n)).slice(0,3)]);
+   return {kind:'choice',st,prompt:'¿Qué ritmo muestra el monitor?',options:opts.map(x=>({label:x,good:x===r.n})),ansLabel:r.n,why:r.d};});
 }
 const headIds=()=>FEAT.filter(f=>!f.sinModelo&&(f.zona==='cabeza'||f.zona==='cuello')).map(f=>f.id);
 function zoomTo(which){if(!window.onRegion3D)return;if(which==='cara')onRegion3D(headIds());else onRegion3D(null);}
@@ -754,7 +774,7 @@ function startQuiz(m,items){quiz.mode=m;quiz.items=items||makeItems(m);quiz.i=0;
 function stopTimer(){if(quiz.timer){clearInterval(quiz.timer);quiz.timer=null;}}
 function showItem(){const it=quiz.items[quiz.i];quiz.res=null;quiz.reveal=null;quiz.tapW=null;stopTimer();
   if(window.onSelect3D)onSelect3D(null);
-  if(it.caso){mstate={...CASOS[it.caso],t:'Caso de examen',hr:it.caso==='fv'||it.caso==='asis'?0:CASOS[it.caso].hr};setView('mon');clearMon();}
+  if(it.st){mstate={...it.st};setView('mon');clearMon();}
   else if(it.kind==='zona'){setView('man');if(quiz.nivel==='facil'&&(it.ans.zona==='cabeza'||it.ans.zona==='cuello'))setTimeout(()=>zoomTo('cara'),950);}
   if(it.kind==='zona'&&quiz.nivel==='dificil'){quiz.t0=performance.now();quiz.timer=setInterval(()=>{const left=15-(performance.now()-quiz.t0)/1000,b=$('q-timer');
     if(b)b.style.width=Math.max(0,left/15*100)+'%';if(left<=0){stopTimer();answer(false,{timeout:true});}},100);}
@@ -773,6 +793,7 @@ window.onExamTap=(t)=>{if(!quiz.active||quiz.res)return;const it=quiz.items[quiz
 // Respaldo sin 3D (dibujo SVG): tocar un punto
 function answerZona(f){if(!quiz.active||quiz.res)return;const it=quiz.items[quiz.i];if(!it||it.kind!=='zona')return;answer(f.id===it.ans.id,{near:f});}
 function finishQuiz(){stopTimer();quiz.active=false;quiz.res=null;quiz.reveal=null;quiz.tapW=null;const pct=Math.round(100*quiz.ok/quiz.items.length);quiz.newRecord=false;
+  try{if(pct>recOf(quiz.mode))localStorage.setItem('hal-rec-'+quiz.mode,pct);}catch(e){}
   if(pct>quiz.record){quiz.record=pct;quiz.newRecord=true;try{localStorage.setItem('hal-record',pct);}catch(e){}}
   if(window.onSelect3D)onSelect3D(null);mstate={...CASOS[casoId]};drawPoints();renderQuiz();}
 function fbHTML(){const r=quiz.res;if(!r)return'';const it=quiz.items[quiz.i];
@@ -813,9 +834,84 @@ function renderQuiz(){
   if($('q-skip'))$('q-skip').onclick=()=>answer(false,{skip:true});if($('q-next'))$('q-next').onclick=nextItem;
   $('q-end').onclick=()=>finishQuiz();}
 
+// ---------- sonidos de auscultación (sintetizados con Web Audio) y metrónomo de RCP
+let AC=null;const ac=()=>{if(!AC){const C=window.AudioContext||window.webkitAudioContext;if(!C)return null;AC=new C();}if(AC.state==='suspended')AC.resume();return AC;};
+let noiseBuf=null;const noise=a=>{if(!noiseBuf){noiseBuf=a.createBuffer(1,a.sampleRate*2,a.sampleRate);const d=noiseBuf.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;}const s=a.createBufferSource();s.buffer=noiseBuf;s.loop=true;return s;};
+// ruido filtrado con envolvente: [inicio, ataque, sostén, caída] en segundos
+function nb(a,out,t,{f=200,q=1,type='lowpass',g=.5,at=.01,hold=.03,dec=.06}){const s=noise(a),fl=a.createBiquadFilter(),gn=a.createGain();fl.type=type;fl.frequency.value=f;fl.Q.value=q;
+  gn.gain.setValueAtTime(0,t);gn.gain.linearRampToValueAtTime(g,t+at);gn.gain.setValueAtTime(g,t+at+hold);gn.gain.exponentialRampToValueAtTime(.0005,t+at+hold+dec);
+  s.connect(fl);fl.connect(gn);gn.connect(out);s.start(t,Math.random());s.stop(t+at+hold+dec+.05);}
+function tone(a,out,t,{f=440,f2=null,g=.2,at=.01,hold=.05,dec=.08,type='sine'}){const o=a.createOscillator(),gn=a.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(f2)o.frequency.linearRampToValueAtTime(f2,t+at+hold+dec);
+  gn.gain.setValueAtTime(0,t);gn.gain.linearRampToValueAtTime(g,t+at);gn.gain.setValueAtTime(g,t+at+hold);gn.gain.exponentialRampToValueAtTime(.0005,t+at+hold+dec);o.connect(gn);gn.connect(out);o.start(t);o.stop(t+at+hold+dec+.05);}
+const thump=(a,o,t,g)=>{nb(a,o,t,{f:110,q:.8,g:g,at:.008,hold:.02,dec:.07});tone(a,o,t,{f:62,f2:45,g:g*.9,at:.006,hold:.02,dec:.08});};
+// cada sonido: periodo del ciclo (s) y qué se agenda en cada ciclo a partir de t
+const SONIDOS={
+ cor_normal:{n:'Corazón normal (S1-S2)',d:'“Lub-dub” a 72 por minuto: S1 al cerrar las válvulas mitral y tricúspide, S2 al cerrar la aórtica y la pulmonar.',p:60/72,play:(a,o,t)=>{thump(a,o,t,.9);thump(a,o,t+.3,.6);}},
+ cor_soplo:{n:'Soplo sistólico',d:'Un siseo entre S1 y S2, como en la estenosis aórtica o la insuficiencia mitral.',p:60/72,play:(a,o,t)=>{thump(a,o,t,.8);nb(a,o,t+.06,{type:'bandpass',f:320,q:1.2,g:.22,at:.08,hold:.08,dec:.06});thump(a,o,t+.3,.5);}},
+ cor_s3:{n:'Galope S3',d:'Un tercer ruido suave poco después de S2 (“Ken-tuc-ky”), típico de la insuficiencia cardíaca.',p:60/90,play:(a,o,t)=>{thump(a,o,t,.85);thump(a,o,t+.28,.55);thump(a,o,t+.42,.3);}},
+ cor_taqui:{n:'Taquicardia',d:'Ruidos normales pero a 130 por minuto; la diástole se acorta.',p:60/130,play:(a,o,t)=>{thump(a,o,t,.85);thump(a,o,t+.2,.55);}},
+ pul_normal:{n:'Murmullo vesicular normal',d:'Soplo suave, más largo en la inspiración que en la espiración.',p:4,play:(a,o,t)=>{nb(a,o,t,{f:500,g:.28,at:1.2,hold:.3,dec:.25});nb(a,o,t+1.8,{f:380,g:.12,at:.2,hold:.4,dec:.6});}},
+ pul_sibil:{n:'Sibilancias',d:'Silbidos musicales en la espiración por bronquios estrechos, como en el asma o la EPOC.',p:4,play:(a,o,t)=>{nb(a,o,t,{f:500,g:.2,at:1.1,hold:.2,dec:.25});nb(a,o,t+1.7,{f:380,g:.1,at:.2,hold:1.2,dec:.5});
+   [[420,0],[560,.15],[690,.35]].forEach(([f,d])=>tone(a,o,t+1.75+d,{f,f2:f*.92,g:.05,at:.15,hold:1.1-d,dec:.3,type:'triangle'}));}},
+ pul_estert:{n:'Estertores (crepitantes)',d:'Chasquidos finos al final de la inspiración, como al frotar cabello junto al oído: líquido en los alvéolos.',p:4,play:(a,o,t)=>{nb(a,o,t,{f:500,g:.2,at:1.2,hold:.3,dec:.25});
+   for(let i=0;i<22;i++)nb(a,o,t+.6+Math.random()*.9,{type:'highpass',f:1400,g:.35,at:.001,hold:.002,dec:.012});nb(a,o,t+1.8,{f:380,g:.1,at:.2,hold:.4,dec:.6});}},
+ pul_dismin:{n:'Ruidos disminuidos',d:'Casi no se oye el aire: neumotórax, derrame o una zona que no ventila.',p:4,play:(a,o,t)=>{nb(a,o,t,{f:300,g:.06,at:1.2,hold:.3,dec:.25});}},
+ estridor:{n:'Estridor inspiratorio',d:'Sonido agudo y áspero al inhalar por una vía aérea alta estrecha. Es una urgencia.',p:3.5,play:(a,o,t)=>{tone(a,o,t,{f:760,f2:820,g:.09,at:.25,hold:.8,dec:.25,type:'sawtooth'});nb(a,o,t,{type:'bandpass',f:1500,q:2,g:.12,at:.25,hold:.8,dec:.25});nb(a,o,t+1.5,{f:400,g:.08,at:.2,hold:.5,dec:.4});}},
+ intestino:{n:'Ruidos intestinales',d:'Gorgoteos irregulares, de 5 a 30 por minuto en un abdomen normal.',p:2.4,play:(a,o,t)=>{const n=Math.random()<.5?1:2;for(let i=0;i<n;i++){const s=t+Math.random()*1.8,f=180+Math.random()*250;
+   for(let k=0;k<3+Math.random()*4;k++)tone(a,o,s+k*.045,{f:f*(1+.3*Math.random()),f2:f*1.6,g:.08,at:.005,hold:.01,dec:.04,type:'triangle'});}}},
+};
+const SONFOR={corazon:['cor_normal','cor_soplo','cor_s3','cor_taqui'],pulmones:['pul_normal','pul_sibil','pul_estert','pul_dismin'],estridor:['estridor','pul_normal'],intestino:['intestino']};
+let sndNow=null;
+function sndStop(){if(sndNow){clearInterval(sndNow.iv);try{sndNow.g.gain.setTargetAtTime(0,sndNow.a.currentTime,.05);}catch(e){}sndNow=null;}
+  document.querySelectorAll('[data-snd]').forEach(b=>{b.setAttribute('aria-pressed','false');b.querySelector('.pl').textContent='▶';});}
+function sndPlay(k){const was=sndNow&&sndNow.k;sndStop();if(was===k)return;const a=ac();if(!a)return;const S=SONIDOS[k],g=a.createGain();g.gain.value=.9;g.connect(a.destination);
+  let next=a.currentTime+.08;const sched=()=>{while(next<a.currentTime+1.2){S.play(a,g,next);next+=S.p;}};sched();sndNow={k,a,g,iv:setInterval(sched,250)};
+  document.querySelectorAll(`[data-snd="${k}"]`).forEach(b=>{b.setAttribute('aria-pressed','true');b.querySelector('.pl').textContent='■';});}
+function sndHTML(keys,title='Escúchalo'){return `<div class="snd"><h3>${title}</h3><p class="node">Sonidos sintetizados para estudiar, parecidos a los que reproduce HAL. Mejor con audífonos.</p>
+  ${keys.map(k=>`<button class="sndb" data-snd="${k}" aria-pressed="false"><span class="pl" aria-hidden="true">▶</span><span><b>${SONIDOS[k].n}</b><small>${SONIDOS[k].d}</small></span></button>`).join('')}</div>`;}
+// metrónomo de RCP: 110 compresiones por minuto, ciclos 30:2 y aviso de cambio cada 5 ciclos
+let metro=null;
+function metroHTML(){return `<div class="metro" id="metro"><div class="mh"><h3>Metrónomo de RCP</h3><span class="node">110 por minuto · 30:2</span></div>
+  <div class="mgrid"><div class="mbig"><b id="m-n">0</b><span>compresiones</span></div><div><b id="m-c">0</b><span>ciclos</span></div><div><b id="m-t">0:00</b><span>tiempo</span></div></div>
+  <div class="mbar"><i id="m-bar"></i></div><p class="mmsg" id="m-msg">Pon las manos en el centro del pecho y sigue el pitido.</p>
+  <div class="row"><button class="btn primary" id="m-go">Empezar</button><button class="btn" id="m-reset">Reiniciar</button></div></div>`;}
+function metroUI(){if(!metro||!$('m-n'))return;$('m-n').textContent=metro.n;$('m-c').textContent=metro.cs;const s=Math.floor(metro.el);$('m-t').textContent=mmss(s);$('m-bar').style.width=(metro.vent?100:metro.n/30*100)+'%';
+  $('m-msg').textContent=metro.vent?'Pausa: da 2 ventilaciones de 1 segundo cada una.':metro.cs&&metro.cs%5===0&&metro.n<6?'Pasaron 2 minutos: revisa el ritmo y cambia de reanimador.':metro.n>=25?'Prepárate para las ventilaciones.':'Comprime 5 a 6 cm y deja que el pecho regrese.';
+  $('m-msg').classList.toggle('warn',metro.vent||(metro.cs&&metro.cs%5===0&&metro.n<6));$('m-go').textContent=metro.iv?'Pausar':'Continuar';}
+function metroTick(){const a=metro.a;while(metro.next<a.currentTime+.15){const t=metro.next;
+    if(metro.k>=30){tone(a,a.destination,t,{f:520,g:.12,at:.15,hold:.7,dec:.2});tone(a,a.destination,t+1.6,{f:520,g:.12,at:.15,hold:.7,dec:.2});metro.q.push({t,vent:true,n:30,c:metro.c});metro.k=0;metro.c++;metro.next=t+3.4;continue;}
+    metro.k++;tone(a,a.destination,t,{f:metro.k===1?1320:990,g:.22,at:.002,hold:.02,dec:.05,type:'square'});metro.q.push({t,n:metro.k,c:metro.c});metro.next=t+60/110;}
+  while(metro.q.length&&metro.q[0].t<=a.currentTime){const e=metro.q.shift();metro.n=e.n;metro.vent=!!e.vent;metro.cs=e.c;}
+  metro.el+=(performance.now()-metro.last)/1000;metro.last=performance.now();metroUI();}
+function metroToggle(){if(!metro)metroReset(true);if(metro.iv){clearInterval(metro.iv);metro.iv=null;metroUI();return;}const a=ac();if(!a)return;metro.a=a;metro.q=[];
+  if(metro.vent){metro.vent=false;}metro.next=a.currentTime+.1;metro.last=performance.now();metro.iv=setInterval(metroTick,30);metroUI();}
+function metroReset(keep){if(metro&&metro.iv)clearInterval(metro.iv);metro={n:0,k:0,c:0,cs:0,el:0,vent:false,iv:null,next:0,last:0,a:null,q:[]};if(!keep)metroUI();}
+function metroStop(){if(metro&&metro.iv){clearInterval(metro.iv);metro.iv=null;}metro=null;}
+function audioStop(){sndStop();metroStop();}
+card.addEventListener('click',e=>{const s=e.target.closest('[data-snd]');if(s){sndPlay(s.dataset.snd);return;}
+  if(e.target.closest('#m-go')){metroToggle();return;}if(e.target.closest('#m-reset')){metroReset();return;}
+  const o=e.target.closest('[data-open]');if(o&&mode==='consulta'){setMode('explorar');select(byId(o.dataset.open));}});
+// el menú de tarjetas se encoge al bajar por la ficha
+card.addEventListener('scroll',()=>{const nav=card.querySelector('.refnav');if(!nav)return;const big=card.scrollHeight-card.clientHeight>420;
+  if(!card.classList.contains('navmin')&&big&&card.scrollTop>140)card.classList.add('navmin');else if(card.classList.contains('navmin')&&card.scrollTop<12)card.classList.remove('navmin');},{passive:true});
+// ---------- mi progreso (se guarda en este dispositivo)
+let vistos=new Set();try{vistos=new Set(JSON.parse(localStorage.getItem('hal-vistos')||'[]'));}catch(e){}
+function marcaVisto(id){if(vistos.has(id))return;vistos.add(id);try{localStorage.setItem('hal-vistos',JSON.stringify([...vistos]));}catch(e){}}
+const recOf=m=>{try{return +localStorage.getItem('hal-rec-'+m)||(m==='zona'?+localStorage.getItem('hal-record')||0:0);}catch(e){return 0;}};
+function progresoHTML(){const fs=FEAT,nv=fs.filter(f=>vistos.has(f.id)).length,pct=Math.round(100*nv/fs.length);
+  const pr=PROC.map(p=>{const n=(procDone[p.id]||[]).filter(Boolean).length;return {p,n};}),pc=pr.filter(x=>x.n===x.p.p.length).length;
+  const bar=v=>`<div class="pbar"><i style="width:${v}%"></i></div>`;
+  return `<p>Lo que llevas estudiado en este dispositivo.</p>
+  <div class="prog"><div><b>${nv}<small>/${fs.length}</small></b><span>fichas vistas</span></div><div><b>${pc}<small>/${PROC.length}</small></b><span>procesos completos</span></div><div><b>${Math.max(...Object.keys(MODES).map(recOf))}<small>%</small></b><span>mejor examen</span></div></div>
+  <h3>Fichas</h3>${bar(pct)}<p class="node">${pct} % del maniquí explorado.</p>
+  ${nv<fs.length?`<p class="node" style="margin-top:10px">Te faltan:</p><div class="chips" style="margin-top:6px">${fs.filter(f=>!vistos.has(f.id)).map(f=>`<button class="chip" data-open="${f.id}"><span class="dot" style="background:${TCOL[f.tema]}"></span>${f.nombre}</button>`).join('')}</div>`:'<p class="ok">¡Viste todas las fichas!</p>'}
+  <h3>Procesos</h3><div class="plist">${pr.map(({p,n})=>`<div><span>${p.t}</span><span class="node">${n}/${p.p.length}</span>${bar(100*n/p.p.length)}</div>`).join('')}</div>
+  <h3>Exámenes</h3><div class="plist">${Object.entries(MODES).map(([k,m])=>{const r=recOf(k);return `<div><span>${m.t}</span><span class="node">${r?r+' %':'sin intentar'}</span>${bar(r)}</div>`;}).join('')}</div>
+  <div class="row"><button class="btn" id="pg-reset">Borrar mi progreso</button></div>`;}
+
 // ---------- pestañas
 const MODOS=['explorar','casos','procesos','consulta','examen'];
-function setMode(m){mode=m;sim=null;procFoco=null;MODOS.forEach(x=>$('tab-'+x).setAttribute('aria-selected',x===m));
+function setMode(m){audioStop();mode=m;sim=null;procFoco=null;MODOS.forEach(x=>$('tab-'+x).setAttribute('aria-selected',x===m));
   if(m!=='examen'){quiz.active=false;quiz.items=[];}
   if(m==='explorar'){card.innerHTML=featCard(current);mstate={...CASOS[casoId]};}
   if(m==='casos'){renderCaso();mstate={...CASOS[casoId]};setView('mon');}
@@ -918,6 +1014,7 @@ function simShow(){const S=SIM[sim.k],N=S.n[sim.nodo];mstate={...N.v,t:CASOS[sim
   if($('sim-again'))$('sim-again').onclick=()=>simStart(sim.k);
   $('sim-out').onclick=()=>{sim=null;mstate={...CASOS[casoId]};clearMon();renderCaso();tag.textContent='Monitor · '+CASOS[casoId].t;};}
 card.addEventListener('click',e=>{const b=e.target.closest('#sim-go');if(b)simStart(casoId);});
+card.addEventListener('click',e=>{if(e.target.closest('#c-ver'))setView(view==='man'?'mon':'man');});
 
 // ---------- procedimientos paso a paso (listas de cotejo que se guardan en este dispositivo)
 // Cada paso: [texto, id de la ficha del maniquí relacionada o null]
@@ -993,12 +1090,12 @@ function procCard(){const P=PROC.find(x=>x.id===procId);
   const d=procDone[P.id]||[],n=d.filter(Boolean).length;
   return `${procNav()}<div class="eyebrow">Procesos · paso a paso</div><h1>${P.t}</h1><div class="node">${n} de ${P.p.length} pasos</div>
    <div class="pbar"><i style="width:${100*n/P.p.length}%"></i></div>
-   ${clipHTML(P.f)}<p>${P.d}</p>${DIAGMAP[P.f]?diagHTML(DIAGMAP[P.f]):''}
+   ${clipHTML(P.f)}<p>${P.d}</p>${P.id==='rcp'?metroHTML():''}${DIAGMAP[P.f]?diagHTML(DIAGMAP[P.f]):''}
    <ol class="steps">${P.p.map(([t,f],i)=>`<li><label><input type="checkbox" data-s="${i}" ${d[i]?'checked':''}><span>${t}</span></label>${f?`<button class="chip sm vh" data-ver="${f}" aria-pressed="${procFoco===f}">Ver en HAL</button>`:''}</li>`).join('')}</ol>
    ${n===P.p.length?'<p class="ok">¡Completaste todos los pasos!</p>':''}
    <div class="row"><button class="btn" id="p-reset">Borrar marcas</button></div>
    <p class="legend"><span class="src c">C</span>Pasos clínicos generales; confírmalos con tus guías y el manual del simulador. El video es de la ficha relacionada.</p>`;}
-function renderProc(){card.innerHTML=procCard();card.scrollTop=0;if(procId){const P=PROC.find(x=>x.id===procId);addSubs($('vid'),P.f);}}
+function renderProc(){audioStop();card.classList.remove('navmin');card.innerHTML=procCard();card.scrollTop=0;if(procId){const P=PROC.find(x=>x.id===procId);addSubs($('vid'),P.f);}}
 card.addEventListener('change',e=>{const c=e.target.closest('[data-s]');if(!c||mode!=='procesos')return;const a=procDone[procId]=procDone[procId]||[];a[+c.dataset.s]=c.checked;procSave();
   const st=card.scrollTop;card.innerHTML=procCard();card.scrollTop=st;renderList();});
 card.addEventListener('click',e=>{if(mode!=='procesos')return;const v=e.target.closest('[data-ver]');
@@ -1118,8 +1215,8 @@ function diagHTML(k,head=true){const d=DIAG[k];if(!d)return '';
    <ol class="dleg">${d.pts.map((p,i)=>`<li><i style="background:${p[2]};color:${/f2f2f2|e7c21e/.test(p[2])?'#222':'#fff'}">${i+1}</i><span><b>${p[3]}</b>: ${p[4]}</span></li>`).join('')}</ol>
    <figcaption><span class="src c">C</span>${d.nota} D y I son la derecha y la izquierda del paciente.</figcaption></figure>`;}
 const DIAGMAP={desfib:'desfib',ecg:'ecg',corazon:'focos',im:'inyec',io:'inyec'};
-const REFSEC={valores:'Valores normales',ritmos:'Ritmos de ECG',diag:'Diagramas',cuidado:'Cuidado del simulador',glosario:'Glosario',app:'Usar sin internet'};
-const REFICO={valores:'❤',ritmos:'〰',diag:'✚',cuidado:'✦',glosario:'Aa',app:'⇩'},REFDESC={valores:'Signos vitales del adulto',ritmos:'Trazos para reconocer',diag:'Dónde va cada cosa',cuidado:'Limpieza y guardado',glosario:'Términos y siglas',app:'Instalar y usar offline'};
+const REFSEC={progreso:'Mi progreso',valores:'Valores normales',ritmos:'Ritmos de ECG',sonidos:'Ruidos para auscultar',diag:'Diagramas',cuidado:'Cuidado del simulador',glosario:'Glosario',app:'Usar sin internet'};
+const REFICO={progreso:'★',sonidos:'♪',valores:'❤',ritmos:'〰',diag:'✚',cuidado:'✦',glosario:'Aa',app:'⇩'},REFDESC={progreso:'Fichas, procesos y exámenes',sonidos:'Corazón, pulmón y abdomen',valores:'Signos vitales del adulto',ritmos:'Trazos para reconocer',diag:'Dónde va cada cosa',cuidado:'Limpieza y guardado',glosario:'Términos y siglas',app:'Instalar y usar offline'};
 function navGrid(attr,label,items){return `<nav class="refnav" aria-label="${label}">${items.map(o=>`<button class="refb" data-${attr}="${o.k}" aria-pressed="${!!o.on}"><span class="ri${o.cls?' '+o.cls:''}" aria-hidden="true">${o.ico}</span><span><b>${o.t}</b><small>${o.d}</small></span></button>`).join('')}</nav>`;}
 function refNav(){return navGrid('ref','Secciones de consulta',Object.entries(REFSEC).map(([k,t])=>({k,t,d:REFDESC[k],ico:REFICO[k],on:k===refSec})));}
 function casoNav(){return navGrid('caso','Casos de ejemplo',Object.entries(CASOS).map(([k,c])=>({k,t:c.t,d:c.hr?`FC ${c.hr} · PA ${c.sys}/${c.dia} · SpO₂ ${c.spo2}`:'Paro: sin pulso ni presión',ico:c.hr||'—',cls:(!c.hr||c.hr<50||c.hr>120||(c.spo2&&c.spo2<92))?'alt':'',on:k===casoId})));}
@@ -1136,6 +1233,8 @@ function refCard(){let h=`${refNav()}<div class="eyebrow">Consulta rápida</div>
   if(refSec==='glosario')h+=`<input type="search" id="g-q" class="gq" placeholder="Buscar término" aria-label="Buscar en el glosario"><dl class="glos" id="g-list"></dl>
    <p class="node">En las fichas, las palabras subrayadas con puntos también muestran su significado al tocarlas.</p>`;
   if(refSec==='app')h+=appHTML();
+  if(refSec==='progreso')h+=progresoHTML();
+  if(refSec==='sonidos')h+=`<p>Toca un ruido para oírlo en ciclo; tócalo otra vez para detenerlo. Así suenan, más o menos, los que HAL reproduce en cada foco.</p>${sndHTML(['cor_normal','cor_soplo','cor_s3','cor_taqui'],'Corazón')}${sndHTML(['pul_normal','pul_sibil','pul_estert','pul_dismin'],'Pulmones')}${sndHTML(['estridor','intestino'],'Vía aérea y abdomen')}`;
   return h;}
 function glosList(q){const n=s=>s.normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();q=n(q||'');
   $('g-list').innerHTML=Object.keys(GLOS).sort((a,b)=>a.localeCompare(b,'es')).filter(k=>!q||n(k).includes(q)||n(GLOS[k]).includes(q)).map(k=>`<dt>${k}</dt><dd>${GLOS[k]}</dd>`).join('')||'<p class="node">Sin resultados.</p>';}
@@ -1143,9 +1242,10 @@ function drawStrip(cv,st){const w=cv.clientWidth||300,hh=70,d=Math.min(devicePix
   x.fillStyle=css('--mon-bg');x.fillRect(0,0,w,hh);x.strokeStyle=css('--mon-grid');x.lineWidth=1;for(let gx=0;gx<w;gx+=12){x.beginPath();x.moveTo(gx,0);x.lineTo(gx,hh);x.stroke();}
   const keep=mstate;mstate={...CASOS.sano,...st};x.strokeStyle=css('--mon-ecg');x.lineWidth=1.6;x.beginPath();const secs=4;
   for(let i=0;i<=w;i++){const t=i/w*secs+1,y=hh*.62-ecgV(t)*hh*.5;i?x.lineTo(i,y):x.moveTo(i,y);}x.stroke();mstate=keep;}
-function renderRef(){card.innerHTML=refCard();card.scrollTop=0;tag.textContent='Consulta · '+REFSEC[refSec];
+function renderRef(){audioStop();card.classList.remove('navmin');card.innerHTML=refCard();card.scrollTop=0;tag.textContent='Consulta · '+REFSEC[refSec];
   if(refSec==='ritmos')card.querySelectorAll('[data-strip]').forEach(cv=>drawStrip(cv,RITMOS[+cv.dataset.strip].s));
-  if(refSec==='glosario'){glosList('');$('g-q').oninput=e=>glosList(e.target.value);}if(refSec==='app')appWire();}
+  if(refSec==='glosario'){glosList('');$('g-q').oninput=e=>glosList(e.target.value);}if(refSec==='app')appWire();
+  if(refSec==='progreso')$('pg-reset').onclick=()=>{vistos=new Set();procDone={};try{['hal-vistos','hal-record',PKEY,...Object.keys(MODES).map(m=>'hal-rec-'+m)].forEach(k=>localStorage.removeItem(k));}catch(e){}quiz.record=0;renderRef();};}
 card.addEventListener('click',e=>{const r=e.target.closest('.refb');if(!r)return;if(r.dataset.ref){refSec=r.dataset.ref;renderRef();}else if(r.dataset.caso){setCaso(r.dataset.caso);card.scrollTop=0;}else if(r.dataset.proc)pickProc(r.dataset.proc);});
 card.addEventListener('click',e=>{const b=e.target.closest('[data-rit]');if(!b)return;const r=RITMOS[+b.dataset.rit];
   mstate={...CASOS.sano,...r.s,t:r.n,sys:r.s.hr?CASOS.sano.sys:0,dia:r.s.hr?CASOS.sano.dia:0,spo2:r.s.hr?97:0,rr:r.s.hr?14:0};setView('mon');clearMon();tag.textContent='Monitor · '+r.n;});
@@ -1442,6 +1542,43 @@ try{
     const src=meshyCache[k];if(!src)return null;const c=src.clone(true),sz=src.userData.size;c.userData.size=sz;
     c.scale.setScalar(size/(dim==='max'?Math.max(sz.x,sz.y,sz.z):sz[dim]));return c;};
   const fx=new THREE.Group();scene.add(fx);
+  // monitor 3D en un pedestal junto a la cama; stateAt(t) da {r,hr,spo2,label,cpr} y la pantalla dibuja el ECG con las mismas fórmulas del monitor 2D
+  const monitor3D=async(fns,stateAt,{z=-.3,x=null,rot=-Math.PI/5,cable=null}={})=>{const mo=await meshy('monitor',H*.22,'x');if(!mo||!BEDI)return null;
+    const y0=BEDI.top+H*.1;mo.position.set(x!==null?x:BEDI.BW/2+H*.16,y0,BEDI.BL*z);mo.rotation.y=rot;fx.add(mo);
+    const st=new THREE.MeshStandardMaterial({color:0xc7ccd0,metalness:.8,roughness:.35}),pole=cyl(.014,.014,y0-BEDI.floor,st,12);pole.position.set(mo.position.x,(y0+BEDI.floor)/2,mo.position.z);fx.add(pole);
+    for(let i=0;i<5;i++){const a5=i*Math.PI*2/5,leg=new THREE.Mesh(new THREE.BoxGeometry(.24,.02,.03),st);leg.position.set(mo.position.x+.12*Math.cos(a5),BEDI.floor+.04,mo.position.z+.12*Math.sin(a5));leg.rotation.y=-a5;fx.add(leg);
+      const wh=cyl(.022,.022,.02,new THREE.MeshStandardMaterial({color:0x2b2f33}),14);wh.rotation.z=Math.PI/2;wh.position.set(mo.position.x+.23*Math.cos(a5),BEDI.floor+.022,mo.position.z+.23*Math.sin(a5));fx.add(wh);}
+    const S=mo.userData.size.clone().multiplyScalar(mo.scale.x);
+    const cv=document.createElement('canvas');cv.width=512;cv.height=300;const cx=cv.getContext('2d'),tx=new THREE.CanvasTexture(cv);tx.colorSpace=THREE.SRGBColorSpace;
+    const scr=new THREE.Mesh(new THREE.PlaneGeometry(S.x*SCR.w,S.y*SCR.h),new THREE.MeshBasicMaterial({map:tx,toneMapped:false}));
+    scr.position.set(S.x*SCR.x,S.y*SCR.y,S.z*SCR.z);mo.add(scr);scr.scale.divideScalar(mo.scale.x);scr.position.divideScalar(mo.scale.x);
+    if(cable){const base=mo.position.clone().add(V3(0,S.y*.55,0)),mm=cable.clone().lerp(base,.5);mm.y+=.05;
+      fx.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([cable,mm,base]),40,.006,8),new THREE.MeshStandardMaterial({color:0x2b2f33,roughness:.6})));}
+    const BG='#04120c',W=380;let lx=0,ly=95,lp=265;
+    const val=(f,s0,t,...a)=>{const keep=mstate;mstate={...CASOS.sano,...s0};try{return f(t,...a);}finally{mstate=keep;}};
+    const ecgAt=(s0,t)=>95-60*val(ecgV,s0,t)-(s0.cpr?32*Math.sin(2*Math.PI*110/60*t):0);
+    const plAt=(s0,t)=>s0.spo2?265-42*val(pulseV,s0,t,.25):265;
+    cx.fillStyle=BG;cx.fillRect(0,0,512,300);
+    fns.push(t=>{const s0=stateAt(t),x=(t*140)%W;if(x<lx){lx=0;ly=ecgAt(s0,t-x/140);lp=plAt(s0,t-x/140);}
+      cx.fillStyle=BG;cx.fillRect(lx+1,26,x-lx+12,274);
+      cx.lineJoin='round';cx.strokeStyle='#3ddc6f';cx.lineWidth=3;cx.beginPath();cx.moveTo(lx,ly);for(let q=lx+1;q<=x;q++){ly=Math.max(30,Math.min(178,ecgAt(s0,t-(x-q)/140)));cx.lineTo(q,ly);}cx.stroke();
+      cx.strokeStyle='#33c3f0';cx.lineWidth=2.5;cx.beginPath();cx.moveTo(lx,lp);for(let q=lx+1;q<=x;q++){lp=plAt(s0,t-(x-q)/140);cx.lineTo(q,lp);}cx.stroke();lx=x;
+      const bad=!s0.hr||s0.hr<50||s0.hr>120,badS=!s0.spo2||s0.spo2<90,blink=(t*2|0)%2;
+      cx.fillStyle=BG;cx.fillRect(0,0,512,26);cx.fillRect(W+10,0,122,300);
+      if(s0.label){cx.fillStyle=s0.lc||'#ffd34d';cx.font='bold 20px sans-serif';cx.fillText(s0.label,8,21);}
+      cx.fillStyle=bad&&blink?'#ff5a4a':'#3ddc6f';cx.font='bold 22px sans-serif';cx.fillText('FC',W+18,48);cx.font='bold 60px sans-serif';cx.fillText(s0.hr||'---',W+16,110);
+      cx.fillStyle=badS&&blink?'#ff5a4a':'#33c3f0';cx.font='bold 22px sans-serif';cx.fillText('SpO₂',W+18,170);cx.font='bold 54px sans-serif';cx.fillText(s0.spo2||'---',W+16,228);
+      tx.needsUpdate=true;});
+    return mo;};
+  // caso de la pestaña Casos sobre el maniquí: monitor con el caso, labios azules si la SpO₂ está baja y una vista de todo el paciente
+  window.onCase3D=async k=>{const tok=++animToken;clearFx();EYES.forEach(e=>e.g.visible=false);dirty=true;const c=CASOS[k];if(!c)return;
+    const tg=A('rcp').p.clone().lerp(A('intubacion').p,.35).lerp(V3(BEDI?BEDI.BW/2+H*.16:0,BEDI?BEDI.top+H*.2:0,BEDI?-BEDI.BL*.3:0),.25),dir=new THREE.Vector3(-.25,.25,.75).add(new THREE.Vector3(0,.9,.35)).normalize();
+    flyTo(tg.clone().addScaledVector(dir,1.55*1.6/Math.min(1.25,Math.max(.7,camera.aspect))),tg);
+    caption.textContent='Caso · '+c.t+': '+c.man;caption.hidden=false;
+    const fns=[];await monitor3D(fns,()=>({...c,label:c.t}));
+    if(c.spo2<92){const cy=await ANIM.cianosis.make();if(cy)fns.push(()=>cy(Math.PI/1.1));}
+    if(c.rr>20&&c.hr){const l=lungs();fns.push(l);}
+    if(tok!==animToken)return;fadeIn();animFn=t=>fns.forEach(f=>f(t));animStop=null;anim0=performance.now();};
   const fxL=new THREE.Group();pivot.add(fxL); // efectos en el marco del maniquí (+z frente, +y cabeza)
   // ---- instrumentos hechos con three.js (marco del maniquí)
   const V3=(x,y,z)=>new THREE.Vector3(x,y,z);
@@ -1642,27 +1779,9 @@ try{
         const gw=new THREE.Mesh(sph,mat(0x3ddc6f,.5));gw.position.copy(sn.p).addScaledVector(sn.n,5*u);fxL.add(gw);
         fns.push(t=>{const k=beat(t);gw.scale.setScalar(12*u*(.8+.4*k));gw.material.opacity=.08+.4*k;});});
       // monitor de signos vitales de Meshy del lado izquierdo, con el ECG en vivo en su pantalla
-      const mo=await meshy('monitor',H*.22,'x');
-      if(mo&&BEDI){const y0=BEDI.top+H*.1;mo.position.set(BEDI.BW/2+H*.16,y0,-BEDI.BL*.3);mo.rotation.y=-Math.PI/5;fx.add(mo);
-        // pedestal con ruedas
-        const st=new THREE.MeshStandardMaterial({color:0xc7ccd0,metalness:.8,roughness:.35}),pole=cyl(.014,.014,y0-BEDI.floor,st,12);pole.position.set(mo.position.x,(y0+BEDI.floor)/2,mo.position.z);fx.add(pole);
-        for(let i=0;i<5;i++){const a5=i*Math.PI*2/5,leg=new THREE.Mesh(new THREE.BoxGeometry(.24,.02,.03),st);leg.position.set(mo.position.x+.12*Math.cos(a5),BEDI.floor+.04,mo.position.z+.12*Math.sin(a5));leg.rotation.y=-a5;fx.add(leg);
-          const wh=cyl(.022,.022,.02,new THREE.MeshStandardMaterial({color:0x2b2f33}),14);wh.rotation.z=Math.PI/2;wh.position.set(mo.position.x+.23*Math.cos(a5),BEDI.floor+.022,mo.position.z+.23*Math.sin(a5));fx.add(wh);}
-        const S=mo.userData.size.clone().multiplyScalar(mo.scale.x);
-        const cv=document.createElement('canvas');cv.width=512;cv.height=300;const cx=cv.getContext('2d'),tx=new THREE.CanvasTexture(cv);tx.colorSpace=THREE.SRGBColorSpace;
-        const scr=new THREE.Mesh(new THREE.PlaneGeometry(S.x*SCR.w,S.y*SCR.h),new THREE.MeshBasicMaterial({map:tx,toneMapped:false}));
-        scr.position.set(S.x*SCR.x,S.y*SCR.y,S.z*SCR.z);mo.add(scr);scr.scale.divideScalar(mo.scale.x);scr.position.divideScalar(mo.scale.x);
-        const hubW=hub.clone().applyMatrix4(pivot.matrixWorld),base=mo.position.clone().add(V3(0,S.y*.55,0)),mm=hubW.clone().lerp(base,.5);mm.y+=.05;
-        fx.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([hubW,mm,base]),40,.006,8),new THREE.MeshStandardMaterial({color:0x2b2f33,roughness:.6})));
-        let lx=0,ly=90;const ecgY=t=>{const ph=(t*1.25)%1;return ph<.06?-6*Math.sin(ph/.06*Math.PI):ph<.16?0:ph<.19?-55*Math.sin((ph-.16)/.03*Math.PI):ph<.21?18:ph<.4?0:ph<.52?-12*Math.sin((ph-.4)/.12*Math.PI):0;};
-        cx.fillStyle='#04120c';cx.fillRect(0,0,512,300);
-        fns.push(t=>{const x=(t*140)%380;if(x<lx){lx=0;ly=95+ecgY(t-x/140);}cx.fillStyle='#04120c';cx.fillRect(lx+1,0,x-lx+12,170);cx.strokeStyle='#3ddc6f';cx.lineWidth=3;cx.lineJoin='round';cx.beginPath();cx.moveTo(lx,ly);for(let q=lx+1;q<=x;q++){ly=95+ecgY(t-(x-q)/140);cx.lineTo(q,ly);}cx.stroke();lx=x;
-          cx.fillStyle='#04120c';cx.fillRect(390,0,122,300);cx.fillStyle='#3ddc6f';cx.font='bold 22px sans-serif';cx.fillText('FC',398,34);cx.font='bold 64px sans-serif';cx.fillText('75',398,100);
-          cx.fillStyle='#33c3f0';cx.font='bold 22px sans-serif';cx.fillText('SpO₂',398,160);cx.font='bold 54px sans-serif';cx.fillText('98',398,215);
-          cx.fillStyle='#04120c';cx.fillRect(0,180,390,120);cx.strokeStyle='#33c3f0';cx.lineWidth=2.5;cx.beginPath();for(let i=0;i<=380;i+=4){const q=((t*1.25-(380-i)/140*1.25)%1+1)%1;cx.lineTo(i,250-30*Math.exp(-Math.pow((q-.35)/.12,2)));}cx.stroke();
-          tx.needsUpdate=true;});}
+      await monitor3D(fns,()=>({r:'sinus',hr:75,spo2:98}),{cable:hub.clone().applyMatrix4(pivot.matrixWorld)});
       return t=>fns.forEach(f=>f(t));}},
-    desfib:{z:1.15,at:()=>A('x_desfR').p.clone().lerp(A('desfib').p,.5),cap:'Descarga real del desfibrilador: el software detecta la energía y cambia el ritmo.',make:async()=>{
+    desfib:{z:1.6,dir:new THREE.Vector3(-.35,-.2,.5),at:()=>A('x_desfR').p.clone().lerp(A('desfib').p,.5),cap:'Descarga real del desfibrilador: el software detecta la energía y cambia el ritmo.',make:async()=>{
       // dos parches adhesivos (debajo de la clavícula derecha y en el ápex), cables y el desfibrilador junto al paciente
       const a=hitF(335,228),b=hitF(484,290)||hitF(480,300);if(!a||!b)return null;
       const foam=new THREE.MeshStandardMaterial({color:0xf5f6f7,roughness:.8}),gel=new THREE.MeshStandardMaterial({color:0x9aa3ad,roughness:.5}),
@@ -1688,10 +1807,11 @@ try{
       const port=V3(dev.position.x+40*u,dev.position.y+dev.userData.top,dev.position.z+10*u);
       [ea,eb].forEach((e,i)=>{const m=e.clone().lerp(port,.5);m.z+=60*u+i*30*u;fxL.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([e,e.clone().add(V3(0,-30*u,10*u)),m,port]),60,2.6*u,8),cab));});
       const flash=new THREE.Mesh(sph,mat(0xffffff,0));flash.position.copy(chest());flash.scale.setScalar(.25);fx.add(flash);
-      return t=>{const x=t%3.5,arm=x>2.2,k=arm?.5+.5*Math.sin(t*18):0;if(btn.material.emissive)btn.material.emissiveIntensity=.15+.85*k;else btn.material.opacity=x<.15?.95:arm?.15+.7*k:.08;
+      const mf=[];await monitor3D(mf,t=>{const x=t%3.5;return x>2.2?{r:'vf',hr:0,spo2:0,label:'FV · cargando 200 J',lc:'#ff9f43'}:x<.35?{r:'asys',hr:0,spo2:0,label:'¡DESCARGA!',lc:'#ffffff'}:{r:'sinus',hr:88,spo2:93,label:'Ritmo sinusal tras la descarga',lc:'#3ddc6f'};},{z:-.3});
+      return t=>{mf.forEach(f=>f(t));const x=t%3.5,arm=x>2.2,k=arm?.5+.5*Math.sin(t*18):0;if(btn.material.emissive)btn.material.emissiveIntensity=.15+.85*k;else btn.material.opacity=x<.15?.95:arm?.15+.7*k:.08;
         trace.scale.y=x<.25?4:1;trace.material.color.setHex(x<.25?0xffffff:0x37e07a);
         flash.material.opacity=x<.12?.8*(1-x/.12):0;pivot.position.y=x<.15?.01*Math.sin(x*80):0;};},stop:()=>pivot.position.set(0,0,0)},
-    rcp:{z:1.05,cap:'Compresiones de 100 a 120 por minuto; el sensor mide frecuencia, profundidad y retroceso.',make:()=>{
+    rcp:{z:1.6,dir:new THREE.Vector3(-.35,-.2,.5),cap:'Compresiones de 100 a 120 por minuto; el sensor mide frecuencia, profundidad y retroceso. En el monitor se ven las ondas que dejan las compresiones.',make:async()=>{
       // manos entrelazadas con guantes sobre el esternón y brazos rectos; todo baja 5 cm al ritmo de 110 por minuto
       const h=hitF(400,290);if(!h)return null;const g=new THREE.Group();g.position.copy(h.p);fxL.add(g);
       const q=basis(V3(1,0,0),h.n);
@@ -1699,8 +1819,9 @@ try{
       const h2=glove(-1,.95);h2.quaternion.copy(q);h2.rotateZ(.25);h2.position.copy(h.n).multiplyScalar(24*u).add(V3(-4*u,4*u,0));g.add(h2);
       const w=h.n.clone().multiplyScalar(26*u).add(V3(-14*u,0,0));
       forearm(g,w.clone().add(V3(0,9*u,0)),V3(-.9,.16,0).add(h.n),170*u);forearm(g,w.clone().add(V3(0,-9*u,0)),V3(-.9,-.16,0).add(h.n),170*u);
-      const r=mkRings('rcp',0xff9f43,60/110,2,.12),b0=g.position.clone(),per=60/110;
-      return t=>{const x=(t%per)/per,k=x<.45?Math.sin(x/.45*Math.PI/2):Math.cos((x-.45)/.55*Math.PI/2);g.position.copy(b0).addScaledVector(h.n,-18*u*k);r(t);};}},
+      const r=mkRings('rcp',0xff9f43,60/110,2,.12),b0=g.position.clone(),per=60/110,mf=[];
+      await monitor3D(mf,()=>({r:'vf',hr:0,spo2:0,cpr:true,label:'RCP en curso · 110/min',lc:'#ff9f43'}),{z:-.3});
+      return t=>{const x=(t%per)/per,k=x<.45?Math.sin(x/.45*Math.PI/2):Math.cos((x-.45)/.55*Math.PI/2);g.position.copy(b0).addScaledVector(h.n,-18*u*k);r(t);mf.forEach(f=>f(t));};}},
     pulsos:{z:1.25,cap:'Pulsos palpables sincronizados con el ECG; la PA se mide con un brazalete real en el brazo.',make:()=>{
       // brazalete en el brazo izquierdo con manguera y pera; el pulso late en la muñeca
       const h=hitF(547,250);if(!h)return null;const R=27*u,g=new THREE.Group();g.position.set(h.p.x,h.p.y,h.p.z-R*.95);fxL.add(g);
