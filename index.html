@@ -111,7 +111,7 @@ aside{background:var(--panel);border:1px solid var(--line);border-radius:10px;di
 .fb.sh{border-left-color:#e8892b}.fb.rx{border-left-color:#3b82c4}.fb.ok{border-left-color:var(--accent)}
 .fa{display:block;width:2px;height:14px;background:var(--line);margin:0 auto;position:relative}.fa::after{content:'';position:absolute;left:-4px;bottom:-2px;border:5px solid transparent;border-top-color:var(--line)}
 .fq{border:1.5px dashed var(--accent);border-radius:8px;padding:8px 10px;text-align:center}.fq b{font:600 13.5px var(--f-body)}.fqr{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:6px;font-size:12.5px}
-.fqr span{padding:3px 6px;border-radius:6px}.fqr .si{background:var(--accent-soft)}.fqr .no{background:rgba(176,54,44,.12)}
+.fqr span{padding:3px 6px;border-radius:6px}.fqr .si{background:var(--accent-soft)}.fqr .no{background:rgba(176,54,44,.12);color:var(--ink)}
 .fh{font:600 11.5px var(--f-mono);text-transform:uppercase;letter-spacing:.04em;padding:3px 8px;border-radius:6px;margin-bottom:8px;text-align:center}.csi .fh{background:var(--accent-soft)}.cno .fh{background:rgba(176,54,44,.12)}
 .fcols{display:grid;grid-template-columns:1fr 1fr;gap:10px}.fcol{display:flex;flex-direction:column}
 .fleg{display:flex;gap:6px;flex-wrap:wrap}.fleg .fb{display:inline-block;padding:3px 8px;font-size:12px}
@@ -124,6 +124,11 @@ aside{background:var(--panel);border:1px solid var(--line);border-radius:10px;di
  .pp{page-break-after:always}.pp h1{font-size:18pt;margin:0}.pm{color:#444;font-size:10pt}.pf,.pt{width:100%;border-collapse:collapse;margin-top:8px}.pf td{padding:4px 0}
  .pt th,.pt td{border:1px solid #888;padding:6px;text-align:left;vertical-align:top}.pt td:nth-child(3),.pt td:nth-child(4){width:32px;text-align:center}.pt td:last-child{width:28%}.pt td:first-child{width:22px}}
 @media (max-width:560px){.fcols{grid-template-columns:1fr}}
+:where(button,input,select,a,[tabindex]):focus-visible{outline:2.5px solid var(--accent);outline-offset:2px}
+.row.hd{margin-top:8px}.btn.sm{padding:5px 10px;font-size:12.5px}
+.sharebox{margin-top:10px;border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--bg)}.sharebox .node{margin:0}
+.shrow{display:flex;gap:6px;margin-top:8px}.shrow input{flex:1;min-width:0;font:500 12.5px var(--f-mono);color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:7px 9px}
+.qr{margin-top:10px;width:150px;background:#fff;border-radius:8px;padding:4px}.qr svg{display:block;width:100%;height:auto}.qr .node{color:#333}
 .refnav{position:sticky;top:-18px;z-index:2;margin:-18px -22px 14px;padding:12px 22px;background:var(--panel);border-bottom:1px solid var(--line);display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .refb{display:flex;align-items:center;gap:9px;text-align:left;font:inherit;color:var(--ink);background:var(--bg);border:1.5px solid var(--line);border-radius:10px;padding:9px 10px;cursor:pointer;min-width:0}
 .refb:hover{border-color:var(--accent)}
@@ -133,7 +138,7 @@ aside{background:var(--panel);border:1px solid var(--line);border-radius:10px;di
 .refb b{display:block;font:600 13px/1.2 var(--f-body)}.refb small{display:block;font:400 11.5px/1.25 var(--f-body);color:var(--muted);margin-top:2px}
 @media (max-width:1150px){.refnav{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:900px){.refnav{position:static}}
-.card{padding:18px 22px;border-bottom:1px solid var(--line);overflow:auto;flex:1 1 auto;min-height:0}
+.card{scroll-padding-top:90px;padding:18px 22px;border-bottom:1px solid var(--line);overflow:auto;flex:1 1 auto;min-height:0}
 .eyebrow{font:500 11.5px var(--f-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--accent)}
 h1{font:650 26px/1.15 var(--f-display);margin:6px 0 4px;text-wrap:balance}
 .node{font:12px var(--f-mono);color:var(--muted)}
@@ -445,8 +450,12 @@ const CASOS={
   ves:'Línea casi plana. Confirma en más de una derivación.',man:'Sin respuesta, sin pulso.',hacer:[[C,'RCP y epinefrina 1 mg cuanto antes. No se desfibrila.'],[C,'Busca causas reversibles (las H y las T).']],prog:[[V,'Paleta “Asystole” en la lista de estados críticos.']]},
  crisis:{t:'Crisis asmática',r:'sinus',hr:118,sys:136,dia:84,rr:30,spo2:86,etco2:52,temp:37.1,co2shape:'fin',
   ves:'Taquicardia, SpO₂ baja y capnografía en “aleta de tiburón”.',man:'Sibilancias en los cuatro campos y cianosis leve en los labios.',hacer:[[C,'Oxígeno, broncodilatador inhalado y esteroide.'],[C,'Vigila el cansancio: un CO₂ que sube es signo de alarma.']],prog:[[V,'Ruidos pulmonares “Sibilancias” o “Asma” y cianosis en el panel Cefálico.']]},
- mega:{t:'Megacódigo: paro cardíaco',r:'vf',hr:0,sys:0,dia:0,rr:0,spo2:0,etco2:10,temp:36.8,
+ mega:{t:'Megacódigo 1: paro en la sala de espera',r:'vf',hr:0,sys:0,dia:0,rr:0,spo2:0,etco2:10,temp:36.8,
   ves:'El ritmo cambia según lo que hagas: tendrás que reconocerlo en el monitor.',man:'Hombre de 60 años que se desploma en la sala de espera.',hacer:[[C,'RCP de alta calidad, descarga lo antes posible, epinefrina cada 3 a 5 minutos y amiodarona tras la tercera descarga.'],[C,'Cada ciclo de RCP dura 2 minutos; las pausas para revisar el ritmo, menos de 10 segundos.']],prog:[[V,'En HAL el instructor usa la paleta “V Fib” y la respuesta automática a la descarga, o un escenario por nodos.']]},
+ mega2:{t:'Megacódigo 2: paciente de hemodiálisis',r:'sinus',hr:40,sys:0,dia:0,rr:0,spo2:0,etco2:10,temp:36.4,
+  ves:'Hay actividad eléctrica en el monitor; tendrás que decidir si hay pulso y qué la causa.',man:'Hombre de 58 años encontrado sin respuesta en su cama.',hacer:[[C,'Sin ritmo desfibrilable: RCP y epinefrina lo antes posible, y buscar las H y las T.'],[C,'En hemodiálisis que faltó a sesión, piensa en hiperpotasemia.']],prog:[[V,'El instructor elige el ritmo y la respuesta a fármacos desde el software o con un escenario.']]},
+ mega3:{t:'Megacódigo 3: palpitaciones en urgencias',r:'svt',hr:180,sys:78,dia:46,rr:24,spo2:94,etco2:32,temp:36.9,
+  ves:'Taquicardia en el monitor; tendrás que decidir si está estable o inestable.',man:'Mujer de 40 años con palpitaciones desde hace una hora.',hacer:[[C,'Inestable: cardioversión sincronizada. Estable con QRS estrecho regular: maniobras vagales y adenosina.']],prog:[[V,'Ritmos supraventriculares y respuesta a la cardioversión desde el software.']]},
 };
 const RHNAME={sinus:'Ritmo sinusal',vt:'Taquicardia ventricular',vf:'Fibrilación ventricular',asys:'Asistolia',af:'Fibrilación auricular',svt:'Taquicardia supraventricular'};
 
@@ -616,7 +625,7 @@ function featCard(f){
    <p>En <b>Casos</b> ves ritmos en un monitor animado y resuelves casos tomando decisiones. En <b>Procesos</b> sigues procedimientos paso a paso. En <b>Consulta</b> tienes valores normales, ritmos de ECG, cuidado del simulador y un glosario. En <b>Examen</b> pones a prueba lo que aprendiste.</p>
    <p class="legend"><span class="src v">V</span>se ve en los videos de la carpeta · <span class="src c">C</span>complemento clínico general; confírmalo con tus guías y el manual del simulador · <span class="src o">O</span>sitio oficial de Gaumard, <a href="https://www.gaumard.com/advanced-hal-s3201" target="_blank" rel="noopener">gaumard.com</a> (consultado en noviembre de 2026)</p>`;
   const clips=[f.id,...(f.extra||[])];
-  return `<div class="eyebrow">${f.sinModelo?'Fuera del maniquí':f.tema}</div><h1>${f.nombre}</h1><div class="node" id="clipnode">${clipNode(f.id)}</div>
+  return `<div class="eyebrow">${f.sinModelo?'Fuera del maniquí':f.tema}</div><h1>${f.nombre}</h1><div class="node" id="clipnode">${clipNode(f.id)}</div><div class="row hd">${shareBtn('ficha',f.id)}</div>
    ${clipHTML(f.id)}
    ${clips.length>1?`<div class="cliprow">${clips.map((c,k)=>`<button class="chip" data-clip="${c}" aria-pressed="${k===0}">${k===0?'Principal':CLIPNAME[c]}</button>`).join('')}</div>`:''}
    <p>${f.resumen}</p>
@@ -672,7 +681,7 @@ function ecgV(t){const s=mstate;
   if(s.r==='vt'){const ph=tau/p;return .9*Math.sin(2*Math.PI*ph)+.25*Math.sin(4*Math.PI*ph+.6);}
   const tT=Math.min(.36,p*.42);
   return .12*gs(tau,.06,.022)-.12*gs(tau,.15,.008)+1.0*gs(tau,.17,.009)-.28*gs(tau,.19,.01)+.28*gs(tau,.17+tT,.045);}
-function pulseV(t,delay){const s=mstate;if(s.r==='vf'||s.r==='asys'||!s.hr)return 0;if(s.r==='af')return pulseAF(t,delay);const [tau,p]=beat(t-delay,s.hr);const x=tau/p;
+function pulseV(t,delay){const s=mstate;if(s.r==='vf'||s.r==='asys'||!s.hr||s.sys===0)return 0;if(s.r==='af')return pulseAF(t,delay);const [tau,p]=beat(t-delay,s.hr);const x=tau/p;
   return Math.min(1,x/.12)*Math.exp(-Math.max(0,x-.12)*3.2)+.18*gs(x,.42,.04);}
 function respV(t){const s=mstate;if(!s.rr)return 0;const p=60/s.rr,x=((t%p)+p)%p/p;return x<.4?.5-.5*Math.cos(Math.PI*x/.4):.5+.5*Math.cos(Math.PI*(x-.4)/.6);}
 function co2V(t){const s=mstate;if(!s.etco2)return 0;const rr=s.rr||10,p=60/rr,x=((t%p)+p)%p/p;
@@ -726,9 +735,9 @@ function tickMon(now){if(view!=='mon'||!MW){lastT=null;return;}
 function setCaso(k){casoId=k;sim=null;mstate={...CASOS[k]};if(mode==='casos')renderCaso();renderList();if(view==='mon')drawNums();caso3D();}
 function caso3D(){const b=$('c-ver');if(b&&mode==='casos')b.textContent=view==='man'?'Ver el monitor':'Ver el caso en el maniquí 3D';if(mode==='casos'&&view==='man'&&window.onCase3D)onCase3D(casoId);}
 function renderCaso(){const c=CASOS[casoId];card.classList.remove('navmin');
-  card.innerHTML=`${casoNav()}<div class="eyebrow">Casos · monitor animado</div><h1>${c.t}</h1><div class="node">${RHNAME[c.r]}</div>
+  card.innerHTML=`${casoNav()}<div class="eyebrow">Casos · monitor animado</div><h1>${c.t}</h1><div class="node">${SIM[casoId]&&SIM[casoId].reloj?'Megacódigo con reloj':RHNAME[c.r]}</div>
    <div class="vit"><div><span>FC</span><b>${c.hr||'---'}</b></div><div><span>PA</span><b>${c.sys?c.sys+'/'+c.dia:'---'}</b></div><div><span>SpO₂</span><b>${c.spo2||'---'}</b></div><div><span>FR</span><b>${c.rr}</b></div><div><span>EtCO₂</span><b>${c.etco2}</b></div><div><span>Temp</span><b>${c.temp.toFixed(1)}</b></div></div>
-   <div class="row" style="margin-top:12px"><button class="btn" id="c-ver">${view==='man'?'Ver el monitor':'Ver el caso en el maniquí 3D'}</button></div>
+   <div class="row" style="margin-top:12px"><button class="btn" id="c-ver">${view==='man'?'Ver el monitor':'Ver el caso en el maniquí 3D'}</button>${shareBtn('caso',casoId)}</div>
    <h3>En el monitor</h3><p>${c.ves}</p><h3>En el maniquí</h3><p>${c.man}</p>
    ${SIM[casoId]?`<div class="analog" style="margin-top:14px"><b>Ponte a prueba:</b> resuelve este caso tomando decisiones; HAL mejora o empeora según lo que elijas.<div class="row" style="margin-top:8px"><button class="btn primary" id="sim-go">Resolver el caso</button></div></div>`:''}
    ${sec('Qué hace el equipo',li(c.hacer))}${sec('Cómo se programa',li(c.prog))}
@@ -759,24 +768,45 @@ const sitesOf=id=>ZSITES[id]||[id,id+'_b'];
 // Aclaraciones cuando el sitio existe en un solo lado del cuerpo
 const ZNOTA={farmacos:'Solo el antebrazo derecho de HAL tiene el lector que identifica la jeringa; el izquierdo sirve para canalizar, pero no reconoce fármacos.'};
 const QB=[
- ['¿Qué tipo de estridor NO aparece entre los sonidos de vía aérea de HAL?',['Inspiratorio','Bifásico','Espiratorio','Continuo nocturno'],3,'Trae normal, inspiratorio, espiratorio y bifásico.'],
- ['¿Dónde se programa la dilatación de las pupilas?',['Panel Cefálico','Panel Circulación','Pestaña Habla','Laboratorios'],0,'Ojos, pupilas, cianosis y convulsiones están en Cefálico.'],
- ['¿Qué pasa al inyectar una jeringa identificada en el brazo?',['Nada, se anota a mano','El software reconoce fármaco y dosis','Se apaga el monitor','Cambia la voz'],1,'Por ejemplo: epinefrina 1 ml → 1 mg.'],
- ['Para limpiar el brazo IV, la jeringa con alcohol va al puerto…',['Negro','Blanco','Rojo','Del cuello'],1,'La manguera de drenaje va al negro; la jeringa con alcohol, al blanco.'],
- ['El detector colorimétrico de CO₂ se vuelve amarillo cuando…',['No hay CO₂','Hay CO₂ exhalado','El tubo está en esófago','Se acaba la batería'],1,'HAL exhala CO₂, así que el detector cambia como en un paciente.'],
- ['Si el instructor baja la compliance pulmonar, en el ventilador ves…',['Presión pico más alta','PEEP en cero','Frecuencia más baja','Nada'],0,'Con el mismo volumen, un pulmón rígido necesita más presión.'],
- ['¿Cuántos cuadrantes abdominales se programan por separado?',['Uno','Dos','Cuatro','Ocho'],2,'Superior e inferior, derecho e izquierdo.'],
- ['¿En qué idiomas vienen las frases pregrabadas de la pestaña Habla?',['Solo inglés','Inglés y español','Solo español','Francés'],1,'Hay un selector En / Sp.'],
- ['¿Qué hace una “paleta” en el software?',['Cambia el color del maniquí','Aplica un estado guardado del paciente','Imprime el log','Calibra sensores'],1,'Por ejemplo “Healthy Resting” o “V Fib”, con un clic.'],
- ['Un escenario por nodos avanza cuando…',['Se detecta una acción o pasa un tiempo','Solo al reiniciar','Al apagar HAL','Nunca'],0,'Ejemplo: Inicio → Deterioro → Atropina → Marcapasos.'],
- ['¿Qué ventaja tiene que HAL S3201 sea inalámbrico?',['Pesa menos de 1 kg','Se usa en ambulancia, helicóptero o exterior','No necesita software','Funciona sin batería'],1,'El primer video lo muestra en escenas prehospitalarias.'],
- ['¿Cuántas señales de video y audio graba el sistema de debriefing?',['2','4','8','16'],2,'Hasta 8 de video y audio y 4 monitores.'],
- ['La sonda vesical se practica con genitales…',['Solo masculinos','Solo femeninos','Intercambiables masculinos y femeninos','No se puede'],2,'El video los muestra lado a lado.'],
- ['¿Qué complicaciones de vía aérea activa el instructor?',['Edema de lengua, inflamación faríngea, laringoespasmo','Fractura de cadera','Otitis','Hipoglucemia'],0,'Están en el panel Vía aérea.'],
- ['Según Gaumard, ¿cuánto dura HAL S3201 con su batería interna?',['Hasta 1 hora','Hasta 6 horas','Hasta 24 horas','No tiene batería'],1,'Hasta 6 horas, según las funciones que estén activas.'],
- ['¿Qué rango de PEEP sostiene el modelo pulmonar de HAL según el sitio oficial?',['0 a 2 cmH₂O','5 a 20 cmH₂O','30 a 50 cmH₂O','No sostiene PEEP'],1,'Sostiene PEEP de 5 a 20 cmH₂O con un ventilador real.'],
- ['¿Cuántos sitios de ruidos pulmonares independientes tiene HAL?',['2','4','8','12'],2,'Superior e inferior, derecho e izquierdo, por delante y por detrás.'],
- ['¿Cuánta sangre guarda el brazo de amputación traumática?',['10 mL','100 mL','1 L','No sangra'],1,'100 mL en el propio módulo, con sangrado pulsátil de tres arterias.'],
+ ['¿Qué tipo de estridor NO aparece entre los sonidos de vía aérea de HAL?',['Inspiratorio','Bifásico','Espiratorio','Laríngeo nocturno'],3,'Trae normal, inspiratorio, espiratorio y bifásico.'],
+ ['¿En qué panel del software se programa la dilatación de las pupilas?',['Cefálico','Circulación','Vía aérea','Respiración'],0,'Ojos, pupilas, cianosis y convulsiones están en Cefálico.'],
+ ['¿Qué pasa al inyectar una jeringa con etiqueta en la parte baja del brazo derecho?',['El software reconoce el fármaco, la dosis y la velocidad','Solo se registra el volumen inyectado','El instructor debe anotar el fármaco a mano','Se reconoce el fármaco pero no la dosis'],0,'Por ejemplo: epinefrina 1 ml → 1 mg, y aplica su efecto en los signos.'],
+ ['Para limpiar el brazo IV, ¿a qué puerto va la jeringa con alcohol?',['Blanco','Negro','Rojo','Al de llenado del cuello'],0,'La manguera de drenaje va al negro; la jeringa con alcohol, al blanco.'],
+ ['El detector colorimétrico de CO₂ conectado al tubo cambia a amarillo cuando…',['Detecta CO₂ exhalado','El tubo quedó en el esófago','Se agotó el cartucho de CO₂','La FiO₂ es muy alta'],0,'HAL exhala CO₂ real, así que el detector cambia como en un paciente.'],
+ ['Si el instructor baja la compliance pulmonar, en el ventilador por volumen ves…',['Presión pico más alta','Volumen corriente más alto','PEEP que baja a cero','Frecuencia que baja sola'],0,'Con el mismo volumen, un pulmón rígido necesita más presión.'],
+ ['¿Cuántos cuadrantes abdominales se programan por separado para los ruidos intestinales?',['Cuatro','Dos','Uno, todo el abdomen','Seis'],0,'Superior e inferior, derecho e izquierdo.'],
+ ['¿En qué idiomas vienen las frases pregrabadas de la pestaña Habla en los videos?',['Inglés y español','Solo inglés','Inglés, español y francés','Solo español'],0,'Hay un selector En / Sp.'],
+ ['¿Qué hace una “paleta” en el software?',['Aplica un estado guardado del paciente con un clic','Cambia el tono de piel del maniquí','Guarda la bitácora del caso','Calibra los sensores de RCP'],0,'Por ejemplo “Healthy Resting” o “V Fib”.'],
+ ['En un escenario por nodos, ¿qué hace que el caso pase al siguiente nodo?',['Una acción detectada o un tiempo que se cumple','Solo el instructor, a mano','Reiniciar el simulador','Que el alumno lo pida en voz alta'],0,'Ejemplo: Inicio → Deterioro → Atropina → Marcapasos.'],
+ ['¿Qué ventaja tiene que HAL S3201 sea inalámbrico?',['Se puede usar en ambulancia, helicóptero o exterior','No requiere cargar la batería entre cursos','Se controla sin tableta ni computadora','Los sensores registran sin conexión al software'],0,'El primer video lo muestra en escenas prehospitalarias.'],
+ ['¿Cuántas señales de video y audio graba el sistema de debriefing?',['8','4','2','12'],0,'Hasta 8 de video y audio y 4 monitores.'],
+ ['La sonda vesical en HAL se practica con genitales…',['Intercambiables masculinos y femeninos','Solo masculinos','Solo femeninos','Fijos, según el modelo que compres'],0,'El video los muestra lado a lado.'],
+ ['¿Qué complicaciones de vía aérea puede activar el instructor?',['Edema de lengua, inflamación faríngea y laringoespasmo','Edema de lengua y desviación traqueal','Laringoespasmo y cuerpo extraño en bronquio','Inflamación faríngea y parálisis de cuerdas'],0,'Están en el panel Vía aérea.'],
+ ['Según Gaumard, ¿cuánto dura HAL S3201 con su batería interna?',['Hasta 6 horas','Hasta 2 horas','Hasta 12 horas','Hasta 24 horas'],0,'Hasta 6 horas, según las funciones activas.'],
+ ['¿Qué rango de PEEP sostiene el modelo pulmonar de HAL?',['5 a 20 cmH₂O','0 a 10 cmH₂O','10 a 30 cmH₂O','2 a 12 cmH₂O'],0,'Sostiene PEEP de 5 a 20 cmH₂O con un ventilador real.'],
+ ['¿Cuántos sitios de ruidos pulmonares independientes tiene HAL?',['8','4','6','12'],0,'Superior e inferior, derecho e izquierdo, por delante y por detrás.'],
+ ['¿Cuánta sangre guarda el brazo de amputación traumática?',['100 mL','50 mL','250 mL','500 mL'],0,'100 mL en el propio módulo, con sangrado pulsátil de tres arterias.'],
+ // nuevas
+ ['¿Dónde se hace la descompresión con aguja en HAL?',['2.º espacio intercostal, línea medioclavicular','5.º espacio intercostal, línea axilar media','4.º espacio intercostal, junto al esternón','Debajo de la clavícula, en la línea axilar anterior'],0,'HAL la permite en ambos lados, en el 2.º espacio intercostal.'],
+ ['¿Qué detecta el sensor de profundidad del tubo endotraqueal?',['La intubación del bronquio derecho','La presión del globo del tubo','La fuerza del laringoscopio sobre los dientes','El diámetro del tubo colocado'],0,'Si el tubo va muy adentro, el pulmón izquierdo deja de ventilar.'],
+ ['¿Cuántos niveles de compliance estática ofrece el pulmón de HAL?',['10, de 15 a 50 mL/cmH₂O','5, de 20 a 40 mL/cmH₂O','3: normal, baja y muy baja','20, de 10 a 100 mL/cmH₂O'],0,'Más 10 niveles de resistencia de la vía aérea, cambiables en vivo.'],
+ ['¿De dónde sale el CO₂ que exhala HAL?',['De un cartucho reemplazable dentro del simulador','De un tanque externo conectado por manguera','Se simula solo en la pantalla del monitor','Lo genera una reacción química al ventilar'],0,'Es CO₂ real y medible, con 4 niveles.'],
+ ['¿Qué pulsos tiene HAL de forma bilateral?',['Carotídeo, radial, braquial, femoral, poplíteo y pedio','Carotídeo, radial, femoral y tibial posterior','Carotídeo, braquial, femoral y pedio','Radial, braquial, poplíteo y tibial posterior'],0,'Todos sincronizados con la FC y la PA.'],
+ ['¿Cómo se mide la PA en HAL?',['Con un brazalete real, por palpación o auscultación','Solo con el brazalete del monitor de Gaumard','Solo por palpación del pulso radial','Únicamente con línea arterial invasiva'],0,'Se oyen los ruidos de Korotkoff entre la sistólica y la diastólica.'],
+ ['¿Dónde está el acceso intraóseo de HAL?',['En la tibia','En el esternón','En el húmero izquierdo','En la cresta ilíaca'],0,'El sitio IO es la tibia proximal.'],
+ ['¿Qué puedes hacer con un desfibrilador real conectado a HAL?',['Monitorizar, desfibrilar, cardiovertir y marcapasear con energía real','Monitorizar y desfibrilar, pero no marcapasear','Desfibrilar solo con un adaptador que baja la energía','Solo usar el modo DEA'],0,'Detecta la energía y el software cambia el ritmo.'],
+ ['¿Qué ventaja tienen los cables de entrenamiento manos libres?',['No gastas parches en cada práctica','Registran la impedancia de la piel','Sustituyen al desfibrilador real','Permiten descargar sin avisar “todos fuera”'],0,'Son opcionales y se conectan al desfibrilador.'],
+ ['¿Qué tipo de respiración menciona el sitio oficial de Gaumard además de la espontánea?',['Respiración agónica (gasping)','Respiración de Cheyne-Stokes','Respiración de Biot','Respiración paradójica'],0,'También elevación unilateral del tórax para el neumotórax.'],
+ ['¿Qué muestra la elevación del tórax de un solo lado?',['Un neumotórax','Una crisis asmática','Distensión gástrica','Edema pulmonar'],0,'HAL puede elevar el tórax de forma unilateral.'],
+ ['¿Qué pasa al ventilar con demasiada fuerza con bolsa-mascarilla?',['Distensión gástrica visible y audible','El pulmón derecho se apaga','Baja la SpO₂ de inmediato','El software corta la ventilación'],0,'Igual que en la intubación esofágica.'],
+ ['¿Cuántas etiquetas inalámbricas para jeringas incluye HAL según el sitio oficial?',['20','5','10','50'],0,'Y una biblioteca de más de 50 fármacos virtuales.'],
+ ['¿Qué posiciones admite HAL según Gaumard?',['Fowler, supino y sentado','Supino, prono y lateral','Solo supino y Fowler','Sentado, de pie y supino'],0,'Es articulado y se puede trasladar.'],
+ ['¿Qué software usa la versión actual de HAL S3201?',['UNI 3 en una tableta incluida','UNI 3 con licencia anual por equipo','Un programa solo para PC de escritorio','Una app que descarga cada alumno'],0,'Sin licencias anuales ni pagos por actualizaciones.'],
+ ['¿Qué permite el editor punto por punto del ECG?',['Modificar la onda PQRST','Ajustar solo la frecuencia cardíaca','Elegir entre 5 ritmos fijos','Cambiar la ganancia del monitor'],0,'Además hay un corazón 3D que genera lesión, isquemia y necrosis.'],
+ ['¿Cuántos valores numéricos puede mostrar a la vez el monitor de cabecera S3040-100?',['Hasta 64','Hasta 8','Hasta 16','Hasta 128'],0,'Y 12 ondas a la vez.'],
+ ['Según el sitio oficial, ¿qué otra sonda se coloca en HAL además de la vesical?',['Nasogástrica','Nasoyeyunal','Sengstaken-Blakemore','Gastrostomía percutánea'],0,'También hay llenado de vejiga con retorno de líquido.'],
+ ['¿Qué incluye HAL S3201 entre sus experiencias de aprendizaje (SLE)?',['10 casos con guía del facilitador, como sepsis y TSV','5 casos, todos de paro cardíaco','20 casos de trauma prehospitalario','3 casos pediátricos y 3 de adulto'],0,'Por ejemplo infarto, cetoacidosis, sobredosis de opioides y embolia pulmonar.'],
+ ['¿Qué tonos de piel ofrece Gaumard para HAL sin costo extra?',['Claro, medio y oscuro','Solo claro','Claro y oscuro','Cinco tonos'],0,'Según el sitio oficial.'],
 ];
 let quiz={mode:'zona',nivel:'facil',active:false,items:[],i:0,ok:0,errors:[],res:null,reveal:null,tapW:null,record:0,t0:0,timer:null};
 try{quiz.record=+localStorage.getItem('hal-record')||0;quiz.nivel=localStorage.getItem('hal-nivel')||'facil';}catch(e){}
@@ -784,7 +814,7 @@ const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(M
 const ZTOL=f=>f.zona==='cabeza'||f.zona==='cuello'?34:75; // tolerancia en px de la vista frontal (1000 = estatura)
 function makeItems(m){
   if(m==='zona')return shuffle(FEAT.filter(f=>!f.sinModelo&&f.id!=='convulsiones'&&f.id!=='ventilador')).slice(0,10).map(f=>{const z=ZQ[f.id]&&Math.random()<.6?ZQ[f.id]:null;return {kind:'zona',prompt:z?z[0]:`¿Dónde practicas «${f.nombre}»?`,sites:z&&z[1]?z[1]:sitesOf(f.id),ans:f};});
-  if(m==='opcion')return shuffle(QB).slice(0,8).map(([q,o,a,w])=>{const opts=shuffle(o.map((x,k)=>({label:x,good:k===a})));return {kind:'choice',prompt:q,options:opts,why:w,ansLabel:o[a]};});
+  if(m==='opcion')return shuffle(QB).slice(0,10).map(([q,o,a,w])=>{const opts=shuffle(o.map((x,k)=>({label:x,good:k===a})));return {kind:'choice',prompt:q,options:opts,why:w,ansLabel:o[a]};});
   const names=RITMOS.map(r=>r.n);
   return shuffle(RITMOS).map(r=>{const st={...CASOS.sano,...r.s,t:'Caso de examen'};if(!r.s.hr){Object.assign(st,{sys:0,dia:0,spo2:0,rr:0,etco2:10});}
    const opts=shuffle([r.n,...shuffle(names.filter(x=>x!==r.n)).slice(0,3)]);
@@ -1039,6 +1069,30 @@ function printProc(ids){const ps=PROC.filter(p=>ids.includes(p.id));const pa=$('
 window.addEventListener('afterprint',()=>document.body.classList.remove('printing'));
 card.addEventListener('click',e=>{const b=e.target.closest('[data-print]');if(!b)return;printProc(b.dataset.print==='all'?PROC.map(p=>p.id):[b.dataset.print]);});
 
+// ---------- enlaces directos y código QR (?ficha=rcp, ?caso=mega, ?proceso=iot, ?consulta=acls, ?examen=ritmo)
+const linkOf=(k,v)=>location.origin+location.pathname+'?'+k+'='+encodeURIComponent(v);
+const shareBtn=(k,v)=>`<button class="btn sm sharebtn" data-share="${k}:${v}" aria-label="Compartir enlace directo">🔗 Compartir</button>`;
+let qrLib=null;const loadQR=()=>qrLib||(qrLib=new Promise((ok,no)=>{if(window.qrcode)return ok(window.qrcode);const sc=document.createElement('script');sc.src='https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js';sc.onload=()=>ok(window.qrcode);sc.onerror=no;document.head.appendChild(sc);}));
+card.addEventListener('click',e=>{const b=e.target.closest('[data-share]');if(!b)return;const [k,v]=b.dataset.share.split(':'),url=linkOf(k,v);
+  let box=card.querySelector('.sharebox');if(box){box.remove();return;}
+  box=document.createElement('div');box.className='sharebox';box.innerHTML=`<p class="node">Enlace directo: ábrelo o proyéctalo para que el grupo llegue aquí.</p><div class="shrow"><input readonly value="${url}" aria-label="Enlace"><button class="btn primary" type="button">Copiar</button></div><div class="qr" aria-label="Código QR del enlace"></div>`;
+  b.closest('.row,.hd')?b.closest('.row,.hd').after(box):b.after(box);const inp=box.querySelector('input'),cp=box.querySelector('button');
+  cp.onclick=async()=>{try{await navigator.clipboard.writeText(url);}catch(err){inp.select();document.execCommand&&document.execCommand('copy');}cp.textContent='Copiado ✓';setTimeout(()=>cp.textContent='Copiar',1600);};
+  loadQR().then(q=>{const qr=q(0,'M');qr.addData(url);qr.make();box.querySelector('.qr').innerHTML=qr.createSvgTag({cellSize:4,margin:2,scalable:true});}).catch(()=>{box.querySelector('.qr').innerHTML='<p class="node">El código QR necesita internet; el enlace sí funciona.</p>';});});
+function applyLink(){let q;try{q=new URLSearchParams(location.search);}catch(e){return;}
+  const f=q.get('ficha'),c=q.get('caso'),p=q.get('proceso'),r=q.get('consulta'),x=q.get('examen');
+  if(f&&byId(f)){setMode('explorar');select(byId(f));}
+  else if(c&&CASOS[c]){setMode('casos');setCaso(c);}
+  else if(p&&PROC.find(z=>z.id===p)){setMode('procesos');procId=null;pickProc(p);}
+  else if(r&&REFSEC[r]){setMode('consulta');refSec=r;renderRef();}
+  else if(x&&MODES[x]){setMode('examen');quiz.mode=x;renderQuiz();}}
+window.after3D=()=>{if(mode==='explorar'&&current&&window.onSelect3D)onSelect3D(current);caso3D();};
+// ---------- teclado: flechas entre pestañas, Escape detiene sonidos y cierra la búsqueda
+{const tabs=[...document.querySelectorAll('[role=tab]')];tabs.forEach((t,i)=>{t.addEventListener('keydown',e=>{if(e.key!=='ArrowRight'&&e.key!=='ArrowLeft'&&e.key!=='Home'&&e.key!=='End')return;e.preventDefault();
+  const j=e.key==='Home'?0:e.key==='End'?tabs.length-1:(i+(e.key==='ArrowRight'?1:-1)+tabs.length)%tabs.length;tabs[j].focus();tabs[j].click();});});
+ const sync=()=>tabs.forEach(t=>t.tabIndex=t.getAttribute('aria-selected')==='true'?0:-1);sync();new MutationObserver(sync).observe(tabs[0].parentNode,{attributes:true,subtree:true,attributeFilter:['aria-selected']});
+ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&(sndNow||(metro&&metro.iv)))audioStop();});}
+
 // ---------- pestañas
 const MODOS=['explorar','casos','procesos','consulta','examen'];
 function setMode(m){audioStop();mode=m;sim=null;procFoco=null;MODOS.forEach(x=>$('tab-'+x).setAttribute('aria-selected',x===m));
@@ -1055,6 +1109,43 @@ const _setCaso=setCaso;setCaso=k=>{_setCaso(k);tag.textContent='Monitor · '+CAS
 
 // ---------- casos con decisiones: el alumno elige qué hacer y HAL mejora o empeora
 const SIM={
+ mega2:{reloj:1,intro:'Megacódigo con reloj. Te llaman a la cama 12: un hombre de 58 años en hemodiálisis está sin respuesta. El monitor ya está puesto.',ini:'a',n:{
+  a:{v:{r:'sinus',hr:40,sys:0,dia:0,rr:0,spo2:0,etco2:10,temp:36.4},a3d:'pulsos',txt:'No responde, no respira y no palpas pulso carotídeo. El monitor muestra complejos anchos y lentos.',
+   ops:[{t:'Iniciar RCP y dar epinefrina 1 mg en cuanto haya acceso',ir:'b',ok:1,dt:60,fb:'Correcto: es actividad eléctrica sin pulso (AESP). No es desfibrilable: RCP y epinefrina lo antes posible.'},
+    {t:'Desfibrilar a 200 J y reanudar la RCP',ir:'b',ok:0,dt:40,shock:1,fb:'La AESP no se desfibrila: hay complejos organizados pero sin pulso.'},
+    {t:'Atropina 1 mg IV por la bradicardia',ir:'b',ok:0,dt:45,fb:'Sin pulso no es una bradicardia: es un paro. La atropina ya no está en el algoritmo de paro.'},
+    {t:'Marcapasos transcutáneo',ir:'b',ok:0,dt:60,fb:'El marcapasos no sirve en el paro con AESP; se inicia RCP.'}]},
+  b:{v:{r:'sinus',hr:38,sys:0,dia:0,rr:0,spo2:0,etco2:12,temp:36.4},a3d:'rcp',rcp:1,txt:'Van 2 minutos de RCP. La enfermera te dice que faltó a sus dos últimas sesiones de diálisis.',
+   ops:[{t:'Seguir RCP con epinefrina y dar calcio IV por probable hiperpotasemia',ir:'c',ok:1,dt:120,fb:'Correcto: buscar y tratar la causa es la clave en la AESP. El calcio estabiliza la membrana del corazón.'},
+    {t:'Seguir RCP con epinefrina y amiodarona 300 mg',ir:'c',ok:0,dt:120,fb:'La amiodarona es para ritmos desfibrilables. Aquí la pista apunta a hiperpotasemia.'},
+    {t:'Seguir RCP y epinefrina sin cambiar nada más',ir:'c',ok:0,dt:120,fb:'La RCP sola no corrige la causa: con esa historia hay que tratar la hiperpotasemia.'},
+    {t:'Descarga empírica por si fuera FV fina',ir:'c',ok:0,dt:30,shock:1,fb:'Los complejos son organizados: no hay nada que desfibrilar.'}]},
+  c:{v:{r:'sinus',hr:56,sys:0,dia:0,rr:0,spo2:0,etco2:18,temp:36.4},a3d:'rcp',rcp:1,txt:'Tras el calcio los complejos se estrechan un poco, pero aún no hay pulso.',
+   ops:[{t:'Bicarbonato de sodio y glucosa con insulina, sin parar la RCP',ir:'d',ok:1,dt:120,fb:'Correcto: meten el potasio a la célula mientras se prepara la diálisis urgente.'},
+    {t:'Furosemida 80 mg IV',ir:'d',ok:0,dt:120,fb:'Un paciente en hemodiálisis casi no orina: el diurético no le sirve.'},
+    {t:'Suspender la RCP: ya hay complejos más estrechos',ir:'x',ok:0,dt:0,fb:'Un ritmo mejor sin pulso sigue siendo un paro. Se sigue con RCP.'},
+    {t:'Más calcio en bolo cada minuto',ir:'d',ok:0,dt:120,fb:'El calcio se repite si persisten los cambios, pero no cada minuto; además falta bajar el potasio.'}]},
+  x:{v:{r:'asys',hr:0,sys:0,dia:0,rr:0,spo2:0,etco2:4,temp:36.4},txt:'Se suspendió la reanimación y el monitor pasa a asistolia.',fin:'mal',cierre:'En la AESP por hiperpotasemia se sigue con RCP, epinefrina, calcio, bicarbonato y glucosa con insulina, y se pide diálisis urgente.'},
+  d:{v:{r:'sinus',hr:84,sys:94,dia:58,rr:10,spo2:93,etco2:36,temp:36.4},a3d:'bvm',txt:'Al revisar el ritmo palpas pulso: FC 84, PA 94/58.',fin:'bien',cierre:'Repaso: AESP = RCP y epinefrina, sin descargas, y buscar las H y las T. Aquí la causa era hiperpotasemia. Sigue diálisis urgente.'}}},
+ mega3:{reloj:1,intro:'Megacódigo con reloj. Mujer de 40 años llega a urgencias con palpitaciones desde hace una hora. Ya tiene monitor y vía IV.',ini:'a',n:{
+  a:{v:{r:'svt',hr:180,sys:78,dia:46,rr:24,spo2:94,etco2:32,temp:36.9},a3d:'desfib',txt:'QRS estrechos y regulares a 180. PA 78/46, está confundida y dice que le duele el pecho.',
+   ops:[{t:'Cardioversión sincronizada a 50 a 100 J',ir:'b',ok:1,dt:60,fb:'Correcto: taquicardia con pulso e inestable → cardioversión sincronizada.'},
+    {t:'Maniobras vagales durante 2 minutos y revalorar',ir:'a2',ok:0,dt:120,fb:'Con hipotensión, confusión y dolor de pecho está inestable: no hay tiempo para maniobras.'},
+    {t:'Desfibrilación a 200 J sin sincronizar',ir:'b',ok:0,dt:30,fb:'Con pulso se sincroniza: una descarga sin sincronizar puede provocar FV.'},
+    {t:'Diltiazem 20 mg IV',ir:'a2',ok:0,dt:60,fb:'Un calcioantagonista baja todavía más la presión en una paciente inestable.'}]},
+  a2:{v:{r:'svt',hr:184,sys:70,dia:42,rr:26,spo2:92,etco2:30,temp:36.9},a3d:'desfib',txt:'Empeora: PA 70/42 y casi no responde.',
+   ops:[{t:'Cardioversión sincronizada a 50 a 100 J',ir:'b',ok:1,dt:60,fb:'Bien, aunque perdiste tiempo.'},{t:'Adenosina 6 mg IV lento',ir:'a2',ok:0,dt:60,fb:'Además de no ser lo indicado ahora, la adenosina se da en bolo rápido.'}]},
+  b:{v:{r:'sinus',hr:94,sys:112,dia:70,rr:18,spo2:97,etco2:37,temp:36.9},txt:'Sale a ritmo sinusal 94, PA 112/70. A los 15 minutos vuelve la taquicardia a 176, pero ahora PA 118/76 y está alerta.',
+   ops:[{t:'Maniobra de Valsalva modificada y, si no cede, adenosina 6 mg IV rápido',ir:'c',ok:1,dt:90,fb:'Correcto: ahora está estable; primero maniobras vagales y luego adenosina.'},
+    {t:'Volver a cardiovertir a 100 J',ir:'c',ok:0,dt:60,fb:'Estable no necesita cardioversión de inmediato; se empieza por vagales y adenosina.'},
+    {t:'Amiodarona 300 mg IV en bolo',ir:'c',ok:0,dt:60,fb:'Esa es la dosis del paro. En una TSV estable el primer fármaco es la adenosina.'},
+    {t:'Masaje carotídeo en ambos lados a la vez',ir:'c',ok:0,dt:60,fb:'Nunca se masajean las dos carótidas al mismo tiempo: puede causar isquemia cerebral.'}]},
+  c:{v:{r:'svt',hr:172,sys:116,dia:74,rr:20,spo2:97,etco2:36,temp:36.9},txt:'La maniobra y la adenosina 6 mg no la cortan. Sigue estable.',
+   ops:[{t:'Adenosina 12 mg IV rápido seguida de un bolo de solución',ir:'d',ok:1,dt:60,fb:'Correcto: la segunda dosis es 12 mg, en bolo rápido por una vena proximal.'},
+    {t:'Adenosina 6 mg en infusión lenta',ir:'c',ok:0,dt:60,fb:'La adenosina dura segundos: en infusión lenta no llega al corazón.'},
+    {t:'Adenosina 24 mg IV rápido',ir:'c',ok:0,dt:60,fb:'Las dosis son 6 y luego 12 mg; 24 mg no está indicado.'},
+    {t:'Dar de alta con betabloqueador oral',ir:'c',ok:0,dt:30,fb:'Todavía está en taquicardia: hay que terminarla y vigilarla.'}]},
+  d:{v:{r:'sinus',hr:86,sys:118,dia:74,rr:16,spo2:98,etco2:38,temp:36.9},txt:'Tras unos segundos de pausa sale a ritmo sinusal 86.',fin:'bien',cierre:'Repaso: inestable → cardioversión sincronizada. Estable con QRS estrecho regular → vagales, adenosina 6 mg y luego 12 mg. Después: ECG de 12 derivaciones y valoración por cardiología.'}}},
  mega:{reloj:1,intro:'Megacódigo con reloj. Un hombre de 60 años se desploma en la sala de espera. Cada decisión gasta tiempo del paro; al final verás tu tiempo hasta la primera descarga.',ini:'a',n:{
   a:{v:{r:'asys',hr:0,sys:0,dia:0,rr:0,spo2:0,etco2:0,temp:36.8},a3d:'pulsos',txt:'Está en el piso, no responde. Llegas tú primero.',
    ops:[{t:'Pedir ayuda y el desfibrilador, y revisar respiración y pulso carotídeo a la vez, máximo 10 s',ir:'b',ok:1,dt:15,fb:'Correcto: confirmar el paro rápido y activar al equipo es lo primero.'},
@@ -1100,72 +1191,89 @@ const SIM={
   h:{v:{r:'sinus',hr:90,sys:104,dia:66,rr:10,spo2:95,etco2:38,temp:36.8},txt:'Estable: FC 90, PA 104/66, SpO₂ 95. Se traslada a terapia intensiva.',fin:'bien',cierre:'Repaso: confirmar el paro, RCP inmediata, descarga temprana, epinefrina tras la 2.ª descarga, amiodarona tras la 3.ª y cuidados posparo.'}}},
  bradi:{intro:'Hombre de 68 años, mareado y pálido. Ya tiene monitor y una vía IV.',ini:'a',n:{
   a:{v:{r:'sinus',hr:40,sys:84,dia:52,rr:16,spo2:94,etco2:38,temp:36.8},txt:'FC 40, PA 84/52. Dice que se siente débil y que “se le va la luz”.',
-   ops:[{t:'Atropina 1 mg IV',ir:'b',ok:1,fb:'Bien: es el primer fármaco en una bradicardia con síntomas.'},
-    {t:'Adenosina 6 mg IV rápido',ir:'x',ok:0,fb:'La adenosina frena el corazón: sirve para taquicardias, no para bradicardias.'},
-    {t:'Esperar y repetir signos en 15 minutos',ir:'x',ok:0,fb:'Con síntomas e hipotensión no hay que esperar: hay que tratar ya.'}]},
+   ops:[{t:'Atropina 1 mg IV en bolo',ir:'b',ok:1,fb:'Bien: es el primer fármaco en una bradicardia con síntomas.'},
+    {t:'Atropina 0.3 mg IV para no provocar taquicardia',ir:'x',ok:0,fb:'Dosis menores de 0.5 mg pueden empeorar la bradicardia. La dosis es 1 mg.'},
+    {t:'Adenosina 6 mg IV rápido',ir:'x',ok:0,fb:'La adenosina frena el nodo AV: sirve para taquicardias, no para bradicardias.'},
+    {t:'Bolo de 1 L de cristaloide y revalorar en 15 minutos',ir:'x',ok:0,fb:'La hipotensión viene de la frecuencia baja: primero se sube la FC. Esperar 15 minutos con síntomas es demasiado.'}]},
   x:{v:{r:'sinus',hr:32,sys:70,dia:40,rr:20,spo2:90,etco2:34,temp:36.8},txt:'HAL empeora: FC 32, PA 70/40, responde solo al llamarlo fuerte.',
-   ops:[{t:'Atropina 1 mg IV',ir:'b',ok:1,fb:'Bien, aunque perdiste tiempo valioso.'},{t:'Amiodarona 300 mg IV',ir:'x2',ok:0,fb:'La amiodarona es antiarrítmico para taquicardias y FV; aquí empeora la bradicardia.'}]},
+   ops:[{t:'Atropina 1 mg IV en bolo',ir:'b',ok:1,fb:'Bien, aunque perdiste tiempo valioso.'},{t:'Amiodarona 150 mg IV en 10 minutos',ir:'x2',ok:0,fb:'La amiodarona es antiarrítmico para taquicardias; aquí deprime aún más la conducción.'},
+    {t:'Metoprolol 5 mg IV para proteger el corazón',ir:'x2',ok:0,fb:'Un betabloqueador baja todavía más la frecuencia: puede llevar al paro.'}]},
   x2:{v:{r:'asys',hr:0,sys:0,dia:0,rr:0,spo2:0,etco2:8,temp:36.8},txt:'HAL pierde el pulso: asistolia.',fin:'mal',cierre:'Inicia RCP y epinefrina 1 mg. En la práctica real, la bradicardia con síntomas se trata con atropina y, si no responde, marcapasos o infusión de dopamina o epinefrina.'},
   b:{v:{r:'sinus',hr:48,sys:90,dia:56,rr:16,spo2:95,etco2:38,temp:36.8},txt:'Sube un poco: FC 48, PA 90/56, pero sigue mareado. Ya recibió 3 mg de atropina en total.',
    ops:[{t:'Marcapasos transcutáneo',ir:'c',ok:1,fb:'Correcto: si la atropina no basta, el siguiente paso es el marcapasos (o dopamina o epinefrina en infusión).'},
-    {t:'Otra dosis de atropina',ir:'b2',ok:0,fb:'Ya llegó a la dosis máxima de 3 mg. Más atropina no va a ayudar.'},
-    {t:'Dar de alta con cita mañana',ir:'x',ok:0,fb:'Sigue con síntomas: no es seguro dejarlo ir.'}]},
+    {t:'Otra dosis de atropina 1 mg IV',ir:'b2',ok:0,fb:'Ya llegó a la dosis máxima de 3 mg. Más atropina no va a ayudar.'},
+    {t:'Isoproterenol en bolo de 1 mg',ir:'x',ok:0,fb:'No se da en bolo; si se usa, es en infusión y no es de primera línea en el algoritmo.'},
+    {t:'Esperar a que el cardiólogo valore el marcapasos definitivo',ir:'x',ok:0,fb:'Sigue con síntomas: hay que estabilizarlo ya con marcapasos transcutáneo o infusión.'}]},
   b2:{v:{r:'sinus',hr:46,sys:86,dia:54,rr:17,spo2:94,etco2:37,temp:36.8},txt:'Sin cambios: FC 46, PA 86/54.',
-   ops:[{t:'Marcapasos transcutáneo',ir:'c',ok:1,fb:'Correcto.'},{t:'Infusión de dopamina',ir:'c',ok:1,fb:'También es una opción válida mientras se prepara el marcapasos.'}]},
+   ops:[{t:'Marcapasos transcutáneo',ir:'c',ok:1,fb:'Correcto.'},{t:'Infusión de dopamina 5 a 20 mcg/kg/min',ir:'c',ok:1,fb:'También es una opción válida mientras se prepara el marcapasos.'},
+    {t:'Infusión de dopamina a 1 mcg/kg/min',ir:'b2',ok:0,fb:'A esa dosis casi no sube la frecuencia: el rango es 5 a 20 mcg/kg/min.'}]},
   c:{v:{r:'sinus',hr:70,sys:112,dia:70,rr:14,spo2:97,etco2:39,temp:36.8},txt:'Con el marcapasos hay captura: FC 70, PA 112/70. Dice que ya no se marea.',fin:'bien',cierre:'Siguiente paso: buscar la causa (fármacos, infarto, potasio) y pedir valoración para un marcapasos definitivo.'}}},
  tv:{intro:'Mujer de 55 años con palpitaciones y dolor de pecho. Monitor colocado.',ini:'a',n:{
-  a:{v:{r:'vt',hr:170,sys:82,dia:50,rr:22,spo2:92,etco2:30,temp:37},txt:'QRS anchos a 170 lpm. Tiene pulso, PA 82/50 y está sudorosa.',
-   ops:[{t:'Cardioversión sincronizada',ir:'c',ok:1,fb:'Correcto: TV con pulso e inestable → cardioversión sincronizada.'},
-    {t:'Desfibrilación no sincronizada',ir:'b',ok:0,fb:'La descarga sin sincronizar se reserva para cuando no hay pulso; con pulso puede provocar FV.'},
-    {t:'Observar y pedir un ECG de 12 derivaciones',ir:'x',ok:0,fb:'Con hipotensión y dolor de pecho está inestable: no hay tiempo para esperar.'}]},
-  b:{v:{r:'vf',hr:0,sys:0,dia:0,rr:0,spo2:0,etco2:12,temp:37},txt:'La descarga cayó en la onda T: ahora está en fibrilación ventricular, sin pulso.',
-   ops:[{t:'RCP y desfibrilar',ir:'c2',ok:1,fb:'Bien: FV sin pulso → RCP de alta calidad y desfibrilación.'},{t:'Cardioversión sincronizada',ir:'b',ok:0,fb:'En FV no hay QRS que sincronizar: el equipo no descarga. Desfibrila sin sincronizar.'}]},
-  x:{v:{r:'vf',hr:0,sys:0,dia:0,rr:0,spo2:0,etco2:12,temp:37},txt:'Mientras esperabas, perdió el pulso: fibrilación ventricular.',
-   ops:[{t:'RCP y desfibrilar',ir:'c2',ok:1,fb:'Bien.'},{t:'Amiodarona y esperar',ir:'x',ok:0,fb:'Sin RCP y sin descarga no hay circulación: el fármaco no llega a ningún lado.'}]},
+  a:{v:{r:'vt',hr:170,sys:82,dia:50,rr:22,spo2:92,etco2:30,temp:37},txt:'QRS anchos y regulares a 170 lpm. Tiene pulso, PA 82/50 y está sudorosa.',
+   ops:[{t:'Cardioversión sincronizada a 100 J',ir:'c',ok:1,fb:'Correcto: TV con pulso e inestable → cardioversión sincronizada.'},
+    {t:'Desfibrilación a 200 J sin sincronizar',ir:'b',ok:0,fb:'La descarga sin sincronizar se reserva para cuando no hay pulso; con pulso puede caer en la onda T y provocar FV.'},
+    {t:'Amiodarona 150 mg IV en 10 minutos y observar',ir:'x',ok:0,fb:'La amiodarona es para la TV estable. Con hipotensión y dolor de pecho está inestable: se cardiovierte.'},
+    {t:'Adenosina 6 mg IV rápido',ir:'x',ok:0,fb:'La adenosina no está indicada en una paciente inestable; aquí se cardiovierte ya.'}]},
+  b:{v:{r:'vf',hr:0,sys:0,dia:0,rr:0,spo2:0,etco2:12,temp:37},txt:'La descarga cayó en la onda T. Ahora no tiene pulso y el monitor cambió.',
+   ops:[{t:'RCP y desfibrilar sin sincronizar',ir:'c2',ok:1,fb:'Bien: FV sin pulso → RCP de alta calidad y desfibrilación.'},{t:'Cardioversión sincronizada a 200 J',ir:'b',ok:0,fb:'En FV no hay QRS que sincronizar: el equipo no descarga. Desfibrila sin sincronizar.'},
+    {t:'Epinefrina 1 mg y revisar el pulso',ir:'b',ok:0,fb:'En FV la descarga va primero; la epinefrina entra después de la segunda descarga.'}]},
+  x:{v:{r:'vf',hr:0,sys:0,dia:0,rr:0,spo2:0,etco2:12,temp:37},txt:'Mientras tanto perdió el pulso y el monitor cambió.',
+   ops:[{t:'RCP y desfibrilar sin sincronizar',ir:'c2',ok:1,fb:'Bien.'},{t:'Terminar de pasar la amiodarona y revisar el pulso',ir:'x',ok:0,fb:'Sin RCP y sin descarga no hay circulación: el fármaco no llega a ningún lado.'},
+    {t:'Cardioversión sincronizada a 100 J',ir:'x',ok:0,fb:'Sin pulso y con este ritmo no hay con qué sincronizar: desfibrila.'}]},
   c:{v:{r:'sinus',hr:96,sys:118,dia:74,rr:16,spo2:97,etco2:38,temp:37},txt:'Después de la cardioversión: ritmo sinusal 96, PA 118/74.',fin:'bien',cierre:'Después: ECG de 12 derivaciones, electrolitos y buscar isquemia.'},
   c2:{v:{r:'sinus',hr:104,sys:96,dia:60,rr:14,spo2:95,etco2:36,temp:37},txt:'Después de RCP y descarga regresa el pulso: sinusal 104, PA 96/60.',fin:'medio',cierre:'Salió adelante, pero el camino ideal era cardiovertir desde el principio.'}}},
  fv:{intro:'Un hombre se desploma en la sala de espera. No responde y no respira normal.',ini:'a',n:{
-  a:{v:{r:'vf',hr:0,sys:0,dia:0,rr:0,spo2:0,etco2:12,temp:37},txt:'No hay pulso. El monitor muestra fibrilación ventricular.',
+  a:{v:{r:'vf',hr:0,sys:0,dia:0,rr:0,spo2:0,etco2:12,temp:37},txt:'No hay pulso. Ya tiene los parches puestos; mira el monitor.',
    ops:[{t:'RCP y desfibrilar cuanto antes',ir:'b',ok:1,fb:'Correcto: cada minuto sin descarga baja la supervivencia.'},
-    {t:'Intubar primero',ir:'x',ok:0,fb:'La vía aérea avanzada no va antes que las compresiones y la descarga.'},
-    {t:'Dar amiodarona y luego evaluar',ir:'x',ok:0,fb:'Primero RCP y descarga. La amiodarona va después de la tercera descarga.'}]},
-  x:{v:{r:'vf',hr:0,sys:0,dia:0,rr:0,spo2:0,etco2:6,temp:37},txt:'Pasó tiempo sin compresiones: el EtCO₂ baja a 6 y la FV se ve más fina.',
-   ops:[{t:'RCP y desfibrilar',ir:'b',ok:1,fb:'Bien, aunque perdiste tiempo.'}]},
-  b:{v:{r:'vf',hr:0,sys:0,dia:0,rr:0,spo2:0,etco2:18,temp:37},txt:'Después de la descarga y 2 minutos de RCP sigue en FV.',
+    {t:'RCP y asegurar la vía aérea con intubación antes de descargar',ir:'x',ok:0,fb:'La vía aérea avanzada no va antes que las compresiones y la descarga.'},
+    {t:'RCP y amiodarona 300 mg antes de la primera descarga',ir:'x',ok:0,fb:'Primero descarga. La amiodarona va después de la tercera.'},
+    {t:'RCP 2 minutos y luego analizar el ritmo',ir:'x',ok:0,fb:'Si el ritmo ya es desfibrilable y el monitor está puesto, se descarga sin esperar.'}]},
+  x:{v:{r:'vf',hr:0,sys:0,dia:0,rr:0,spo2:0,etco2:6,temp:37},txt:'Pasó tiempo sin descarga: el EtCO₂ baja a 6 y el trazo se ve más fino.',
+   ops:[{t:'Desfibrilar y reanudar la RCP',ir:'b',ok:1,fb:'Bien, aunque perdiste tiempo.'},{t:'Revisar las derivaciones por si es asistolia',ir:'x',ok:0,fb:'El trazo es fino pero caótico: sigue siendo desfibrilable. Descarga.'}]},
+  b:{v:{r:'vf',hr:0,sys:0,dia:0,rr:0,spo2:0,etco2:18,temp:37},txt:'Después de la descarga y 2 minutos de RCP revisas el ritmo: no cambió.',
    ops:[{t:'Otra descarga, RCP y epinefrina 1 mg',ir:'c',ok:1,fb:'Correcto: en FV que persiste, epinefrina después de la segunda descarga.'},
-    {t:'Revisar el pulso por un minuto',ir:'b2',ok:0,fb:'La revisión del pulso dura menos de 10 segundos. Un minuto sin compresiones es demasiado.'}]},
-  b2:{v:{r:'vf',hr:0,sys:0,dia:0,rr:0,spo2:0,etco2:7,temp:37},txt:'Sigue en FV y el EtCO₂ cayó a 7.',
-   ops:[{t:'Otra descarga, RCP y epinefrina 1 mg',ir:'c',ok:1,fb:'Bien.'}]},
-  c:{v:{r:'vf',hr:0,sys:0,dia:0,rr:0,spo2:0,etco2:20,temp:37},txt:'Tercera revisión: continúa la FV.',
+    {t:'Revisar el pulso carotídeo durante un minuto',ir:'b2',ok:0,fb:'La revisión dura menos de 10 segundos. Un minuto sin compresiones es demasiado.'},
+    {t:'Otra descarga, RCP y atropina 1 mg',ir:'b2',ok:0,fb:'La atropina ya no forma parte del algoritmo de paro.'},
+    {t:'Otra descarga, RCP y bicarbonato de rutina',ir:'b2',ok:0,fb:'El bicarbonato no se da de rutina; solo en casos como hiperpotasemia o intoxicación por tricíclicos.'}]},
+  b2:{v:{r:'vf',hr:0,sys:0,dia:0,rr:0,spo2:0,etco2:7,temp:37},txt:'Sigue igual y el EtCO₂ cayó a 7.',
+   ops:[{t:'Otra descarga, RCP y epinefrina 1 mg',ir:'c',ok:1,fb:'Bien.'},{t:'Calcio IV y volver a revisar',ir:'b2',ok:0,fb:'El calcio no es de rutina en el paro; descarga y epinefrina.'}]},
+  c:{v:{r:'vf',hr:0,sys:0,dia:0,rr:0,spo2:0,etco2:20,temp:37},txt:'Tercera revisión: sin cambios.',
    ops:[{t:'Descarga, RCP y amiodarona 300 mg',ir:'d',ok:1,fb:'Correcto: amiodarona 300 mg después de la tercera descarga.'},
-    {t:'Suspender la reanimación',ir:'c',ok:0,fb:'Todavía hay un ritmo desfibrilable y buen EtCO₂: no es momento de parar.'}]},
+    {t:'Descarga, RCP y amiodarona 150 mg en 10 minutos',ir:'c',ok:0,fb:'Esa es la dosis para TV con pulso. En el paro son 300 mg en bolo.'},
+    {t:'Descarga, RCP y epinefrina 1 mg otra vez',ir:'c',ok:0,fb:'La epinefrina va cada 3 a 5 minutos; ahora toca el antiarrítmico.'},
+    {t:'Suspender: ya van tres descargas sin respuesta',ir:'c',ok:0,fb:'Todavía hay un ritmo desfibrilable y buen EtCO₂: no es momento de parar.'}]},
   d:{v:{r:'sinus',hr:108,sys:92,dia:58,rr:12,spo2:94,etco2:42,temp:37},txt:'El EtCO₂ sube de golpe a 42 y aparece pulso: retorno de la circulación espontánea.',fin:'bien',cierre:'Un aumento brusco del EtCO₂ durante la RCP es una de las primeras pistas de que volvió el pulso. Ahora: cuidados posparo y buscar la causa.'}}},
  crisis:{intro:'Mujer de 24 años con asma, no puede terminar una frase.',ini:'a',n:{
   a:{v:{r:'sinus',hr:118,sys:136,dia:84,rr:30,spo2:86,etco2:52,temp:37.1,co2shape:'fin'},txt:'Sibilancias en los cuatro campos, SpO₂ 86 % y capnografía en “aleta de tiburón”.',
    ops:[{t:'Oxígeno y salbutamol nebulizado',ir:'b',ok:1,fb:'Correcto: oxígeno y broncodilatador de acción corta.'},
-    {t:'Dar un sedante para calmarla',ir:'x',ok:0,fb:'Sedar a un paciente con asma grave le quita el esfuerzo respiratorio que la mantiene viva.'},
-    {t:'Furosemida IV',ir:'x2',ok:0,fb:'El diurético es para edema pulmonar; aquí el problema es el broncoespasmo.'}]},
+    {t:'Midazolam a dosis baja para disminuir la ansiedad',ir:'x',ok:0,fb:'Sedar a un paciente con asma grave le quita el esfuerzo respiratorio que la mantiene viva.'},
+    {t:'Furosemida 40 mg IV',ir:'x2',ok:0,fb:'El diurético es para edema pulmonar; aquí el problema es el broncoespasmo.'},
+    {t:'Esteroide inhalado y revalorar en una hora',ir:'x2',ok:0,fb:'El esteroide inhalado no sirve en la crisis; primero broncodilatador y oxígeno.'}]},
   x:{v:{r:'sinus',hr:128,sys:120,dia:76,rr:10,spo2:80,etco2:68,temp:37.1,co2shape:'fin'},txt:'Se queda dormida: FR 10, EtCO₂ 68, SpO₂ 80 %. Está agotándose.',
-   ops:[{t:'Ventilar con bolsa y preparar la intubación',ir:'c',ok:1,fb:'Bien: ya hay falla respiratoria; hay que apoyar la ventilación.'}]},
+   ops:[{t:'Ventilar con bolsa y preparar la intubación',ir:'c',ok:1,fb:'Bien: ya hay falla respiratoria; hay que apoyar la ventilación.'},{t:'Dejarla descansar con oxígeno: por fin se calmó',ir:'x',ok:0,fb:'No está tranquila: está agotada. FR baja y CO₂ alto son falla respiratoria.'}]},
   x2:{v:{r:'sinus',hr:124,sys:128,dia:80,rr:32,spo2:85,etco2:55,temp:37.1,co2shape:'fin'},txt:'No mejora: sigue con sibilancias y SpO₂ 85 %.',
-   ops:[{t:'Oxígeno y salbutamol nebulizado',ir:'b',ok:1,fb:'Bien.'}]},
+   ops:[{t:'Oxígeno y salbutamol nebulizado',ir:'b',ok:1,fb:'Bien.'},{t:'Antibiótico IV por probable neumonía',ir:'x2',ok:0,fb:'No hay datos de infección; el problema es el broncoespasmo.'}]},
   b:{v:{r:'sinus',hr:110,sys:130,dia:80,rr:26,spo2:91,etco2:46,temp:37.1,co2shape:'fin'},txt:'Mejora un poco: SpO₂ 91 %, todavía con sibilancias.',
    ops:[{t:'Esteroide sistémico e ipratropio',ir:'d',ok:1,fb:'Correcto: el esteroide reduce la inflamación y el ipratropio suma broncodilatación.'},
-    {t:'Suspender el oxígeno porque ya mejoró',ir:'x2',ok:0,fb:'Sigue con SpO₂ baja: mantén el oxígeno.'}]},
+    {t:'Retirar el oxígeno para evitar retener CO₂',ir:'x2',ok:0,fb:'Eso aplica a algunos pacientes con EPOC, no a una crisis asmática con SpO₂ de 91 %.'},
+    {t:'Salbutamol IV en bolo rápido',ir:'x2',ok:0,fb:'La vía inhalada es la de elección; la IV en bolo da más efectos adversos.'}]},
   c:{v:{r:'sinus',hr:112,sys:118,dia:72,rr:14,spo2:94,etco2:44,temp:37.1},txt:'Con ventilación asistida mejora la oxigenación. Se traslada a cuidados intensivos.',fin:'medio',cierre:'Lo rescataste, pero la sedación la llevó a la falla respiratoria. Evítala en asma grave.'},
   d:{v:{r:'sinus',hr:98,sys:124,dia:78,rr:20,spo2:95,etco2:40,temp:37.1},txt:'A los 20 minutos: SpO₂ 95 %, FR 20 y la capnografía vuelve a ser cuadrada.',fin:'bien',cierre:'Vigila el cansancio y el CO₂: un CO₂ que sube en una crisis asmática es signo de alarma.'}}},
  taqsin:{intro:'Hombre de 72 años con fiebre y confusión desde ayer. Tiene una sonda vesical que huele mal.',ini:'a',n:{
   a:{v:{r:'sinus',hr:130,sys:86,dia:50,rr:26,spo2:93,etco2:30,temp:38.9},txt:'FC 130, PA 86/50, FR 26, T 38.9 °C. Sospechas sepsis.',
    ops:[{t:'Hemocultivos, antibiótico y 30 mL/kg de cristaloide',ir:'b',ok:1,fb:'Correcto: cultivos, antibiótico temprano y líquidos para la hipotensión.'},
-    {t:'Bajar la fiebre y esperar',ir:'x',ok:0,fb:'El antitérmico no trata la infección ni la hipotensión.'},
-    {t:'Adenosina para bajar la frecuencia',ir:'x',ok:0,fb:'Es taquicardia sinusal por la sepsis: se trata la causa, no el ritmo.'}]},
+    {t:'Paracetamol IV y repetir signos en una hora',ir:'x',ok:0,fb:'El antitérmico no trata la infección ni la hipotensión.'},
+    {t:'Esperar el examen general de orina antes del antibiótico',ir:'x',ok:0,fb:'En sepsis con hipotensión el antibiótico va en la primera hora, sin esperar resultados.'},
+    {t:'Metoprolol IV para bajar la frecuencia',ir:'x',ok:0,fb:'Es taquicardia sinusal compensatoria: bajarla empeora la presión. Se trata la causa.'}]},
   x:{v:{r:'sinus',hr:142,sys:72,dia:40,rr:30,spo2:90,etco2:26,temp:39.2},txt:'Empeora: PA 72/40 y orina muy poca.',
-   ops:[{t:'Hemocultivos, antibiótico y cristaloide',ir:'b',ok:1,fb:'Bien, aunque el retraso del antibiótico aumenta la mortalidad.'}]},
+   ops:[{t:'Hemocultivos, antibiótico y cristaloide',ir:'b',ok:1,fb:'Bien, aunque el retraso del antibiótico aumenta la mortalidad.'},{t:'Furosemida para que orine',ir:'x',ok:0,fb:'Orina poco porque le falta volumen y presión: el diurético lo empeora.'}]},
   b:{v:{r:'sinus',hr:116,sys:88,dia:52,rr:24,spo2:94,etco2:32,temp:38.6},txt:'Tras los líquidos la PA sigue en 88/52 (presión media de unos 64).',
    ops:[{t:'Iniciar norepinefrina',ir:'c',ok:1,fb:'Correcto: si la presión media sigue por debajo de 65 después de los líquidos, se inicia un vasopresor.'},
-    {t:'Otro bolo grande sin revalorar',ir:'b2',ok:0,fb:'Antes de dar más volumen hay que revalorar (pulmones, respuesta a líquidos).'}]},
+    {t:'Otro bolo de 30 mL/kg sin revalorar',ir:'b2',ok:0,fb:'Antes de dar más volumen hay que revalorar (pulmones, respuesta a líquidos).'},
+    {t:'Dobutamina como primer vasopresor',ir:'b2',ok:0,fb:'La dobutamina es inotrópico, no vasopresor. En choque séptico el primero es la norepinefrina.'},
+    {t:'Hidrocortisona y esperar a que suba sola',ir:'b2',ok:0,fb:'El esteroide se considera si no responde a vasopresores, no en lugar de ellos.'}]},
   b2:{v:{r:'sinus',hr:112,sys:86,dia:50,rr:28,spo2:90,etco2:32,temp:38.6},txt:'Ahora tiene crepitantes en las bases y la SpO₂ bajó a 90 %.',
-   ops:[{t:'Iniciar norepinefrina',ir:'c',ok:1,fb:'Bien.'}]},
+   ops:[{t:'Iniciar norepinefrina',ir:'c',ok:1,fb:'Bien.'},{t:'Otro bolo de cristaloide',ir:'b2',ok:0,fb:'Ya hay datos de sobrecarga: más líquido empeora la oxigenación.'}]},
   c:{v:{r:'sinus',hr:102,sys:108,dia:64,rr:20,spo2:95,etco2:36,temp:38.1},txt:'Con norepinefrina la PA es 108/64 y empieza a orinar.',fin:'bien',cierre:'Siguiente paso: cambiar la sonda y controlar el foco de infección.'}}}
 };
 let sim=null;
@@ -1268,7 +1376,7 @@ function procCard(){const P=PROC.find(x=>x.id===procId);
    ${clipHTML(P.f)}<p>${P.d}</p>${P.id==='rcp'?metroHTML():''}${DIAGMAP[P.f]?diagHTML(DIAGMAP[P.f]):''}
    <ol class="steps">${P.p.map(([t,f],i)=>`<li><label><input type="checkbox" data-s="${i}" ${d[i]?'checked':''}><span>${t}</span></label>${f?`<button class="chip sm vh" data-ver="${f}" aria-pressed="${procFoco===f}">Ver en HAL</button>`:''}</li>`).join('')}</ol>
    ${n===P.p.length?'<p class="ok">¡Completaste todos los pasos!</p>':''}
-   <div class="row"><button class="btn" id="p-reset">Borrar marcas</button><button class="btn" data-print="${P.id}">Imprimir lista de cotejo</button></div>
+   <div class="row"><button class="btn" id="p-reset">Borrar marcas</button><button class="btn" data-print="${P.id}">Imprimir lista de cotejo</button>${shareBtn('proceso',P.id)}</div>
    <p class="legend"><span class="src c">C</span>Pasos clínicos generales; confírmalos con tus guías y el manual del simulador. El video es de la ficha relacionada.</p>`;}
 function renderProc(){audioStop();card.classList.remove('navmin');card.innerHTML=procCard();card.scrollTop=0;if(procId){const P=PROC.find(x=>x.id===procId);addSubs($('vid'),P.f);}}
 card.addEventListener('change',e=>{const c=e.target.closest('[data-s]');if(!c||mode!=='procesos')return;const a=procDone[procId]=procDone[procId]||[];a[+c.dataset.s]=c.checked;procSave();
@@ -1394,7 +1502,7 @@ const REFSEC={progreso:'Mi progreso',valores:'Valores normales',acls:'Algoritmos
 const REFICO={acls:'⇣',progreso:'★',sonidos:'♪',valores:'❤',ritmos:'〰',diag:'✚',cuidado:'✦',glosario:'Aa',app:'⇩'},REFDESC={acls:'Paro, bradicardia y taquicardia',progreso:'Fichas, procesos y exámenes',sonidos:'Corazón, pulmón y abdomen',valores:'Signos vitales del adulto',ritmos:'Trazos para reconocer',diag:'Dónde va cada cosa',cuidado:'Limpieza y guardado',glosario:'Términos y siglas',app:'Instalar y usar offline'};
 function navGrid(attr,label,items){return `<nav class="refnav" aria-label="${label}">${items.map(o=>`<button class="refb" data-${attr}="${o.k}" aria-pressed="${!!o.on}"><span class="ri${o.cls?' '+o.cls:''}" aria-hidden="true">${o.ico}</span><span><b>${o.t}</b><small>${o.d}</small></span></button>`).join('')}</nav>`;}
 function refNav(){return navGrid('ref','Secciones de consulta',Object.entries(REFSEC).map(([k,t])=>({k,t,d:REFDESC[k],ico:REFICO[k],on:k===refSec})));}
-function casoNav(){return navGrid('caso','Casos de ejemplo',Object.entries(CASOS).map(([k,c])=>({k,t:c.t,d:c.hr?`FC ${c.hr} · PA ${c.sys}/${c.dia} · SpO₂ ${c.spo2}`:'Paro: sin pulso ni presión',ico:c.hr||'—',cls:(!c.hr||c.hr<50||c.hr>120||(c.spo2&&c.spo2<92))?'alt':'',on:k===casoId})));}
+function casoNav(){return navGrid('caso','Casos de ejemplo',Object.entries(CASOS).map(([k,c])=>SIM[k]&&SIM[k].reloj?{k,t:c.t,d:'Con reloj: decide paso a paso',ico:'⏱',on:k===casoId}:({k,t:c.t,d:c.hr?`FC ${c.hr} · PA ${c.sys}/${c.dia} · SpO₂ ${c.spo2}`:'Paro: sin pulso ni presión',ico:c.hr||'—',cls:(!c.hr||c.hr<50||c.hr>120||(c.spo2&&c.spo2<92))?'alt':'',on:k===casoId})));}
 function procNav(){return navGrid('proc','Procedimientos',PROC.map((p,i)=>{const n=(procDone[p.id]||[]).filter(Boolean).length;return {k:p.id,t:p.t,d:n?`${n} de ${p.p.length} pasos hechos`:`${p.p.length} pasos`,ico:n===p.p.length?'✓':i+1,on:p.id===procId};}));}
 function pickProc(id){procId=procId===id?null:id;procFoco=null;if(window.onSelect3D)onSelect3D(null);renderProc();renderList();tag.textContent=procId?PROC.find(p=>p.id===procId).t:'Procesos';}
 function refCard(){let h=`${refNav()}<div class="eyebrow">Consulta rápida</div><h1>${REFSEC[refSec]}</h1>`;
@@ -1476,7 +1584,7 @@ async function appWire(){const st=$('a-st');
     catch(e){st.textContent='Este navegador no permitió guardar los videos.';}b.disabled=false;};}
 
 $('t-lbl').checked=innerWidth>=700;
-drawBody();card.innerHTML=featCard(null);renderList();renderLegend();
+drawBody();card.innerHTML=featCard(null);renderList();renderLegend();applyLink();
 (function loop(now){tickMon(now);requestAnimationFrame(loop);})(performance.now());
 </script>
 <script id="hal-model" type="application/json"></script>
@@ -1642,14 +1750,22 @@ try{
    const tube=(a,b,r,m=steel)=>{const d=b.clone().sub(a),o=new THREE.Mesh(new THREE.CylinderGeometry(r,r,d.length(),12),m);
      o.position.copy(a).addScaledVector(d,.5);o.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),d.normalize());bed.add(o);return o;};
    const V=(x,y,z)=>new THREE.Vector3(x,y,z);
-   box(BW,MT,BL,vinyl,0,top-MT/2,0);                       // colchón
+   // colchón en dos partes: pies plano y respaldo levantado (posición semisentada), como está el maniquí
+   const hz=-H*.19,LB=BL/2+hz,LF=BL/2-hz,ang=THREE.MathUtils.degToRad(34);
+   box(BW,MT,LF,vinyl,0,top-MT/2,hz+LF/2);
+   const back=new THREE.Group();back.position.set(0,top,hz);back.rotation.x=ang;bed.add(back);
+   {const m=new THREE.Mesh(new THREE.BoxGeometry(BW,MT,LB),vinyl);m.position.set(0,-MT/2,-LB/2);back.add(m);
+    const pl=new THREE.Mesh(new THREE.BoxGeometry(BW*.96,.02,LB*.96),steel);pl.position.set(0,-MT-.012,-LB/2);back.add(pl);
+    const sh=new THREE.Mesh(new THREE.BoxGeometry(BW*1.002,MT*.35,LB*.7),sheet);sh.position.set(0,-MT*.18,-LB*.35);back.add(sh);
+    // brazo que sostiene el respaldo
+    const arm=new THREE.Mesh(new THREE.CylinderGeometry(.014,.014,LB*.62,10),steel);arm.position.set(0,-MT-LB*.18,-LB*.42);arm.rotation.x=-ang*.9-Math.PI/2+.25;back.add(arm);}
    box(BW*1.002,MT*.35,BL*.62,sheet,0,top-MT*.18,BL*.17);   // sábana bajo piernas y tronco
    const fy=top-MT-0.02;                                    // marco
    box(BW*1.04,0.035,BL*1.02,steel,0,fy,0);
    const ry=top+0.07,rx=BW/2+0.03;                          // barandales laterales (bajados a media altura)
    [-1,1].forEach(sd=>{tube(V(sd*rx,ry,-BL*.36),V(sd*rx,ry,BL*.1),.012);
      [-BL*.36,-BL*.13,BL*.1].forEach(z=>tube(V(sd*rx,fy,z),V(sd*rx,ry,z),.009));});
-   const hy=top+0.22;                                       // cabecera y piecera
+   const hy=top+0.5;                                        // cabecera (más alta por el respaldo) y piecera
    [[-BL/2-0.02,hy],[BL/2+0.02,top+0.12]].forEach(([z,y])=>{tube(V(-BW/2,fy,z),V(-BW/2,y,z),.014);tube(V(BW/2,fy,z),V(BW/2,y,z),.014);
      tube(V(-BW/2,y,z),V(BW/2,y,z),.014);box(BW*.92,(y-fy)*.6,0.012,dark,0,fy+(y-fy)*.45,z);});
    const floor=fy-H*.42;                                    // patas, travesaño y ruedas
@@ -1660,7 +1776,7 @@ try{
    box(BW*.84,0.012,BL*.8,steel,0,floor+0.14,0);             // repisa baja
    // almohada bajo la cabeza (la cabeza se hunde un poco) y cobija enrollada a los pies
    const pillow=new THREE.Mesh(new THREE.SphereGeometry(1,40,20),new THREE.MeshStandardMaterial({color:0xf3f5f4,roughness:.95}));
-   pillow.scale.set(BW*.36,MT*.55,H*.075);pillow.position.set(0,top+MT*.08,-BL/2+H*.1);bed.add(pillow);
+   pillow.scale.set(BW*.36,MT*.6,H*.08);pillow.position.set(0,MT*.25,-LB+H*.1);back.add(pillow);
    const blanket=new THREE.Mesh(new THREE.CapsuleGeometry(MT*.42,BW*.78,10,24),new THREE.MeshStandardMaterial({color:0x9fb7c4,roughness:.95}));
    blanket.rotation.z=Math.PI/2;blanket.scale.set(1,1,1.25);blanket.position.set(0,top+MT*.3,BL/2-H*.06);bed.add(blanket);
    const fold=new THREE.Mesh(new THREE.CapsuleGeometry(MT*.3,BW*.74,8,20),blanket.material);fold.rotation.z=Math.PI/2;fold.position.set(0,top+MT*.65,BL/2-H*.06);bed.add(fold);
@@ -2087,7 +2203,7 @@ try{
     if(Math.round(svgEl.clientWidth)!==W||Math.round(svgEl.clientHeight)!==Hs)resize();{const nw=performance.now();stepAnim(nw);tickDetails(nw/1000);}controls.update();
     if(envTick++%20===0)envTune();renderer.render(scene,camera);if(dirty){dirty=false;drawPoints();}})();
   window.HAL3D={camera,controls};
-  window.DONE=1;loaderDone();
+  window.DONE=1;loaderDone();window.after3D&&after3D();
 }catch(e){console.warn('Visor 3D no disponible, se usa el dibujo:',e);P3=null;canvas.hidden=true;stage.classList.remove('is3d');
   document.getElementById('reset3d').hidden=true;
   svgEl.setAttribute('viewBox','-150 0 820 720');drawBody();window.DONE=1;loaderDone();}
