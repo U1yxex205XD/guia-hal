@@ -240,7 +240,6 @@ table.vt{border-collapse:collapse;width:100%;margin-top:10px;font-size:13px}.vt 
           <button id="v-man" aria-pressed="true">Maniquí</button>
           <button id="v-mon" aria-pressed="false">Monitor</button>
         </div>
-        <label id="lbl-wrap"><input type="checkbox" id="t-lbl"> Etiquetas</label>
         <button class="tbtn" id="reset3d" hidden>Vista inicial</button>
       </div>
     </div>
@@ -568,7 +567,7 @@ function pos(f){return P3?P3(f):{x:f.x,y:f.y,vis:true};}
 function drawPoints(){
   const old=svg.querySelector('#pts');if(old)old.remove();
   const g=el('g',{id:'pts'});
-  const showLbl=mode==='examen'?!!quiz.reveal:($('t-lbl').checked||region||filtro);
+  const showLbl=mode==='examen'?!!quiz.reveal:true;
   const feats=FEAT.filter(f=>!f.sinModelo);
   const PP={};feats.forEach(f=>PP[f.id]=pos(f));
   const W3=P3?svg.viewBox.baseVal.width:0;
@@ -651,13 +650,12 @@ function select(f){audioStop();if(f)marcaVisto(f.id);current=f;card.innerHTML=fe
   if(f&&!f.sinModelo&&view!=='man')setView('man');renderList();drawPoints();if(window.onSelect3D)onSelect3D(f);}
 function renderLegend(){
   $('legendbar').innerHTML=ORDER.filter(t=>t!==T7).map(t=>`<button data-t="${t}" title="${t}" aria-pressed="${filtro===t}"><span class="dot" style="background:${TCOL[t]}"></span>${TSHORT[t]}</button>`).join('');
-  $('legendbar').hidden=view!=='man'||mode==='examen';$('lbl-wrap').hidden=view!=='man'||mode==='examen';}
+  $('legendbar').hidden=view!=='man'||mode==='examen';}
 $('legendbar').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(!b)return;filtro=filtro===b.dataset.t?null:b.dataset.t;if(filtro)region=null;if(window.onRegion3D)onRegion3D(filtro?FEAT.filter(f=>!f.sinModelo&&f.tema===filtro).map(f=>f.id):null);renderLegend();drawPoints();tag.textContent=regionTag();});
-$('t-lbl').onchange=drawPoints;
 
 // ---------- vista
 function setView(v){view=v;$('v-man').setAttribute('aria-pressed',v==='man');$('v-mon').setAttribute('aria-pressed',v==='mon');
-  svg.hidden=v!=='man';svg.style.display=v==='man'?'':'none';mon.hidden=v!=='mon';if(P3){$('gl').hidden=v!=='man';$('reset3d').hidden=v!=='man';}$('lbl-wrap').hidden=v!=='man';renderLegend();if(v==='mon')resizeMon();caso3D();}
+  svg.hidden=v!=='man';svg.style.display=v==='man'?'':'none';mon.hidden=v!=='mon';if(P3){$('gl').hidden=v!=='man';$('reset3d').hidden=v!=='man';}renderLegend();if(v==='mon')resizeMon();caso3D();}
 $('v-man').onclick=()=>setView('man');$('v-mon').onclick=()=>setView('mon');
 
 // ---------- monitor
@@ -1583,7 +1581,6 @@ async function appWire(){const st=$('a-st');
       st.textContent=fail?`Se guardaron ${ok} videos; ${fail} fallaron. Intenta de nuevo con mejor señal.`:'Listo: los videos quedaron guardados en este dispositivo.';}
     catch(e){st.textContent='Este navegador no permitió guardar los videos.';}b.disabled=false;};}
 
-$('t-lbl').checked=innerWidth>=700;
 drawBody();card.innerHTML=featCard(null);renderList();renderLegend();applyLink();
 (function loop(now){tickMon(now);requestAnimationFrame(loop);})(performance.now());
 </script>
