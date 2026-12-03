@@ -85,6 +85,14 @@ aside{background:var(--panel);border:1px solid var(--line);border-radius:10px;di
 .tabs{display:flex;border-bottom:1px solid var(--line)}
 .tabs button{flex:1;background:none;border:0;border-bottom:2px solid transparent;color:var(--muted);font:600 13px var(--f-body);padding:12px 8px;cursor:pointer}
 .tabs button[aria-selected="true"]{color:var(--ink);border-bottom-color:var(--accent)}
+.refnav{position:sticky;top:-18px;z-index:2;margin:-18px -22px 14px;padding:12px 22px;background:var(--panel);border-bottom:1px solid var(--line);display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.refb{display:flex;align-items:center;gap:9px;text-align:left;font:inherit;color:var(--ink);background:var(--bg);border:1.5px solid var(--line);border-radius:10px;padding:9px 10px;cursor:pointer;min-width:0}
+.refb:hover{border-color:var(--accent)}
+.refb[aria-pressed=true]{background:var(--accent-soft);border-color:var(--accent)}
+.refb .ri{flex:0 0 30px;height:30px;border-radius:8px;display:grid;place-items:center;background:var(--accent);color:var(--panel);font:700 14px/1 var(--f-body)}
+.refb b{display:block;font:600 13px/1.2 var(--f-body)}.refb small{display:block;font:400 11.5px/1.25 var(--f-body);color:var(--muted);margin-top:2px}
+@media (max-width:1150px){.refnav{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:900px){.refnav{position:static}}
 .card{padding:18px 22px;border-bottom:1px solid var(--line);overflow:auto;flex:1 1 auto;min-height:0}
 .eyebrow{font:500 11.5px var(--f-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--accent)}
 h1{font:650 26px/1.15 var(--f-display);margin:6px 0 4px;text-wrap:balance}
@@ -578,7 +586,7 @@ card.addEventListener('click',e=>{const b=e.target.closest('[data-clip]');if(!b)
   v.poster=posterSrc(id);v.src=clipSrc(id);addSubs(v,id);$('clipnode').textContent=clipNode(id);
   card.querySelectorAll('[data-clip]').forEach(x=>x.setAttribute('aria-pressed',x===b));});
 function renderList(){
-  list.hidden=mode==='examen';
+  list.hidden=mode==='examen'||mode==='consulta';
   if(mode==='procesos'){list.innerHTML=`<div class="group"><h2>Procedimientos</h2><div class="chips">${PROC.map(p=>{const d=(procDone[p.id]||[]).filter(Boolean).length;return `<button class="chip" data-proc="${p.id}" aria-pressed="${p.id===procId}">${p.t}${d?` <span class="node">${d}/${p.p.length}</span>`:''}</button>`;}).join('')}</div></div>`;return;}
   if(mode==='consulta'){list.innerHTML=`<div class="group"><h2>Consulta rápida</h2><div class="chips">${Object.entries(REFSEC).map(([k,t])=>`<button class="chip" data-ref="${k}" aria-pressed="${k===refSec}">${t}</button>`).join('')}</div></div>`;return;}
   if(mode==='casos'){list.innerHTML=`<div class="group"><h2>Casos de ejemplo</h2><div class="chips">${Object.entries(CASOS).map(([k,c])=>`<button class="chip" data-caso="${k}" aria-pressed="${k===casoId}">${c.t}</button>`).join('')}</div></div>`;return;}
@@ -1110,7 +1118,9 @@ function diagHTML(k,head=true){const d=DIAG[k];if(!d)return '';
    <figcaption><span class="src c">C</span>${d.nota} D y I son la derecha y la izquierda del paciente.</figcaption></figure>`;}
 const DIAGMAP={desfib:'desfib',ecg:'ecg',corazon:'focos',im:'inyec',io:'inyec'};
 const REFSEC={valores:'Valores normales',ritmos:'Ritmos de ECG',diag:'Diagramas',cuidado:'Cuidado del simulador',glosario:'Glosario',app:'Usar sin internet'};
-function refCard(){let h=`<div class="eyebrow">Consulta rápida</div><h1>${REFSEC[refSec]}</h1>`;
+const REFICO={valores:'❤',ritmos:'〰',diag:'✚',cuidado:'✦',glosario:'Aa',app:'⇩'},REFDESC={valores:'Signos vitales del adulto',ritmos:'Trazos para reconocer',diag:'Dónde va cada cosa',cuidado:'Limpieza y guardado',glosario:'Términos y siglas',app:'Instalar y usar offline'};
+function refNav(){return `<nav class="refnav" aria-label="Secciones de consulta">${Object.entries(REFSEC).map(([k,t])=>`<button class="refb" data-ref="${k}" aria-pressed="${k===refSec}"><span class="ri" aria-hidden="true">${REFICO[k]}</span><span><b>${t}</b><small>${REFDESC[k]}</small></span></button>`).join('')}</nav>`;}
+function refCard(){let h=`${refNav()}<div class="eyebrow">Consulta rápida</div><h1>${REFSEC[refSec]}</h1>`;
   if(refSec==='valores')h+=`<p class="node">Adulto en reposo</p><table class="vt"><thead><tr><th>Signo</th><th>Normal</th><th>Cuándo preocuparse</th></tr></thead><tbody>${VALORES.map(([a,b,c])=>`<tr><td>${a}</td><td class="num">${b}</td><td>${c}</td></tr>`).join('')}</tbody></table>
    <p class="legend"><span class="src c">C</span>Valores de referencia generales para adultos; pueden variar según la guía o el laboratorio.</p>`;
   if(refSec==='ritmos')h+=`<p>Así se ve cada ritmo en la derivación II. Toca <b>Ver en el monitor</b> para verlo en movimiento.</p>${RITMOS.map((r,i)=>`<div class="rit"><div class="rith"><b>${r.n}</b><button class="chip sm" data-rit="${i}">Ver en el monitor</button></div><canvas class="strip" data-strip="${i}" height="70"></canvas><p>${r.d}</p><p class="node">${r.h}</p></div>`).join('')}
@@ -1131,6 +1141,7 @@ function drawStrip(cv,st){const w=cv.clientWidth||300,hh=70,d=Math.min(devicePix
 function renderRef(){card.innerHTML=refCard();card.scrollTop=0;tag.textContent='Consulta · '+REFSEC[refSec];
   if(refSec==='ritmos')card.querySelectorAll('[data-strip]').forEach(cv=>drawStrip(cv,RITMOS[+cv.dataset.strip].s));
   if(refSec==='glosario'){glosList('');$('g-q').oninput=e=>glosList(e.target.value);}if(refSec==='app')appWire();}
+card.addEventListener('click',e=>{const r=e.target.closest('.refb');if(r){refSec=r.dataset.ref;renderRef();return;}});
 card.addEventListener('click',e=>{const b=e.target.closest('[data-rit]');if(!b)return;const r=RITMOS[+b.dataset.rit];
   mstate={...CASOS.sano,...r.s,t:r.n,sys:r.s.hr?CASOS.sano.sys:0,dia:r.s.hr?CASOS.sano.dia:0,spo2:r.s.hr?97:0,rr:r.s.hr?14:0};setView('mon');clearMon();tag.textContent='Monitor · '+r.n;});
 addEventListener('resize',()=>{if(mode==='consulta'&&refSec==='ritmos')card.querySelectorAll('[data-strip]').forEach(cv=>drawStrip(cv,RITMOS[+cv.dataset.strip].s));});
