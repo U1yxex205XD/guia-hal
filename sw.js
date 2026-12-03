@@ -8,7 +8,7 @@ const V='hal-v5',CORE=['./','index.html','hal.gltf.json','manifest.json','icon-1
  'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/controls/OrbitControls.js',
  'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/utils/BufferGeometryUtils.js',
  'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/environments/RoomEnvironment.js'];
-const PROPS=['aed','monitor','ventilador'].map(p=>'props/'+p+'.gltf.json');
+const PROPS=['eye','aed','monitor','ventilador'].map(p=>'props/'+p+'.gltf.json');
 self.addEventListener('install',e=>{e.waitUntil(caches.open(V).then(c=>Promise.all([...CORE,...PROPS].map(u=>c.add(u).catch(()=>{})))).then(()=>self.skipWaiting()));});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==V&&k!=='hal-videos').map(k=>caches.delete(k)))).then(()=>self.clients.claim()));});
 async function fromVideos(req){const c=await caches.open('hal-videos');const url=new URL(req.url);const hit=await c.match(url.pathname.replace(/^.*\/clips\//,'clips/'))||await c.match(req.url);
