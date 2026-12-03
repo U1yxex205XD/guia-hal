@@ -445,8 +445,8 @@ const CASOS={
   ves:'Línea casi plana. Confirma en más de una derivación.',man:'Sin respuesta, sin pulso.',hacer:[[C,'RCP y epinefrina 1 mg cuanto antes. No se desfibrila.'],[C,'Busca causas reversibles (las H y las T).']],prog:[[V,'Paleta “Asystole” en la lista de estados críticos.']]},
  crisis:{t:'Crisis asmática',r:'sinus',hr:118,sys:136,dia:84,rr:30,spo2:86,etco2:52,temp:37.1,co2shape:'fin',
   ves:'Taquicardia, SpO₂ baja y capnografía en “aleta de tiburón”.',man:'Sibilancias en los cuatro campos y cianosis leve en los labios.',hacer:[[C,'Oxígeno, broncodilatador inhalado y esteroide.'],[C,'Vigila el cansancio: un CO₂ que sube es signo de alarma.']],prog:[[V,'Ruidos pulmonares “Sibilancias” o “Asma” y cianosis en el panel Cefálico.']]},
- mega:{t:'Megacódigo: paro en FV',r:'vf',hr:0,sys:0,dia:0,rr:0,spo2:0,etco2:10,temp:36.8,
-  ves:'Empieza en fibrilación ventricular y cambia según lo que hagas.',man:'Hombre de 60 años que se desploma en la sala de espera.',hacer:[[C,'RCP de alta calidad, descarga lo antes posible, epinefrina cada 3 a 5 minutos y amiodarona tras la tercera descarga.'],[C,'Cada ciclo de RCP dura 2 minutos; las pausas para revisar el ritmo, menos de 10 segundos.']],prog:[[V,'En HAL el instructor usa la paleta “V Fib” y la respuesta automática a la descarga, o un escenario por nodos.']]},
+ mega:{t:'Megacódigo: paro cardíaco',r:'vf',hr:0,sys:0,dia:0,rr:0,spo2:0,etco2:10,temp:36.8,
+  ves:'El ritmo cambia según lo que hagas: tendrás que reconocerlo en el monitor.',man:'Hombre de 60 años que se desploma en la sala de espera.',hacer:[[C,'RCP de alta calidad, descarga lo antes posible, epinefrina cada 3 a 5 minutos y amiodarona tras la tercera descarga.'],[C,'Cada ciclo de RCP dura 2 minutos; las pausas para revisar el ritmo, menos de 10 segundos.']],prog:[[V,'En HAL el instructor usa la paleta “V Fib” y la respuesta automática a la descarga, o un escenario por nodos.']]},
 };
 const RHNAME={sinus:'Ritmo sinusal',vt:'Taquicardia ventricular',vf:'Fibrilación ventricular',asys:'Asistolia',af:'Fibrilación auricular',svt:'Taquicardia supraventricular'};
 
@@ -691,7 +691,7 @@ function clearMon(){ctx.fillStyle=css('--mon-bg');ctx.fillRect(0,0,MW,MH);drawGr
 // alarmas: valores fuera de rango parpadean en rojo y aparece un aviso arriba
 let blinkOn=false,lastBlink=0;
 function alarms(s){const a={};const dead=s.r==='vf'||s.r==='asys';
-  if(dead)a[0]=typeof mode!=='undefined'&&mode==='examen'?'SIN PULSO':s.r==='vf'?'FV':'ASISTOLIA';else if(s.hr<50)a[0]='FC BAJA';else if(s.hr>120)a[0]='FC ALTA';
+  if(dead)a[0]=typeof mode!=='undefined'&&(mode==='examen'||(sim&&SIM[sim.k]&&SIM[sim.k].reloj))?'SIN PULSO':s.r==='vf'?'FV':'ASISTOLIA';else if(s.hr<50)a[0]='FC BAJA';else if(s.hr>120)a[0]='FC ALTA';
   if(!s.sys)a[1]='SIN PA';else if(s.sys<90)a[1]='PA BAJA';
   if(!s.spo2)a[2]='SIN SpO₂';else if(s.spo2<90)a[2]='SpO₂ BAJA';
   if(!s.rr)a[3]='APNEA';else if(s.rr<8)a[3]='FR BAJA';else if(s.rr>28)a[3]='FR ALTA';
@@ -1057,37 +1057,46 @@ const _setCaso=setCaso;setCaso=k=>{_setCaso(k);tag.textContent='Monitor · '+CAS
 const SIM={
  mega:{reloj:1,intro:'Megacódigo con reloj. Un hombre de 60 años se desploma en la sala de espera. Cada decisión gasta tiempo del paro; al final verás tu tiempo hasta la primera descarga.',ini:'a',n:{
   a:{v:{r:'asys',hr:0,sys:0,dia:0,rr:0,spo2:0,etco2:0,temp:36.8},a3d:'pulsos',txt:'Está en el piso, no responde. Llegas tú primero.',
-   ops:[{t:'Revisar respiración y pulso carotídeo (máximo 10 s) y pedir ayuda y el desfibrilador',ir:'b',ok:1,dt:15,fb:'Correcto: confirmar el paro y activar al equipo es lo primero.'},
-    {t:'Dar dos ventilaciones de rescate antes de todo',ir:'b',ok:0,dt:30,fb:'En el adulto se empieza por confirmar el paro y comprimir; las ventilaciones van después.'},
-    {t:'Tomar la presión arterial',ir:'b',ok:0,dt:60,fb:'En un paciente que no responde no hay tiempo para la PA: primero pulso y respiración.'}]},
+   ops:[{t:'Pedir ayuda y el desfibrilador, y revisar respiración y pulso carotídeo a la vez, máximo 10 s',ir:'b',ok:1,dt:15,fb:'Correcto: confirmar el paro rápido y activar al equipo es lo primero.'},
+    {t:'Revisar el pulso carotídeo durante 30 s para estar seguro y luego pedir ayuda',ir:'b',ok:0,dt:45,fb:'La revisión no debe pasar de 10 segundos, y la ayuda se pide desde el inicio.'},
+    {t:'Abrir la vía aérea, dar 2 ventilaciones de rescate y después revisar el pulso',ir:'b',ok:0,dt:30,fb:'Esa secuencia es para niños o ahogados. En el adulto que se desploma se empieza por confirmar el paro y comprimir.'},
+    {t:'Pedir ayuda y buscar el pulso radial en ambas muñecas',ir:'b',ok:0,dt:25,fb:'El pulso radial desaparece antes que el central: en el paro se revisa el carotídeo.'}]},
   b:{v:{r:'asys',hr:0,sys:0,dia:0,rr:0,spo2:0,etco2:0,temp:36.8},a3d:'rcp',txt:'No respira y no tiene pulso. El equipo viene en camino con el carro rojo.',rcp:1,
-   ops:[{t:'Iniciar compresiones de alta calidad y colocar los parches en cuanto llegue el monitor',ir:'c',ok:1,dt:60,fb:'Bien: cada minuto sin RCP baja mucho la supervivencia.'},
-    {t:'Canalizar una vena antes de comprimir',ir:'c',ok:0,dt:120,fb:'La vía IV puede esperar: las compresiones y la descarga no.'},
-    {t:'Esperar a que llegue el médico',ir:'c',ok:0,dt:120,fb:'Cualquiera del equipo debe empezar la RCP de inmediato.'}]},
-  c:{v:{r:'vf',hr:0,sys:0,dia:0,rr:0,spo2:0,etco2:12,temp:36.8},a3d:'desfib',txt:'El monitor muestra fibrilación ventricular.',
-   ops:[{t:'Descarga de 200 J bifásica y reanudar la RCP de inmediato',ir:'d',ok:1,dt:15,shock:1,fb:'Correcto: FV = descarga lo antes posible y volver a comprimir sin revisar pulso.'},
-    {t:'Revisar el pulso antes de descargar',ir:'d',ok:0,dt:20,shock:1,fb:'Con FV en el monitor no hay pulso: revisar solo retrasa la descarga.'},
-    {t:'Cardioversión sincronizada',ir:'c2',ok:0,dt:30,fb:'En FV no hay QRS con qué sincronizar: el equipo no descarga. Se usa desfibrilación.'}]},
+   ops:[{t:'Comprimir a 100 a 120 por minuto y 5 a 6 cm; parches en cuanto llegue el desfibrilador',ir:'c',ok:1,dt:60,fb:'Bien: compresiones de calidad y descarga lo antes posible.'},
+    {t:'Comprimir a 80 a 100 por minuto y 4 cm para no fracturar costillas',ir:'c',ok:0,dt:60,fb:'Muy lento y poco profundo: no genera flujo suficiente. Las fracturas no deben frenar la RCP.'},
+    {t:'Colocar una cánula orofaríngea y ventilar con bolsa antes de comprimir',ir:'c',ok:0,dt:90,fb:'En el adulto las compresiones van primero (C-A-B); la vía aérea no debe retrasarlas.'},
+    {t:'Comprimir y canalizar una vena antes de colocar los parches',ir:'c',ok:0,dt:120,fb:'La vía IV no debe retrasar el análisis del ritmo ni la descarga.'}]},
+  c:{v:{r:'vf',hr:0,sys:0,dia:0,rr:0,spo2:0,etco2:12,temp:36.8},a3d:'desfib',txt:'Llegan los parches. El monitor muestra este ritmo.',
+   ops:[{t:'Desfibrilar a 200 J bifásico y reanudar las compresiones de inmediato',ir:'d',ok:1,dt:15,shock:1,fb:'Correcto: es FV; se descarga y se vuelve a comprimir sin revisar el pulso.'},
+    {t:'Desfibrilar a 200 J bifásico y revisar el pulso antes de reanudar',ir:'d',ok:0,dt:25,shock:1,fb:'Tras la descarga se reanuda la RCP de inmediato; el ritmo y el pulso se revisan a los 2 minutos.'},
+    {t:'Cardioversión sincronizada a 200 J',ir:'c2',ok:0,dt:30,fb:'En FV no hay QRS con qué sincronizar: el equipo no descarga. Se usa desfibrilación.'},
+    {t:'Epinefrina 1 mg y desfibrilar al terminar el ciclo de 2 minutos',ir:'d',ok:0,dt:150,shock:1,fb:'En FV la descarga va primero y lo antes posible; además todavía no hay vía IV.'}]},
   c2:{v:{r:'vf',hr:0,sys:0,dia:0,rr:0,spo2:0,etco2:10,temp:36.8},a3d:'desfib',txt:'El desfibrilador no descarga en modo sincronizado. Sigue en FV.',
-   ops:[{t:'Quitar la sincronización y descargar a 200 J',ir:'d',ok:1,dt:10,shock:1,fb:'Bien, pero perdiste segundos valiosos.'}]},
-  d:{v:{r:'vf',hr:0,sys:0,dia:0,rr:0,spo2:0,etco2:14,temp:36.8},a3d:'rcp',rcp:1,txt:'Pasan 2 minutos de RCP. Ya hay acceso IV. Revisas el ritmo: sigue en FV.',
-   ops:[{t:'Segunda descarga, RCP 2 minutos y epinefrina 1 mg IV',ir:'e',ok:1,dt:120,shock:1,fb:'Correcto: después de la segunda descarga entra la epinefrina, cada 3 a 5 minutos.'},
-    {t:'Amiodarona 300 mg sin descargar',ir:'e',ok:0,dt:120,fb:'La descarga es lo que más ayuda en FV; los fármacos acompañan, no la sustituyen.'},
-    {t:'Parar la RCP para intubar',ir:'e',ok:0,dt:150,fb:'La intubación no debe interrumpir las compresiones; mientras tanto basta la bolsa-mascarilla.'}]},
-  e:{v:{r:'vf',hr:0,sys:0,dia:0,rr:0,spo2:0,etco2:16,temp:36.8},a3d:'desfib',txt:'Otros 2 minutos. Sigue en FV.',
-   ops:[{t:'Tercera descarga, RCP y amiodarona 300 mg IV',ir:'f',ok:1,dt:120,shock:1,fb:'Correcto: la amiodarona se da tras la tercera descarga (o lidocaína si no hay).'},
-    {t:'Epinefrina cada minuto',ir:'f',ok:0,dt:120,fb:'La epinefrina va cada 3 a 5 minutos; más seguido no mejora el resultado.'},
-    {t:'Suspender la reanimación',ir:'x',ok:0,dt:0,fb:'Con FV hay que seguir: es el ritmo con mejor pronóstico.'}]},
-  x:{v:{r:'asys',hr:0,sys:0,dia:0,rr:0,spo2:0,etco2:0,temp:36.8},txt:'Se suspendió la reanimación.',fin:'mal',cierre:'En FV persistente se sigue con RCP, descargas, epinefrina y antiarrítmico, y se buscan causas reversibles (las H y las T).'},
-  f:{v:{r:'sinus',hr:96,sys:0,dia:0,rr:0,spo2:0,etco2:38,temp:36.8},a3d:'pulsos',txt:'Al revisar el ritmo aparece un ritmo organizado y el EtCO₂ subió de golpe a 38.',
-   ops:[{t:'Revisar el pulso',ir:'g',ok:1,dt:10,fb:'Correcto: con ritmo organizado se revisa pulso, y el salto del EtCO₂ sugiere que volvió la circulación.'},
-    {t:'Otra descarga',ir:'f2',ok:0,dt:15,shock:1,fb:'Un ritmo organizado no se desfibrila.'},
-    {t:'Seguir 2 minutos de RCP sin revisar',ir:'g',ok:0,dt:120,fb:'No es lo ideal: con un ritmo organizado y EtCO₂ alto conviene revisar el pulso.'}]},
+   ops:[{t:'Quitar la sincronización y descargar a 200 J',ir:'d',ok:1,dt:10,shock:1,fb:'Bien, pero perdiste segundos valiosos.'},
+    {t:'Subir la energía a 360 J en modo sincronizado',ir:'c2b',ok:0,dt:20,fb:'Sigue sin poder sincronizar: el problema no es la energía.'}]},
+  c2b:{v:{r:'vf',hr:0,sys:0,dia:0,rr:0,spo2:0,etco2:9,temp:36.8},a3d:'desfib',txt:'Tampoco descarga. Sigue en FV.',
+   ops:[{t:'Quitar la sincronización y descargar',ir:'d',ok:1,dt:10,shock:1,fb:'Ahora sí. En FV siempre se desfibrila sin sincronizar.'}]},
+  d:{v:{r:'vf',hr:0,sys:0,dia:0,rr:0,spo2:0,etco2:14,temp:36.8},a3d:'rcp',rcp:1,txt:'Pasan 2 minutos de RCP. Ya hay acceso IV. Revisas el ritmo.',
+   ops:[{t:'Descargar, reanudar la RCP y dar epinefrina 1 mg IV durante el ciclo',ir:'e',ok:1,dt:120,shock:1,fb:'Correcto: tras la segunda descarga entra la epinefrina, cada 3 a 5 minutos.'},
+    {t:'Descargar, reanudar la RCP y dar amiodarona 300 mg IV',ir:'e',ok:0,dt:120,shock:1,fb:'La amiodarona va después de la tercera descarga; ahora toca la epinefrina.'},
+    {t:'Descargar, reanudar la RCP y dar atropina 1 mg IV',ir:'e',ok:0,dt:120,shock:1,fb:'La atropina ya no está en el algoritmo de paro; es para bradicardia con pulso.'},
+    {t:'Descargar y pausar la RCP para intubar antes de dar fármacos',ir:'e',ok:0,dt:160,shock:1,fb:'La intubación no debe interrumpir las compresiones; mientras tanto basta la bolsa-mascarilla.'}]},
+  e:{v:{r:'vf',hr:0,sys:0,dia:0,rr:0,spo2:0,etco2:16,temp:36.8},a3d:'desfib',txt:'Otros 2 minutos de RCP. Revisas el ritmo otra vez.',
+   ops:[{t:'Descargar, reanudar la RCP y dar amiodarona 300 mg IV en bolo',ir:'f',ok:1,dt:120,shock:1,fb:'Correcto: amiodarona 300 mg tras la tercera descarga.'},
+    {t:'Descargar, reanudar la RCP y dar lidocaína 1 a 1.5 mg/kg IV',ir:'f',ok:1,dt:120,shock:1,fb:'Aceptable: la lidocaína es la alternativa a la amiodarona.'},
+    {t:'Descargar, reanudar la RCP y dar amiodarona 150 mg IV en 10 minutos',ir:'f',ok:0,dt:120,shock:1,fb:'Esa es la dosis para la TV con pulso. En el paro son 300 mg en bolo.'},
+    {t:'Descargar, reanudar la RCP y repetir la epinefrina 1 mg IV',ir:'f',ok:0,dt:120,shock:1,fb:'Pasaron solo 2 minutos desde la epinefrina: va cada 3 a 5 minutos. Ahora toca el antiarrítmico.'}]},
+  f:{v:{r:'sinus',hr:96,sys:0,dia:0,rr:0,spo2:0,etco2:38,temp:36.8},a3d:'pulsos',txt:'Al revisar el ritmo aparece esto en el monitor y el EtCO₂ subió de golpe a 38.',
+   ops:[{t:'Revisar el pulso carotídeo',ir:'g',ok:1,dt:10,fb:'Correcto: con ritmo organizado se revisa pulso, y el salto del EtCO₂ sugiere que volvió la circulación.'},
+    {t:'Descargar otra vez por si regresa la FV',ir:'f2',ok:0,dt:15,shock:1,fb:'Un ritmo organizado no se desfibrila.'},
+    {t:'Seguir 2 minutos de RCP sin revisar el pulso',ir:'g',ok:0,dt:120,fb:'Con un ritmo organizado y EtCO₂ alto conviene revisar el pulso antes de seguir.'},
+    {t:'Dar epinefrina 1 mg porque ya pasaron 4 minutos',ir:'g',ok:0,dt:30,fb:'Si volvió la circulación, la epinefrina en bolo puede causar taquicardia e hipertensión graves. Primero revisa el pulso.'}]},
   f2:{v:{r:'asys',hr:0,sys:0,dia:0,rr:0,spo2:0,etco2:8,temp:36.8},txt:'Tras la descarga innecesaria el monitor muestra asistolia.',fin:'mal',cierre:'Nunca se descarga un ritmo organizado. En asistolia: RCP y epinefrina, sin descargas.'},
   g:{v:{r:'sinus',hr:96,sys:86,dia:52,rr:10,spo2:91,etco2:38,temp:36.8},a3d:'bvm',txt:'Tiene pulso: FC 96, PA 86/52, SpO₂ 91. Recuperó la circulación.',
-   ops:[{t:'Cuidados posparo: SpO₂ 92 a 98 %, PA sistólica de 90 o más, ECG de 12 derivaciones',ir:'h',ok:1,dt:60,fb:'Correcto: oxigenar sin exceso, sostener la presión y buscar un infarto.'},
-    {t:'Ventilar rápido, 30 por minuto',ir:'h',ok:0,dt:60,fb:'Hiperventilar baja el CO₂ y el flujo al cerebro: se ventila 1 cada 6 segundos.'},
-    {t:'Retirar el monitor: ya pasó lo peor',ir:'h',ok:0,dt:30,fb:'Tras un paro puede volver a fibrilar: el monitor se queda.'}]},
+   ops:[{t:'Oxígeno para SpO₂ de 92 a 98 %, líquidos o vasopresor para PAS de 90 o más y ECG de 12 derivaciones',ir:'h',ok:1,dt:60,fb:'Correcto: oxigenar sin exceso, sostener la presión y buscar un infarto.'},
+    {t:'Oxígeno al 100 % hasta SpO₂ de 100 % y ventilar a 20 por minuto',ir:'h',ok:0,dt:60,fb:'Tanto el exceso de oxígeno como hiperventilar dañan: SpO₂ 92 a 98 % y 1 ventilación cada 6 segundos.'},
+    {t:'Bicarbonato de sodio de rutina para corregir la acidosis',ir:'h',ok:0,dt:45,fb:'No se recomienda de rutina; la acidosis se corrige con buena ventilación y perfusión.'},
+    {t:'ECG de 12 derivaciones y retirar el monitor para el traslado',ir:'h',ok:0,dt:40,fb:'Tras un paro puede volver a fibrilar: el monitor y los parches se quedan puestos.'}]},
   h:{v:{r:'sinus',hr:90,sys:104,dia:66,rr:10,spo2:95,etco2:38,temp:36.8},txt:'Estable: FC 90, PA 104/66, SpO₂ 95. Se traslada a terapia intensiva.',fin:'bien',cierre:'Repaso: confirmar el paro, RCP inmediata, descarga temprana, epinefrina tras la 2.ª descarga, amiodarona tras la 3.ª y cuidados posparo.'}}},
  bradi:{intro:'Hombre de 68 años, mareado y pálido. Ya tiene monitor y una vía IV.',ini:'a',n:{
   a:{v:{r:'sinus',hr:40,sys:84,dia:52,rr:16,spo2:94,etco2:38,temp:36.8},txt:'FC 40, PA 84/52. Dice que se siente débil y que “se le va la luz”.',
@@ -1172,7 +1181,7 @@ function simShow(){const S=SIM[sim.k],N=S.n[sim.nodo];mstate={...N.v,t:CASOS[sim
    <p>${N.txt}</p>${N.rcp&&!fin?metroHTML():''}
    ${fin?`<p class="analog">${N.cierre}</p><p class="node">Decisiones correctas: ${sim.ok} de ${sim.pasos}</p>${S.reloj?`<p class="node">Tiempo total: ${mmss(sim.t)} · primera descarga: ${sim.t1!=null?mmss(sim.t1)+(sim.t1<=180?' (meta: antes de 3 minutos ✓)':' (meta: antes de 3 minutos ✗)'):'no hubo'}</p>`:''}
      <div class="row"><button class="btn primary" id="sim-again">Repetir el caso</button><button class="btn" id="sim-out">Volver al caso</button></div>`
-    :`<div class="simops">${N.ops.map((o,i)=>`<button class="btn simop" data-o="${i}">${o.t}</button>`).join('')}</div>
+    :`<div class="simops">${shuffle(N.ops.map((o,i)=>i)).map(i=>`<button class="btn simop" data-o="${i}">${N.ops[i].t}</button>`).join('')}</div>
      <div class="row"><button class="btn" id="sim-out">Salir</button></div>`}
    <p class="legend"><span class="src c">C</span>Caso de práctica basado en guías clínicas generales (ACLS y sepsis). Confírmalo con las guías vigentes de tu institución.</p>`;
   card.scrollTop=0;tag.textContent='Caso · '+CASOS[sim.k].t;
