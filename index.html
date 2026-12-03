@@ -102,6 +102,28 @@ aside{background:var(--panel);border:1px solid var(--line);border-radius:10px;di
 .card.navmin .refnav{display:flex;overflow-x:auto;gap:6px;padding:8px 22px;scrollbar-width:thin}
 .card.navmin .refb{flex:0 0 auto;padding:5px 10px 5px 6px;gap:6px;border-radius:8px}.card.navmin .refb small{display:none}.card.navmin .refb b{font-size:12.5px;white-space:nowrap}
 .card.navmin .refb .ri{flex-basis:22px;height:22px;font-size:11px;border-radius:6px}
+.busca{padding:10px 22px 0;border-top:0}.busca input{width:100%;font:500 13.5px var(--f-body);color:var(--ink);background:var(--bg);border:1.5px solid var(--line);border-radius:10px;padding:9px 12px 9px 34px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%23888' stroke-width='2'%3E%3Ccircle cx='7' cy='7' r='5'/%3E%3Cpath d='M11 11l4 4'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:11px 50%}
+.busca input:focus{outline:none;border-color:var(--accent)}
+.sres{display:grid;gap:6px;margin-top:8px}.sr{display:block;text-align:left;font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px 11px;cursor:pointer}
+.sr:hover{border-color:var(--accent)}.sr.gl{cursor:default}.sr b{font:600 13.5px var(--f-body)}.sr small{display:block;color:var(--muted);font-size:12.5px;line-height:1.35;margin-top:2px}.sr .dot{margin-right:6px}
+.flow{margin-top:18px;border:1px solid var(--line);border-radius:12px;padding:12px;background:var(--bg)}.flow h3{margin:0 0 10px}
+.fb{display:block;border:1.5px solid var(--line);border-left:5px solid var(--muted);border-radius:8px;padding:7px 10px;background:var(--panel)}.fb b{display:block;font:600 13.5px/1.3 var(--f-body)}.fb span{display:block;font-size:12.5px;line-height:1.4;color:var(--muted);margin-top:2px}
+.fb.sh{border-left-color:#e8892b}.fb.rx{border-left-color:#3b82c4}.fb.ok{border-left-color:var(--accent)}
+.fa{display:block;width:2px;height:14px;background:var(--line);margin:0 auto;position:relative}.fa::after{content:'';position:absolute;left:-4px;bottom:-2px;border:5px solid transparent;border-top-color:var(--line)}
+.fq{border:1.5px dashed var(--accent);border-radius:8px;padding:8px 10px;text-align:center}.fq b{font:600 13.5px var(--f-body)}.fqr{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:6px;font-size:12.5px}
+.fqr span{padding:3px 6px;border-radius:6px}.fqr .si{background:var(--accent-soft)}.fqr .no{background:rgba(176,54,44,.12)}
+.fh{font:600 11.5px var(--f-mono);text-transform:uppercase;letter-spacing:.04em;padding:3px 8px;border-radius:6px;margin-bottom:8px;text-align:center}.csi .fh{background:var(--accent-soft)}.cno .fh{background:rgba(176,54,44,.12)}
+.fcols{display:grid;grid-template-columns:1fr 1fr;gap:10px}.fcol{display:flex;flex-direction:column}
+.fleg{display:flex;gap:6px;flex-wrap:wrap}.fleg .fb{display:inline-block;padding:3px 8px;font-size:12px}
+.reloj{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-top:10px;padding:8px 12px;border-radius:10px;background:var(--accent-soft);border:1px solid var(--accent)}
+.reloj b{font:700 24px var(--f-mono);color:var(--accent)}.reloj span{font:500 12px var(--f-mono);text-transform:uppercase;letter-spacing:.04em;color:var(--muted)}
+.fc{margin-top:14px;border:1.5px solid var(--accent);border-radius:14px;padding:18px;background:var(--bg);min-height:150px}.fc.flip{background:var(--accent-soft)}
+.fct{font:500 11px var(--f-mono);text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}.fcq{font:600 18px/1.35 var(--f-display,var(--f-body));margin-top:8px!important}.fca{margin-top:12px!important;padding-top:12px;border-top:1px solid var(--line)}
+#printarea{display:none}
+@media print{body.printing .wrap{display:none!important}body.printing #printarea{display:block;color:#000;background:#fff;font:12pt/1.4 Georgia,serif}
+ .pp{page-break-after:always}.pp h1{font-size:18pt;margin:0}.pm{color:#444;font-size:10pt}.pf,.pt{width:100%;border-collapse:collapse;margin-top:8px}.pf td{padding:4px 0}
+ .pt th,.pt td{border:1px solid #888;padding:6px;text-align:left;vertical-align:top}.pt td:nth-child(3),.pt td:nth-child(4){width:32px;text-align:center}.pt td:last-child{width:28%}.pt td:first-child{width:22px}}
+@media (max-width:560px){.fcols{grid-template-columns:1fr}}
 .refnav{position:sticky;top:-18px;z-index:2;margin:-18px -22px 14px;padding:12px 22px;background:var(--panel);border-bottom:1px solid var(--line);display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .refb{display:flex;align-items:center;gap:9px;text-align:left;font:inherit;color:var(--ink);background:var(--bg);border:1.5px solid var(--line);border-radius:10px;padding:9px 10px;cursor:pointer;min-width:0}
 .refb:hover{border-color:var(--accent)}
@@ -228,10 +250,12 @@ table.vt{border-collapse:collapse;width:100%;margin-top:10px;font-size:13px}.vt 
       <button role="tab" id="tab-consulta" aria-selected="false">Consulta</button>
       <button role="tab" id="tab-examen" aria-selected="false">Examen</button>
     </div>
+    <div class="busca"><input type="search" id="q-all" placeholder="Buscar en la guía: fichas, procesos, ritmos, términos…" aria-label="Buscar en la guía" autocomplete="off"></div>
     <div class="card" id="card" aria-live="polite"></div>
     <div class="list" id="list"></div>
   </aside>
 </div>
+<div id="printarea"></div>
 
 <script>
 // Videos y portadas: en la versión de un solo archivo van incrustados (script#clip-*, #poster-*) y se convierten en Blob al abrirlos.
@@ -421,6 +445,8 @@ const CASOS={
   ves:'Línea casi plana. Confirma en más de una derivación.',man:'Sin respuesta, sin pulso.',hacer:[[C,'RCP y epinefrina 1 mg cuanto antes. No se desfibrila.'],[C,'Busca causas reversibles (las H y las T).']],prog:[[V,'Paleta “Asystole” en la lista de estados críticos.']]},
  crisis:{t:'Crisis asmática',r:'sinus',hr:118,sys:136,dia:84,rr:30,spo2:86,etco2:52,temp:37.1,co2shape:'fin',
   ves:'Taquicardia, SpO₂ baja y capnografía en “aleta de tiburón”.',man:'Sibilancias en los cuatro campos y cianosis leve en los labios.',hacer:[[C,'Oxígeno, broncodilatador inhalado y esteroide.'],[C,'Vigila el cansancio: un CO₂ que sube es signo de alarma.']],prog:[[V,'Ruidos pulmonares “Sibilancias” o “Asma” y cianosis en el panel Cefálico.']]},
+ mega:{t:'Megacódigo: paro en FV',r:'vf',hr:0,sys:0,dia:0,rr:0,spo2:0,etco2:10,temp:36.8,
+  ves:'Empieza en fibrilación ventricular y cambia según lo que hagas.',man:'Hombre de 60 años que se desploma en la sala de espera.',hacer:[[C,'RCP de alta calidad, descarga lo antes posible, epinefrina cada 3 a 5 minutos y amiodarona tras la tercera descarga.'],[C,'Cada ciclo de RCP dura 2 minutos; las pausas para revisar el ritmo, menos de 10 segundos.']],prog:[[V,'En HAL el instructor usa la paleta “V Fib” y la respuesta automática a la descarga, o un escenario por nodos.']]},
 };
 const RHNAME={sinus:'Ritmo sinusal',vt:'Taquicardia ventricular',vf:'Fibrilación ventricular',asys:'Asistolia',af:'Fibrilación auricular',svt:'Taquicardia supraventricular'};
 
@@ -606,16 +632,11 @@ card.addEventListener('click',e=>{const b=e.target.closest('[data-clip]');if(!b)
   card.querySelectorAll('[data-clip]').forEach(x=>x.setAttribute('aria-pressed',x===b));});
 function renderList(){
   list.hidden=mode!=='explorar';
-  if(mode==='procesos'){list.innerHTML=`<div class="group"><h2>Procedimientos</h2><div class="chips">${PROC.map(p=>{const d=(procDone[p.id]||[]).filter(Boolean).length;return `<button class="chip" data-proc="${p.id}" aria-pressed="${p.id===procId}">${p.t}${d?` <span class="node">${d}/${p.p.length}</span>`:''}</button>`;}).join('')}</div></div>`;return;}
-  if(mode==='consulta'){list.innerHTML=`<div class="group"><h2>Consulta rápida</h2><div class="chips">${Object.entries(REFSEC).map(([k,t])=>`<button class="chip" data-ref="${k}" aria-pressed="${k===refSec}">${t}</button>`).join('')}</div></div>`;return;}
-  if(mode==='casos'){list.innerHTML=`<div class="group"><h2>Casos de ejemplo</h2><div class="chips">${Object.entries(CASOS).map(([k,c])=>`<button class="chip" data-caso="${k}" aria-pressed="${k===casoId}">${c.t}</button>`).join('')}</div></div>`;return;}
+  if(mode!=='explorar'){list.innerHTML='';return;}
   list.innerHTML=ORDER.map(t=>`<div class="group"><h2>${t}</h2><div class="chips">${FEAT.filter(f=>f.tema===t).map(f=>
    `<button class="chip${f.sinModelo?' sm':''}" data-id="${f.id}" aria-pressed="${!!(current&&current.id===f.id)}"><span class="dot" style="background:${TCOL[f.tema]}"></span>${f.nombre}</button>`).join('')}</div></div>`).join('');
 }
 list.addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;
-  if(b.dataset.caso){setCaso(b.dataset.caso);return;}
-  if(b.dataset.proc){pickProc(b.dataset.proc);return;}
-  if(b.dataset.ref){refSec=b.dataset.ref;renderRef();renderList();return;}
   const f=byId(b.dataset.id);select(current&&current.id===f.id?null:f);});
 function select(f){audioStop();if(f)marcaVisto(f.id);current=f;card.innerHTML=featCard(f);card.scrollTop=0;if(f)addSubs($('vid'),f.id);tag.textContent=f?f.nombre:regionTag();
   if(f&&!f.sinModelo&&view!=='man')setView('man');renderList();drawPoints();if(window.onSelect3D)onSelect3D(f);}
@@ -716,6 +737,7 @@ function renderCaso(){const c=CASOS[casoId];card.classList.remove('navmin');
 // ---------- examen
 const MODES={zona:{t:'Ubica en el maniquí',d:'Te digo una habilidad o una situación y tocas el lugar del cuerpo donde se hace. No hay puntos: toca directo sobre HAL.'},
  opcion:{t:'Opción múltiple',d:'Preguntas sobre qué puede hacer HAL y dónde se controla.'},
+ tarjetas:{t:'Tarjetas de repaso',d:'Una pregunta de un lado y la respuesta del otro: fichas, glosario, ritmos y ruidos. Las que no sabes vuelven a salir más seguido. No cuenta como examen.'},
  ritmo:{t:'Lee el monitor',d:'El monitor muestra uno de los 8 ritmos de Consulta (incluidas la TSV y la fibrilación auricular) y eliges cuál es.'}};
 const NIVELES={facil:{t:'Fácil',d:'Se ven las regiones del cuerpo, la cámara se acerca sola a la cara y no hay tiempo límite.'},
  dificil:{t:'Difícil',d:'Sin ayudas y con 15 segundos por pregunta.'}};
@@ -811,7 +833,7 @@ function renderQuiz(){
      <div class="row"><button class="btn primary" id="q-go">Empezar</button></div>`;
     card.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{quiz.mode=b.dataset.m;renderQuiz();});
     card.querySelectorAll('[data-n]').forEach(b=>b.onclick=()=>{quiz.nivel=b.dataset.n;try{localStorage.setItem('hal-nivel',quiz.nivel);}catch(e){}renderQuiz();drawPoints();});
-    $('q-go').onclick=()=>startQuiz(quiz.mode);return;}
+    $('q-go').onclick=()=>{if(quiz.mode==='tarjetas'){fc=null;fcNext();}else startQuiz(quiz.mode);};return;}
   if(!quiz.active){
     const errs=quiz.errors,byT={};errs.forEach(it=>{const t=it.ans?it.ans.tema:'Otras preguntas';(byT[t]=byT[t]||[]).push(it);});
     card.innerHTML=`<div class="eyebrow">Resultado · ${MODES[quiz.mode].t}${quiz.mode==='zona'?' · '+NIVELES[quiz.nivel].t:''}</div><h1>${quiz.ok} de ${quiz.items.length}</h1>${quiz.newRecord?'<p class="ok">¡Nuevo récord!</p>':''}
@@ -902,12 +924,120 @@ function progresoHTML(){const fs=FEAT,nv=fs.filter(f=>vistos.has(f.id)).length,p
   const pr=PROC.map(p=>{const n=(procDone[p.id]||[]).filter(Boolean).length;return {p,n};}),pc=pr.filter(x=>x.n===x.p.p.length).length;
   const bar=v=>`<div class="pbar"><i style="width:${v}%"></i></div>`;
   return `<p>Lo que llevas estudiado en este dispositivo.</p>
-  <div class="prog"><div><b>${nv}<small>/${fs.length}</small></b><span>fichas vistas</span></div><div><b>${pc}<small>/${PROC.length}</small></b><span>procesos completos</span></div><div><b>${Math.max(...Object.keys(MODES).map(recOf))}<small>%</small></b><span>mejor examen</span></div></div>
+  <div class="prog"><div><b>${nv}<small>/${fs.length}</small></b><span>fichas vistas</span></div><div><b>${pc}<small>/${PROC.length}</small></b><span>procesos completos</span></div><div><b>${Math.max(...Object.keys(MODES).filter(k=>k!=='tarjetas').map(recOf))}<small>%</small></b><span>mejor examen</span></div></div>
   <h3>Fichas</h3>${bar(pct)}<p class="node">${pct} % del maniquí explorado.</p>
   ${nv<fs.length?`<p class="node" style="margin-top:10px">Te faltan:</p><div class="chips" style="margin-top:6px">${fs.filter(f=>!vistos.has(f.id)).map(f=>`<button class="chip" data-open="${f.id}"><span class="dot" style="background:${TCOL[f.tema]}"></span>${f.nombre}</button>`).join('')}</div>`:'<p class="ok">¡Viste todas las fichas!</p>'}
   <h3>Procesos</h3><div class="plist">${pr.map(({p,n})=>`<div><span>${p.t}</span><span class="node">${n}/${p.p.length}</span>${bar(100*n/p.p.length)}</div>`).join('')}</div>
-  <h3>Exámenes</h3><div class="plist">${Object.entries(MODES).map(([k,m])=>{const r=recOf(k);return `<div><span>${m.t}</span><span class="node">${r?r+' %':'sin intentar'}</span>${bar(r)}</div>`;}).join('')}</div>
+  <h3>Exámenes</h3><div class="plist">${Object.entries(MODES).filter(([k])=>k!=='tarjetas').map(([k,m])=>{const r=recOf(k);return `<div><span>${m.t}</span><span class="node">${r?r+' %':'sin intentar'}</span>${bar(r)}</div>`;}).join('')}</div>
   <div class="row"><button class="btn" id="pg-reset">Borrar mi progreso</button></div>`;}
+
+// ---------- algoritmos ACLS del adulto (resumen para estudiar)
+const ACLS=[
+ {k:'paro',t:'Paro cardíaco',pasos:[
+  {b:'Inicia RCP de alta calidad',d:'Pide ayuda, da oxígeno y conecta el monitor o desfibrilador.'},
+  {q:'¿El ritmo es desfibrilable?',si:'FV o TV sin pulso',no:'AESP o asistolia'},
+  {h:['FV o TV sin pulso','AESP o asistolia'],col:[
+   [{b:'Descarga',d:'Bifásico 120 a 200 J (según el equipo) o monofásico 360 J.',c:'sh'},{b:'RCP 2 minutos',d:'Acceso IV o IO.'},{b:'¿Desfibrilable? → descarga',c:'sh'},
+    {b:'RCP 2 minutos',d:'Epinefrina 1 mg cada 3 a 5 min. Considera vía aérea avanzada y capnografía.',c:'rx'},{b:'¿Desfibrilable? → descarga',c:'sh'},
+    {b:'RCP 2 minutos',d:'Amiodarona 300 mg (2.ª dosis 150 mg) o lidocaína 1 a 1.5 mg/kg (después 0.5 a 0.75 mg/kg).',c:'rx'}],
+   [{b:'Epinefrina lo antes posible',d:'1 mg IV o IO, cada 3 a 5 minutos.',c:'rx'},{b:'RCP 2 minutos',d:'Acceso IV o IO, vía aérea avanzada y capnografía.'},
+    {b:'¿Desfibrilable?',d:'Si cambia a FV o TV, pasa a la columna de la izquierda.'},{b:'Busca y trata causas reversibles',d:'Las H y las T.'}]]},
+  {b:'Recuperación de la circulación (RCE)',d:'Pulso y presión, o un EtCO₂ que sube de golpe (por lo general a 40 mmHg o más). Pasa a cuidados posparo.',c:'ok'}]},
+ {k:'bradi',t:'Bradicardia con pulso',pasos:[
+  {b:'FC menor de 50 y síntomas',d:'Hipotensión, alteración de la conciencia, choque, dolor de pecho o insuficiencia cardíaca aguda.'},
+  {b:'Atropina 1 mg IV',d:'Repite cada 3 a 5 minutos, hasta 3 mg.',c:'rx'},
+  {q:'¿Funcionó la atropina?',si:'Sí',no:'No'},
+  {h:['Funcionó','No funcionó'],col:[[{b:'Vigila y busca la causa',d:'Fármacos, infarto, potasio, hipoxia.',c:'ok'}],
+   [{b:'Marcapasos transcutáneo',c:'sh'},{b:'o infusión',d:'Dopamina 5 a 20 mcg/kg/min o epinefrina 2 a 10 mcg/min.',c:'rx'},{b:'Pide valoración por expertos',d:'Marcapasos transvenoso.'}]]}]},
+ {k:'taqui',t:'Taquicardia con pulso',pasos:[
+  {b:'FC mayor de 150',d:'Oxígeno si hace falta, monitor, acceso IV y ECG de 12 derivaciones.'},
+  {q:'¿Está inestable?',si:'Sí: hipotensión, choque, alteración aguda de la conciencia, dolor de pecho',no:'No: está estable'},
+  {h:['Inestable','Estable'],col:[[{b:'Cardioversión sincronizada',d:'Estrecho regular 50 a 100 J. Estrecho irregular 120 a 200 J. Ancho regular 100 J. Ancho irregular: desfibrila.',c:'sh'},{b:'Si el QRS es estrecho y regular',d:'Puede probarse adenosina mientras se prepara.'}],
+   [{b:'QRS estrecho y regular',d:'Maniobras vagales. Adenosina 6 mg IV rápido; si no, 12 mg.',c:'rx'},{b:'QRS estrecho irregular',d:'Probable fibrilación auricular: controla la frecuencia.'},
+    {b:'QRS ancho',d:'Adenosina solo si es regular y monomórfico. Amiodarona 150 mg en 10 min o procainamida. Pide ayuda de expertos.',c:'rx'}]]}]}];
+const HT=[['Hipovolemia','Trombosis pulmonar'],['Hipoxia','Trombosis coronaria'],['Hidrogeniones (acidosis)','Taponamiento cardíaco'],['Hipo o hiperpotasemia','Tensión (neumotórax)'],['Hipotermia','Tóxicos']];
+const aclsBox=x=>x.q?`<div class="fq"><b>${x.q}</b><div class="fqr"><span class="si">${x.si}</span><span class="no">${x.no}</span></div></div>`
+  :x.col?`<div class="fcols">${x.col.map((c,i)=>`<div class="fcol ${i?'cno':'csi'}">${x.h?`<span class="fh">${x.h[i]}</span>`:''}${c.map(aclsBox).join('<i class="fa"></i>')}</div>`).join('')}</div>`
+  :`<div class="fb ${x.c||''}"><b>${x.b}</b>${x.d?`<span>${x.d}</span>`:''}</div>`;
+function aclsHTML(){return `<p>Resumen de los algoritmos de soporte vital cardiovascular avanzado del adulto, para estudiar con los casos y con el megacódigo.</p>
+  <p class="fleg"><span class="fb sh">Descarga o marcapasos</span><span class="fb rx">Fármacos</span><span class="fb ok">Resultado</span></p>
+  ${ACLS.map(a=>`<div class="flow"><h3>${a.t}</h3>${a.pasos.map(aclsBox).join('<i class="fa"></i>')}</div>`).join('')}
+  <div class="flow"><h3>Causas reversibles: las H y las T</h3><table class="vt"><tbody>${HT.map(([h,t])=>`<tr><td>${h}</td><td>${t}</td></tr>`).join('')}</tbody></table></div>
+  <p class="legend"><span class="src c">C</span>Basado en las guías ACLS de la AHA. Dosis de adulto. Confírmalo con las guías vigentes y los protocolos de tu institución.</p>`;}
+
+// ---------- auscultar tocando el maniquí 3D (con una ficha de ruidos abierta)
+const sndSel={};
+function auscTap(px,py){if(mode!=='explorar'||!current||!SONFOR[current.id])return false;const id=current.id,dx=px-400,D=px<400?'derecho':'izquierdo';let k=null,where='';
+  if(id==='corazon'&&py>215&&py<350&&Math.abs(dx)<120){k=sndSel.corazon||'cor_normal';where=py<265?(px<400?'Foco aórtico':'Foco pulmonar'):(px<410?'Foco tricuspídeo':'Foco mitral');}
+  else if(id==='pulmones'&&py>200&&py<380&&Math.abs(dx)<150){k=sndSel.pulmones||'pul_normal';where=(py<290?'Campo superior ':'Campo inferior ')+D;}
+  else if(id==='estridor'&&py>160&&py<380&&Math.abs(dx)<150){const cue=py<220;k=cue?'estridor':'pul_normal';where=cue?'Cuello: tráquea':'Tórax';}
+  else if(id==='intestino'&&py>340&&py<520&&Math.abs(dx)<140){k='intestino';where='Cuadrante '+(py<425?'superior ':'inferior ')+D;}
+  if(!k)return false;if(!(sndNow&&sndNow.k===k))sndPlay(k);const c=$('anim-cap');if(c){c.textContent='🩺 '+where+': '+SONIDOS[k].n;c.hidden=false;}return true;}
+window.onAuscTap=auscTap;
+
+// ---------- buscador de toda la guía
+const norm=s=>String(s).normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
+const strip=h=>String(h).replace(/<[^>]+>/g,'');
+function searchCard(q){const n=norm(q.trim());if(n.length<2)return '';const hit=t=>norm(strip(t)).includes(n);
+  const fs=FEAT.filter(f=>hit(f.nombre)||hit(f.resumen)||[f.pasos,f.clinica,f.software].some(a=>a&&a.some(x=>hit(x[1]))));
+  const ps=PROC.filter(p=>hit(p.t)||hit(p.d)||p.p.some(x=>hit(x[0])));
+  const gs=Object.keys(GLOS).filter(k=>hit(k)||hit(GLOS[k]));
+  const rs=RITMOS.filter(r=>hit(r.n)||hit(r.d)||hit(r.h));
+  const ss=Object.keys(SONIDOS).filter(k=>hit(SONIDOS[k].n)||hit(SONIDOS[k].d));
+  const cs=Object.keys(CASOS).filter(k=>hit(CASOS[k].t)||hit(CASOS[k].ves)||hit(CASOS[k].man)||(CASOS[k].hacer||[]).some(x=>hit(x[1])));
+  const tot=fs.length+ps.length+gs.length+rs.length+ss.length+cs.length;
+  const grp=(t,a,f)=>a.length?`<h3>${t}</h3><div class="sres">${a.map(f).join('')}</div>`:'';
+  return `<div class="eyebrow">Búsqueda</div><h1>«${q.trim()}»</h1><div class="node">${tot?tot+' resultado'+(tot>1?'s':''):'Sin resultados. Prueba con otra palabra.'}</div>
+   ${grp('Fichas del maniquí',fs,f=>`<button class="sr" data-go="f:${f.id}"><span class="dot" style="background:${TCOL[f.tema]}"></span><b>${f.nombre}</b><small>${strip(f.resumen).slice(0,110)}</small></button>`)}
+   ${grp('Procesos',ps,p=>`<button class="sr" data-go="p:${p.id}"><b>${p.t}</b><small>${p.d}</small></button>`)}
+   ${grp('Casos',cs,k=>`<button class="sr" data-go="c:${k}"><b>${CASOS[k].t}</b><small>${CASOS[k].ves}</small></button>`)}
+   ${grp('Ritmos de ECG',rs,r=>`<button class="sr" data-go="r:ritmos"><b>${r.n}</b><small>${r.d}</small></button>`)}
+   ${grp('Ruidos',ss,k=>`<button class="sr" data-go="s:${k}"><b>${SONIDOS[k].n}</b><small>${SONIDOS[k].d}</small></button>`)}
+   ${grp('Glosario',gs,k=>`<div class="sr gl"><b>${k}</b><small>${GLOS[k]}</small></div>`)}`;}
+function searchGo(g){const [t,v]=g.split(':');$('q-all').value='';
+  if(t==='f'){setMode('explorar');select(byId(v));}
+  else if(t==='p'){setMode('procesos');procId=null;pickProc(v);}
+  else if(t==='c'){setMode('casos');setCaso(v);}
+  else if(t==='r'){setMode('consulta');refSec='ritmos';renderRef();}
+  else if(t==='s'){setMode('consulta');refSec='sonidos';renderRef();setTimeout(()=>sndPlay(v),50);}}
+{const qa=$('q-all');let prev=null;
+ qa.addEventListener('input',()=>{const q=qa.value;if(q.trim().length>=2){if(prev===null)prev={mode};audioStop();card.classList.remove('navmin');card.innerHTML=searchCard(q);card.scrollTop=0;tag.textContent='Búsqueda';}
+   else if(prev){prev=null;setMode(mode);}});
+ qa.addEventListener('keydown',e=>{if(e.key==='Escape'){qa.value='';qa.dispatchEvent(new Event('input'));}});
+ card.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b){prev=null;searchGo(b.dataset.go);}});}
+
+// ---------- tarjetas de repaso (repetición espaciada tipo Leitner, se guarda en este dispositivo)
+let fcBox={};try{fcBox=JSON.parse(localStorage.getItem('hal-tarjetas')||'{}')||{};}catch(e){}
+const fcSave=()=>{try{localStorage.setItem('hal-tarjetas',JSON.stringify(fcBox));}catch(e){}};
+function fcDeck(){const d=[];
+  FEAT.forEach(f=>d.push({id:'f:'+f.id,tipo:'Ficha',q:`¿Qué se practica en «${f.nombre}»?`,a:strip(f.resumen)}));
+  Object.keys(GLOS).forEach(k=>d.push({id:'g:'+k,tipo:'Glosario',q:`¿Qué significa «${k}»?`,a:GLOS[k]}));
+  RITMOS.forEach(r=>d.push({id:'r:'+r.k,tipo:'Ritmo',q:`¿Cómo se reconoce: ${r.n}?`,a:r.d+' '+r.h}));
+  Object.keys(SONIDOS).forEach(k=>d.push({id:'s:'+k,tipo:'Ruido',q:`¿Cómo suena y qué indica: ${SONIDOS[k].n}?`,a:SONIDOS[k].d,snd:k}));return d;}
+let fc=null;
+function fcNext(){const deck=fcDeck(),w=c=>[8,4,2,1,.5][Math.min(4,fcBox[c.id]||0)];let tot=0;deck.forEach(c=>tot+=w(c));let r=Math.random()*tot,pick=deck[0];
+  for(const c of deck){r-=w(c);if(r<=0){pick=c;break;}}if(fc&&fc.c&&deck.length>1&&pick.id===fc.c.id)return fcNext();fc={...(fc||{n:0,ok:0}),c:pick,flip:false};fcShow();}
+function fcShow(){const c=fc.c,b=fcBox[c.id]||0,deck=fcDeck(),dom=deck.filter(x=>(fcBox[x.id]||0)>=3).length;
+  card.innerHTML=`<div class="eyebrow">Tarjetas de repaso · ${fc.n} vistas hoy · ${fc.ok} sabidas</div>
+   <div class="fc${fc.flip?' flip':''}"><span class="fct">${c.tipo} · nivel ${b+1} de 5</span><p class="fcq">${c.q}</p>${fc.flip?`<p class="fca">${c.a}</p>`:''}
+    ${c.snd?`<button class="sndb" data-snd="${c.snd}" aria-pressed="false" style="margin-top:12px"><span class="pl" aria-hidden="true">▶</span><span><b>Escuchar</b></span></button>`:''}</div>
+   <div class="row">${fc.flip?`<button class="btn primary" id="fc-si">Lo sabía</button><button class="btn" id="fc-no">No lo sabía</button>`:`<button class="btn primary" id="fc-flip">Voltear</button>`}<button class="btn" id="fc-end">Terminar</button></div>
+   <div class="pbar" style="margin-top:16px"><i style="width:${100*dom/deck.length}%"></i></div><p class="node">${dom} de ${deck.length} tarjetas dominadas. Las que no sabes vuelven a salir más seguido.</p>`;
+  if($('fc-flip'))$('fc-flip').onclick=()=>{fc.flip=true;fcShow();};
+  const ans=ok=>{audioStop();fc.n++;if(ok)fc.ok++;fcBox[c.id]=ok?Math.min(4,b+1):0;fcSave();fcNext();};
+  if($('fc-si'))$('fc-si').onclick=()=>ans(true);if($('fc-no'))$('fc-no').onclick=()=>ans(false);
+  $('fc-end').onclick=()=>{audioStop();fc=null;quiz.items=[];renderQuiz();};}
+
+// ---------- imprimir listas de cotejo
+function printProc(ids){const ps=PROC.filter(p=>ids.includes(p.id));const pa=$('printarea');
+  pa.innerHTML=ps.map(p=>`<section class="pp"><h1>${p.t}</h1><p class="pm">Simulador HAL S3201 · Lista de cotejo</p>
+   <table class="pf"><tr><td>Alumno: ____________________________</td><td>Fecha: ____________</td></tr><tr><td>Evaluador: _________________________</td><td>Intento: 1 ☐ 2 ☐ 3 ☐</td></tr></table>
+   <p>${p.d}</p><table class="pt"><thead><tr><th>#</th><th>Paso</th><th>Sí</th><th>No</th><th>Observaciones</th></tr></thead>
+   <tbody>${p.p.map(([t],i)=>`<tr><td>${i+1}</td><td>${t}</td><td>☐</td><td>☐</td><td></td></tr>`).join('')}</tbody></table>
+   <p class="pm">Pasos hechos: ____ de ${p.p.length} &nbsp;·&nbsp; Firma del evaluador: ______________________</p></section>`).join('');
+  document.body.classList.add('printing');setTimeout(()=>{window.print();},60);}
+window.addEventListener('afterprint',()=>document.body.classList.remove('printing'));
+card.addEventListener('click',e=>{const b=e.target.closest('[data-print]');if(!b)return;printProc(b.dataset.print==='all'?PROC.map(p=>p.id):[b.dataset.print]);});
 
 // ---------- pestañas
 const MODOS=['explorar','casos','procesos','consulta','examen'];
@@ -925,6 +1055,40 @@ const _setCaso=setCaso;setCaso=k=>{_setCaso(k);tag.textContent='Monitor · '+CAS
 
 // ---------- casos con decisiones: el alumno elige qué hacer y HAL mejora o empeora
 const SIM={
+ mega:{reloj:1,intro:'Megacódigo con reloj. Un hombre de 60 años se desploma en la sala de espera. Cada decisión gasta tiempo del paro; al final verás tu tiempo hasta la primera descarga.',ini:'a',n:{
+  a:{v:{r:'asys',hr:0,sys:0,dia:0,rr:0,spo2:0,etco2:0,temp:36.8},a3d:'pulsos',txt:'Está en el piso, no responde. Llegas tú primero.',
+   ops:[{t:'Revisar respiración y pulso carotídeo (máximo 10 s) y pedir ayuda y el desfibrilador',ir:'b',ok:1,dt:15,fb:'Correcto: confirmar el paro y activar al equipo es lo primero.'},
+    {t:'Dar dos ventilaciones de rescate antes de todo',ir:'b',ok:0,dt:30,fb:'En el adulto se empieza por confirmar el paro y comprimir; las ventilaciones van después.'},
+    {t:'Tomar la presión arterial',ir:'b',ok:0,dt:60,fb:'En un paciente que no responde no hay tiempo para la PA: primero pulso y respiración.'}]},
+  b:{v:{r:'asys',hr:0,sys:0,dia:0,rr:0,spo2:0,etco2:0,temp:36.8},a3d:'rcp',txt:'No respira y no tiene pulso. El equipo viene en camino con el carro rojo.',rcp:1,
+   ops:[{t:'Iniciar compresiones de alta calidad y colocar los parches en cuanto llegue el monitor',ir:'c',ok:1,dt:60,fb:'Bien: cada minuto sin RCP baja mucho la supervivencia.'},
+    {t:'Canalizar una vena antes de comprimir',ir:'c',ok:0,dt:120,fb:'La vía IV puede esperar: las compresiones y la descarga no.'},
+    {t:'Esperar a que llegue el médico',ir:'c',ok:0,dt:120,fb:'Cualquiera del equipo debe empezar la RCP de inmediato.'}]},
+  c:{v:{r:'vf',hr:0,sys:0,dia:0,rr:0,spo2:0,etco2:12,temp:36.8},a3d:'desfib',txt:'El monitor muestra fibrilación ventricular.',
+   ops:[{t:'Descarga de 200 J bifásica y reanudar la RCP de inmediato',ir:'d',ok:1,dt:15,shock:1,fb:'Correcto: FV = descarga lo antes posible y volver a comprimir sin revisar pulso.'},
+    {t:'Revisar el pulso antes de descargar',ir:'d',ok:0,dt:20,shock:1,fb:'Con FV en el monitor no hay pulso: revisar solo retrasa la descarga.'},
+    {t:'Cardioversión sincronizada',ir:'c2',ok:0,dt:30,fb:'En FV no hay QRS con qué sincronizar: el equipo no descarga. Se usa desfibrilación.'}]},
+  c2:{v:{r:'vf',hr:0,sys:0,dia:0,rr:0,spo2:0,etco2:10,temp:36.8},a3d:'desfib',txt:'El desfibrilador no descarga en modo sincronizado. Sigue en FV.',
+   ops:[{t:'Quitar la sincronización y descargar a 200 J',ir:'d',ok:1,dt:10,shock:1,fb:'Bien, pero perdiste segundos valiosos.'}]},
+  d:{v:{r:'vf',hr:0,sys:0,dia:0,rr:0,spo2:0,etco2:14,temp:36.8},a3d:'rcp',rcp:1,txt:'Pasan 2 minutos de RCP. Ya hay acceso IV. Revisas el ritmo: sigue en FV.',
+   ops:[{t:'Segunda descarga, RCP 2 minutos y epinefrina 1 mg IV',ir:'e',ok:1,dt:120,shock:1,fb:'Correcto: después de la segunda descarga entra la epinefrina, cada 3 a 5 minutos.'},
+    {t:'Amiodarona 300 mg sin descargar',ir:'e',ok:0,dt:120,fb:'La descarga es lo que más ayuda en FV; los fármacos acompañan, no la sustituyen.'},
+    {t:'Parar la RCP para intubar',ir:'e',ok:0,dt:150,fb:'La intubación no debe interrumpir las compresiones; mientras tanto basta la bolsa-mascarilla.'}]},
+  e:{v:{r:'vf',hr:0,sys:0,dia:0,rr:0,spo2:0,etco2:16,temp:36.8},a3d:'desfib',txt:'Otros 2 minutos. Sigue en FV.',
+   ops:[{t:'Tercera descarga, RCP y amiodarona 300 mg IV',ir:'f',ok:1,dt:120,shock:1,fb:'Correcto: la amiodarona se da tras la tercera descarga (o lidocaína si no hay).'},
+    {t:'Epinefrina cada minuto',ir:'f',ok:0,dt:120,fb:'La epinefrina va cada 3 a 5 minutos; más seguido no mejora el resultado.'},
+    {t:'Suspender la reanimación',ir:'x',ok:0,dt:0,fb:'Con FV hay que seguir: es el ritmo con mejor pronóstico.'}]},
+  x:{v:{r:'asys',hr:0,sys:0,dia:0,rr:0,spo2:0,etco2:0,temp:36.8},txt:'Se suspendió la reanimación.',fin:'mal',cierre:'En FV persistente se sigue con RCP, descargas, epinefrina y antiarrítmico, y se buscan causas reversibles (las H y las T).'},
+  f:{v:{r:'sinus',hr:96,sys:0,dia:0,rr:0,spo2:0,etco2:38,temp:36.8},a3d:'pulsos',txt:'Al revisar el ritmo aparece un ritmo organizado y el EtCO₂ subió de golpe a 38.',
+   ops:[{t:'Revisar el pulso',ir:'g',ok:1,dt:10,fb:'Correcto: con ritmo organizado se revisa pulso, y el salto del EtCO₂ sugiere que volvió la circulación.'},
+    {t:'Otra descarga',ir:'f2',ok:0,dt:15,shock:1,fb:'Un ritmo organizado no se desfibrila.'},
+    {t:'Seguir 2 minutos de RCP sin revisar',ir:'g',ok:0,dt:120,fb:'No es lo ideal: con un ritmo organizado y EtCO₂ alto conviene revisar el pulso.'}]},
+  f2:{v:{r:'asys',hr:0,sys:0,dia:0,rr:0,spo2:0,etco2:8,temp:36.8},txt:'Tras la descarga innecesaria el monitor muestra asistolia.',fin:'mal',cierre:'Nunca se descarga un ritmo organizado. En asistolia: RCP y epinefrina, sin descargas.'},
+  g:{v:{r:'sinus',hr:96,sys:86,dia:52,rr:10,spo2:91,etco2:38,temp:36.8},a3d:'bvm',txt:'Tiene pulso: FC 96, PA 86/52, SpO₂ 91. Recuperó la circulación.',
+   ops:[{t:'Cuidados posparo: SpO₂ 92 a 98 %, PA sistólica de 90 o más, ECG de 12 derivaciones',ir:'h',ok:1,dt:60,fb:'Correcto: oxigenar sin exceso, sostener la presión y buscar un infarto.'},
+    {t:'Ventilar rápido, 30 por minuto',ir:'h',ok:0,dt:60,fb:'Hiperventilar baja el CO₂ y el flujo al cerebro: se ventila 1 cada 6 segundos.'},
+    {t:'Retirar el monitor: ya pasó lo peor',ir:'h',ok:0,dt:30,fb:'Tras un paro puede volver a fibrilar: el monitor se queda.'}]},
+  h:{v:{r:'sinus',hr:90,sys:104,dia:66,rr:10,spo2:95,etco2:38,temp:36.8},txt:'Estable: FC 90, PA 104/66, SpO₂ 95. Se traslada a terapia intensiva.',fin:'bien',cierre:'Repaso: confirmar el paro, RCP inmediata, descarga temprana, epinefrina tras la 2.ª descarga, amiodarona tras la 3.ª y cuidados posparo.'}}},
  bradi:{intro:'Hombre de 68 años, mareado y pálido. Ya tiene monitor y una vía IV.',ini:'a',n:{
   a:{v:{r:'sinus',hr:40,sys:84,dia:52,rr:16,spo2:94,etco2:38,temp:36.8},txt:'FC 40, PA 84/52. Dice que se siente débil y que “se le va la luz”.',
    ops:[{t:'Atropina 1 mg IV',ir:'b',ok:1,fb:'Bien: es el primer fármaco en una bradicardia con síntomas.'},
@@ -996,21 +1160,23 @@ const SIM={
   c:{v:{r:'sinus',hr:102,sys:108,dia:64,rr:20,spo2:95,etco2:36,temp:38.1},txt:'Con norepinefrina la PA es 108/64 y empieza a orinar.',fin:'bien',cierre:'Siguiente paso: cambiar la sonda y controlar el foco de infección.'}}}
 };
 let sim=null;
-function simStart(k){const S=SIM[k];sim={k,nodo:S.ini,ok:0,mal:0,pasos:0,fb:null,hist:[]};simShow();}
-function simShow(){const S=SIM[sim.k],N=S.n[sim.nodo];mstate={...N.v,t:CASOS[sim.k].t};if(view!=='mon')setView('mon');clearMon();
-  const fin=N.fin,res={bien:['ok','Buen resultado'],medio:['','Resultado regular'],mal:['no','Mal resultado']}[fin]||null;
+function simStart(k){const S=SIM[k];sim={k,nodo:S.ini,ok:0,mal:0,pasos:0,fb:null,hist:[],t:0,t1:null};simShow();}
+function simShow(){const S=SIM[sim.k],N=S.n[sim.nodo];mstate={...N.v,t:CASOS[sim.k].t};if(!S.reloj&&view!=='mon')setView('mon');clearMon();
+  if(S.reloj&&view==='man'&&window.onSelect3D)onSelect3D(N.a3d?byId(N.a3d):null,true);
+  let fin=N.fin;if(S.reloj&&fin==='bien'&&sim.ok<sim.pasos)fin='medio';const res={bien:['ok','Buen resultado'],medio:['','Resultado regular'],mal:['no','Mal resultado']}[fin]||null;
   card.innerHTML=`${casoNav()}<div class="eyebrow">Caso con decisiones · ${CASOS[sim.k].t}</div><h1>${fin?res[1]:'¿Qué haces?'}</h1>
    ${sim.pasos===0?`<p>${S.intro}</p>`:''}
+   ${S.reloj?`<div class="reloj"><span>⏱ Tiempo del paro</span><b>${mmss(sim.t)}</b>${sim.t1!=null?`<span>1.ª descarga: ${mmss(sim.t1)}</span>`:''}</div>`:''}
    ${sim.fb?`<p class="${sim.fb.ok?'ok':'no'}">${sim.fb.ok?'✓':'✗'} ${sim.fb.t}</p>`:''}
    <div class="vit"><div><span>FC</span><b>${N.v.hr||'---'}</b></div><div><span>PA</span><b>${N.v.sys?N.v.sys+'/'+N.v.dia:'---'}</b></div><div><span>SpO₂</span><b>${N.v.spo2||'---'}</b></div><div><span>FR</span><b>${N.v.rr}</b></div><div><span>EtCO₂</span><b>${N.v.etco2}</b></div><div><span>Temp</span><b>${N.v.temp.toFixed(1)}</b></div></div>
-   <p>${N.txt}</p>
-   ${fin?`<p class="analog">${N.cierre}</p><p class="node">Decisiones correctas: ${sim.ok} de ${sim.pasos}</p>
+   <p>${N.txt}</p>${N.rcp&&!fin?metroHTML():''}
+   ${fin?`<p class="analog">${N.cierre}</p><p class="node">Decisiones correctas: ${sim.ok} de ${sim.pasos}</p>${S.reloj?`<p class="node">Tiempo total: ${mmss(sim.t)} · primera descarga: ${sim.t1!=null?mmss(sim.t1)+(sim.t1<=180?' (meta: antes de 3 minutos ✓)':' (meta: antes de 3 minutos ✗)'):'no hubo'}</p>`:''}
      <div class="row"><button class="btn primary" id="sim-again">Repetir el caso</button><button class="btn" id="sim-out">Volver al caso</button></div>`
     :`<div class="simops">${N.ops.map((o,i)=>`<button class="btn simop" data-o="${i}">${o.t}</button>`).join('')}</div>
      <div class="row"><button class="btn" id="sim-out">Salir</button></div>`}
    <p class="legend"><span class="src c">C</span>Caso de práctica basado en guías clínicas generales (ACLS y sepsis). Confírmalo con las guías vigentes de tu institución.</p>`;
   card.scrollTop=0;tag.textContent='Caso · '+CASOS[sim.k].t;
-  card.querySelectorAll('[data-o]').forEach(b=>b.onclick=()=>{const o=N.ops[+b.dataset.o];sim.pasos++;if(o.ok)sim.ok++;sim.fb={ok:o.ok,t:o.fb};sim.nodo=o.ir;simShow();});
+  card.querySelectorAll('[data-o]').forEach(b=>b.onclick=()=>{const o=N.ops[+b.dataset.o];audioStop();sim.t+=o.dt||0;if(o.shock&&sim.t1==null)sim.t1=sim.t;sim.pasos++;if(o.ok)sim.ok++;sim.fb={ok:o.ok,t:o.fb};sim.nodo=o.ir;simShow();});
   if($('sim-again'))$('sim-again').onclick=()=>simStart(sim.k);
   $('sim-out').onclick=()=>{sim=null;mstate={...CASOS[casoId]};clearMon();renderCaso();tag.textContent='Monitor · '+CASOS[casoId].t;};}
 card.addEventListener('click',e=>{const b=e.target.closest('#sim-go');if(b)simStart(casoId);});
@@ -1086,14 +1252,14 @@ const procSave=()=>{try{localStorage.setItem(PKEY,JSON.stringify(procDone));}cat
 function procCard(){const P=PROC.find(x=>x.id===procId);
   if(!P)return `${procNav()}<div class="eyebrow">Procesos · paso a paso</div><h1>Procedimientos</h1>
    <p>Elige un procedimiento de arriba. Cada uno trae una lista de cotejo: marca los pasos mientras practicas en HAL. Con <b>Ver en HAL</b> se ilumina el punto del maniquí donde se hace ese paso.</p>
-   <p class="node">Tus marcas se guardan en este dispositivo.</p>`;
+   <p class="node">Tus marcas se guardan en este dispositivo.</p><div class="row"><button class="btn" data-print="all">Imprimir todas las listas de cotejo</button></div>`;
   const d=procDone[P.id]||[],n=d.filter(Boolean).length;
   return `${procNav()}<div class="eyebrow">Procesos · paso a paso</div><h1>${P.t}</h1><div class="node">${n} de ${P.p.length} pasos</div>
    <div class="pbar"><i style="width:${100*n/P.p.length}%"></i></div>
    ${clipHTML(P.f)}<p>${P.d}</p>${P.id==='rcp'?metroHTML():''}${DIAGMAP[P.f]?diagHTML(DIAGMAP[P.f]):''}
    <ol class="steps">${P.p.map(([t,f],i)=>`<li><label><input type="checkbox" data-s="${i}" ${d[i]?'checked':''}><span>${t}</span></label>${f?`<button class="chip sm vh" data-ver="${f}" aria-pressed="${procFoco===f}">Ver en HAL</button>`:''}</li>`).join('')}</ol>
    ${n===P.p.length?'<p class="ok">¡Completaste todos los pasos!</p>':''}
-   <div class="row"><button class="btn" id="p-reset">Borrar marcas</button></div>
+   <div class="row"><button class="btn" id="p-reset">Borrar marcas</button><button class="btn" data-print="${P.id}">Imprimir lista de cotejo</button></div>
    <p class="legend"><span class="src c">C</span>Pasos clínicos generales; confírmalos con tus guías y el manual del simulador. El video es de la ficha relacionada.</p>`;}
 function renderProc(){audioStop();card.classList.remove('navmin');card.innerHTML=procCard();card.scrollTop=0;if(procId){const P=PROC.find(x=>x.id===procId);addSubs($('vid'),P.f);}}
 card.addEventListener('change',e=>{const c=e.target.closest('[data-s]');if(!c||mode!=='procesos')return;const a=procDone[procId]=procDone[procId]||[];a[+c.dataset.s]=c.checked;procSave();
@@ -1215,8 +1381,8 @@ function diagHTML(k,head=true){const d=DIAG[k];if(!d)return '';
    <ol class="dleg">${d.pts.map((p,i)=>`<li><i style="background:${p[2]};color:${/f2f2f2|e7c21e/.test(p[2])?'#222':'#fff'}">${i+1}</i><span><b>${p[3]}</b>: ${p[4]}</span></li>`).join('')}</ol>
    <figcaption><span class="src c">C</span>${d.nota} D y I son la derecha y la izquierda del paciente.</figcaption></figure>`;}
 const DIAGMAP={desfib:'desfib',ecg:'ecg',corazon:'focos',im:'inyec',io:'inyec'};
-const REFSEC={progreso:'Mi progreso',valores:'Valores normales',ritmos:'Ritmos de ECG',sonidos:'Ruidos para auscultar',diag:'Diagramas',cuidado:'Cuidado del simulador',glosario:'Glosario',app:'Usar sin internet'};
-const REFICO={progreso:'★',sonidos:'♪',valores:'❤',ritmos:'〰',diag:'✚',cuidado:'✦',glosario:'Aa',app:'⇩'},REFDESC={progreso:'Fichas, procesos y exámenes',sonidos:'Corazón, pulmón y abdomen',valores:'Signos vitales del adulto',ritmos:'Trazos para reconocer',diag:'Dónde va cada cosa',cuidado:'Limpieza y guardado',glosario:'Términos y siglas',app:'Instalar y usar offline'};
+const REFSEC={progreso:'Mi progreso',valores:'Valores normales',acls:'Algoritmos ACLS',ritmos:'Ritmos de ECG',sonidos:'Ruidos para auscultar',diag:'Diagramas',cuidado:'Cuidado del simulador',glosario:'Glosario',app:'Usar sin internet'};
+const REFICO={acls:'⇣',progreso:'★',sonidos:'♪',valores:'❤',ritmos:'〰',diag:'✚',cuidado:'✦',glosario:'Aa',app:'⇩'},REFDESC={acls:'Paro, bradicardia y taquicardia',progreso:'Fichas, procesos y exámenes',sonidos:'Corazón, pulmón y abdomen',valores:'Signos vitales del adulto',ritmos:'Trazos para reconocer',diag:'Dónde va cada cosa',cuidado:'Limpieza y guardado',glosario:'Términos y siglas',app:'Instalar y usar offline'};
 function navGrid(attr,label,items){return `<nav class="refnav" aria-label="${label}">${items.map(o=>`<button class="refb" data-${attr}="${o.k}" aria-pressed="${!!o.on}"><span class="ri${o.cls?' '+o.cls:''}" aria-hidden="true">${o.ico}</span><span><b>${o.t}</b><small>${o.d}</small></span></button>`).join('')}</nav>`;}
 function refNav(){return navGrid('ref','Secciones de consulta',Object.entries(REFSEC).map(([k,t])=>({k,t,d:REFDESC[k],ico:REFICO[k],on:k===refSec})));}
 function casoNav(){return navGrid('caso','Casos de ejemplo',Object.entries(CASOS).map(([k,c])=>({k,t:c.t,d:c.hr?`FC ${c.hr} · PA ${c.sys}/${c.dia} · SpO₂ ${c.spo2}`:'Paro: sin pulso ni presión',ico:c.hr||'—',cls:(!c.hr||c.hr<50||c.hr>120||(c.spo2&&c.spo2<92))?'alt':'',on:k===casoId})));}
@@ -1234,6 +1400,7 @@ function refCard(){let h=`${refNav()}<div class="eyebrow">Consulta rápida</div>
    <p class="node">En las fichas, las palabras subrayadas con puntos también muestran su significado al tocarlas.</p>`;
   if(refSec==='app')h+=appHTML();
   if(refSec==='progreso')h+=progresoHTML();
+  if(refSec==='acls')h+=aclsHTML();
   if(refSec==='sonidos')h+=`<p>Toca un ruido para oírlo en ciclo; tócalo otra vez para detenerlo. Así suenan, más o menos, los que HAL reproduce en cada foco.</p>${sndHTML(['cor_normal','cor_soplo','cor_s3','cor_taqui'],'Corazón')}${sndHTML(['pul_normal','pul_sibil','pul_estert','pul_dismin'],'Pulmones')}${sndHTML(['estridor','intestino'],'Vía aérea y abdomen')}`;
   return h;}
 function glosList(q){const n=s=>s.normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();q=n(q||'');
@@ -1519,7 +1686,8 @@ try{
      if(mode==='examen'){if(h&&window.onExamTap){const q=pivot.worldToLocal(h.point.clone());onExamTap({px:q.x/Wimg*800+400,py:(H/2-q.y)/H*1000,w:h.point.clone()});dirty=true;}return;}
      if(h){// punto tocado en el marco del maniquí de pie → coordenadas de la imagen frontal (800×1000)
        const q=pivot.worldToLocal(h.point.clone()),px=q.x/Wimg*800+400,py=(H/2-q.y)/H*1000,dx=Math.abs(px-400);
-       reg=py<170?'cabeza':py<215&&dx<70?'cuello':dx>=130&&py<620?'brazo':py<350?'torax':py<470?'abdomen':py<600?'pelvis':'pierna';}
+       reg=py<170?'cabeza':py<215&&dx<70?'cuello':dx>=130&&py<620?'brazo':py<350?'torax':py<470?'abdomen':py<600?'pelvis':'pierna';
+       if(window.onAuscTap&&onAuscTap(px,py)){dirty=true;return;}}
      window.onBodyTap&&onBodyTap(e.clientX-s.left,e.clientY-s.top,!!h,reg);});}
   let dirty=true;
   // ---------- Zoom y animaciones por parte
