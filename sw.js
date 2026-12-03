@@ -2,13 +2,13 @@
 // La página se pide primero a la red (para recibir cambios) y si no hay señal se usa la copia guardada.
 // Modelo, instrumentos, imágenes, three.js y fuentes: primero la copia guardada.
 // Videos: solo los que se guardaron con el botón "Guardar los videos", con soporte de rangos para Safari.
-const V='hal-v4',CORE=['./','index.html','hal.gltf.json','manifest.json','icon-192.png','icon-512.png',
+const V='hal-v5',CORE=['./','index.html','hal.gltf.json','manifest.json','icon-192.png','icon-512.png',
  'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js',
  'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/loaders/GLTFLoader.js',
  'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/controls/OrbitControls.js',
  'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/utils/BufferGeometryUtils.js',
  'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/environments/RoomEnvironment.js'];
-const PROPS=['bpcuff','bvm','eye','hands','iodrill','oximeter','paddles','stetho','syringe','tourniquet'].map(p=>'props/'+p+'.gltf.json');
+const PROPS=['aed','monitor','ventilador'].map(p=>'props/'+p+'.gltf.json');
 self.addEventListener('install',e=>{e.waitUntil(caches.open(V).then(c=>Promise.all([...CORE,...PROPS].map(u=>c.add(u).catch(()=>{})))).then(()=>self.skipWaiting()));});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==V&&k!=='hal-videos').map(k=>caches.delete(k)))).then(()=>self.clients.claim()));});
 async function fromVideos(req){const c=await caches.open('hal-videos');const url=new URL(req.url);const hit=await c.match(url.pathname.replace(/^.*\/clips\//,'clips/'))||await c.match(req.url);
