@@ -2,7 +2,7 @@
 // La página se pide primero a la red (para recibir cambios) y si no hay señal se usa la copia guardada.
 // Modelo, instrumentos, imágenes, three.js y fuentes: primero la copia guardada.
 // Videos: solo los que se guardaron con el botón "Guardar los videos", con soporte de rangos para Safari.
-const V='hal-v12',CORE=['./','index.html','hal.gltf.json','manifest.json','icon-192.png','icon-512.png',
+const V='hal-v13',CORE=['./','index.html','hal.gltf.json','manifest.json','icon-192.png','icon-512.png',
  'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js',
  'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/loaders/GLTFLoader.js',
  'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/controls/OrbitControls.js',
