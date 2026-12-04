@@ -1825,11 +1825,13 @@ try{
   // equipos de Meshy (props/*.gltf.json): apoyados en su base, centrados y escalados a una altura dada; cada uso es una copia
   const meshyCache={};
   const SCR={w:.76,h:.47,x:-.02,y:.685,z:.52}; // pantalla del monitor en fracciones de su caja (se ajusta al modelo)
-  const meshy=async(k,size,dim='y')=>{if(meshyCache[k]===undefined){try{const g=await loadModel('prop-'+k),o=g.scene;
+  // si mientras se descargaba el modelo ya se eligió otra ficha, se corta la animación vieja (no deja restos en la nueva)
+  const STALE='stale';
+  const meshy=async(k,size,dim='y')=>{const t0=animToken;if(meshyCache[k]===undefined){try{const g=await loadModel('prop-'+k),o=g.scene;
         o.traverse(m=>{if(m.isMesh){m.castShadow=true;m.receiveShadow=true;if(m.material){m.material.envMapIntensity=.9;}}});
         const b=new THREE.Box3().setFromObject(o),c=b.getCenter(new THREE.Vector3());o.position.set(-c.x,-b.min.y,-c.z);
         const w=new THREE.Group();w.add(o);w.userData.size=b.getSize(new THREE.Vector3());meshyCache[k]=w;}catch(e){console.warn('meshy',k,e);meshyCache[k]=null;}}
-    const src=meshyCache[k];if(!src)return null;const c=src.clone(true),sz=src.userData.size;c.userData.size=sz;
+    if(t0!==animToken)throw STALE;const src=meshyCache[k];if(!src)return null;const c=src.clone(true),sz=src.userData.size;c.userData.size=sz;
     c.scale.setScalar(size/(dim==='max'?Math.max(sz.x,sz.y,sz.z):sz[dim]));return c;};
   const fx=new THREE.Group();scene.add(fx);
   // monitor 3D en un pedestal junto a la cama; stateAt(t) da {r,hr,spo2,label,cpr} y la pantalla dibuja el ECG con las mismas fórmulas del monitor 2D
@@ -1861,8 +1863,8 @@ try{
       tx.needsUpdate=true;});
     return mo;};
   // caso de la pestaña Casos sobre el maniquí: monitor con el caso, labios azules si la SpO₂ está baja y una vista de todo el paciente
-  // las animaciones se arman en fila: si llega otra mientras una todavía carga un modelo, la nueva espera y borra todo lo de la anterior
-  let fxChain=Promise.resolve();const queued=fn=>(...a)=>{const tok=++animToken;return fxChain=fxChain.then(()=>tok===animToken?fn(tok,...a):null).catch(()=>{});};
+  // cada animación lleva su número; las que se quedan viejas se cortan al terminar de cargar (ver meshy/mkProp)
+  const queued=fn=>(...a)=>{const tok=++animToken;return fn(tok,...a).catch(e=>{if(e!=='stale')console.warn(e);});};
   window.onCase3D=queued(async (tok,k)=>{clearFx();EYES.forEach(e=>e.g.visible=false);dirty=true;const c=CASOS[k];if(!c)return;
     const tg=A('rcp').p.clone().lerp(A('intubacion').p,.35).lerp(V3(BEDI?BEDI.BW/2+H*.16:0,BEDI?BEDI.top+H*.2:0,BEDI?-BEDI.BL*.3:0),.25),dir=new THREE.Vector3(-.25,.25,.75).add(new THREE.Vector3(0,.9,.35)).normalize();
     flyTo(tg.clone().addScaledVector(dir,1.55*1.6/Math.min(1.25,Math.max(.7,camera.aspect))),tg);
@@ -2023,12 +2025,13 @@ try{
         const w=r<R0?1:.5+.5*Math.cos(Math.PI*(r-R0)/(R1-R0)),wd=r<R0?0:-.5*Math.PI/(R1-R0)*Math.sin(Math.PI*(r-R0)/(R1-R0));
         const rl=r>1e-6?rv.clone().normalize().add(cen).applyMatrix4(Mi).sub(cen.clone().applyMatrix4(Mi)).normalize():new THREE.Vector3();
         list.push({i,w,wd,p:new THREE.Vector3().fromBufferAttribute(P,i),n:Nn?new THREE.Vector3().fromBufferAttribute(Nn,i):null,rl});}
-      if(list.length)jobs.push({P,Nn,list,dl});});
+      if(list.length){let a=1e9,b=-1;list.forEach(q=>{a=Math.min(a,q.i);b=Math.max(b,q.i);});jobs.push({P,Nn,list,dl,a,b});}});
     // los broches y parches dibujados encima también bajan con la piel
     const dets=[];det.children.forEach(o=>{const v=o.position.clone().sub(cen),h=v.dot(nrm),r=el(v.addScaledVector(nrm,-h));if(r<R1&&Math.abs(h)<.06)dets.push({o,b:o.position.clone(),w:r<R0?1:.5+.5*Math.cos(Math.PI*(r-R0)/(R1-R0))});});
-    const set=D=>{dets.forEach(q=>q.o.position.copy(q.b).addScaledVector(nrm,-D*q.w));jobs.forEach(({P,Nn,list,dl})=>{for(const q of list){P.setXYZ(q.i,q.p.x+dl.x*D*q.w,q.p.y+dl.y*D*q.w,q.p.z+dl.z*D*q.w);
+    const set=D=>{dets.forEach(q=>q.o.position.copy(q.b).addScaledVector(nrm,-D*q.w));jobs.forEach(({P,Nn,list,dl,a,b})=>{for(const q of list){P.setXYZ(q.i,q.p.x+dl.x*D*q.w,q.p.y+dl.y*D*q.w,q.p.z+dl.z*D*q.w);
         if(Nn){const s=D*q.wd;const x=q.n.x+q.rl.x*s,y=q.n.y+q.rl.y*s,z=q.n.z+q.rl.z*s,l=Math.hypot(x,y,z)||1;Nn.setXYZ(q.i,x/l,y/l,z/l);}}
-      P.needsUpdate=true;if(Nn)Nn.needsUpdate=true;});dirty=true;};
+      // solo se sube a la GPU el tramo de vértices que cambió
+      [P,Nn].forEach(X=>{if(!X)return;if(X.addUpdateRange){X.clearUpdateRanges();X.addUpdateRange(a*X.itemSize,(b-a+1)*X.itemSize);}else if(X.updateRange){X.updateRange.offset=a*X.itemSize;X.updateRange.count=(b-a+1)*X.itemSize;}X.needsUpdate=true;});});dirty=true;};
     onClear.push(()=>set(0));return set;};
   // estetoscopio: campana con diafragma y manguera que sale hacia el lado
   const steth=id=>{const [px,py]=ANCHOR[id];const h=hitF(px,py);if(!h)return null;const g=new THREE.Group();g.position.copy(h.p);g.quaternion.setFromUnitVectors(V3(0,1,0),h.n);fxL.add(g);
@@ -2070,7 +2073,7 @@ try{
     for(let i=0;i<n;i++){const m=new THREE.Mesh(sph,mat(color,.9));m.scale.setScalar(size);fx.add(m);ps.push({m,o:i/n,r:new THREE.Vector3((Math.random()-.5)*spread,(Math.random()-.5)*spread,(Math.random()-.5)*spread)});}
     const d=dir.clone().normalize();
     return t=>ps.forEach(p=>{const x=((t/life+p.o)%1),s=x*life;p.m.position.copy(from).add(p.r).addScaledVector(d,speed*s);p.m.position.y-=gravity*s*s;p.m.material.opacity=.9*(1-x);});};
-  const mkProp=async(k,id,{size=.12,off=.05,tilt=0,along=null,face=false,shift=null}={})=>{const p=await loadProp(k);if(!p)return null;const a=A(id);
+  const mkProp=async(k,id,{size=.12,off=.05,tilt=0,along=null,face=false,shift=null}={})=>{const t0=animToken,p=await loadProp(k);if(t0!==animToken)throw STALE;if(!p)return null;const a=A(id);
     const g=new THREE.Group();const c=p.clone(true);c.scale.setScalar(size/p.userData.max);g.add(c);
     const dir=(along||a.n).clone().normalize();if(face){c.children[0].rotation.set(0,0,0);g.quaternion.setFromUnitVectors(new THREE.Vector3(0,0,1),dir);}else g.quaternion.setFromUnitVectors(UP,dir);if(tilt)g.rotateX(tilt);
     g.userData={base:a.p.clone().addScaledVector(dir,off+size/2).add(shift||new THREE.Vector3()),dir};g.position.copy(g.userData.base);fx.add(g);return g;};
