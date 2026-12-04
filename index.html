@@ -2163,12 +2163,12 @@ try{
       const res=cyl(3*u,3*u,40*u,blue,12);res.position.y=by+96*u;arm.add(res);
       const sq=t=>{const x=(t%5)/5;return x<.16?Math.sin(x/.16*Math.PI/2):x<.4?Math.cos((x-.16)/.24*Math.PI/2):0;};
       // mano en C-E: pulgar e índice sobre la mascarilla, los otros dedos jalan la mandíbula
-      const ce=glove(1);ce.userData.pose({f:[.55,.95,1.0,1.05],th:.55,spread:.25});ce.quaternion.copy(basis(V3(.22,-1,0),V3(0,0,1)));ce.position.set(-4*u,hy*.62,hz+8*u);g.add(ce);forearm(ce,V3(0,-28*u,0),V3(0,-1,.3),140*u);
+      const ce=glove(1);ce.userData.pose({f:[.55,.95,1.0,1.05],th:.55,spread:.25});ce.quaternion.copy(basis(V3(.12,-1,0),V3(-.35,0,1)));ce.position.set(-27*u,hy*.42,hz+2*u);g.add(ce);forearm(ce,V3(0,-28*u,0),V3(0,-1,.3),140*u);
       // la otra mano rodea la bolsa y la aprieta
       const sqz=glove(-1,.5);sqz.quaternion.copy(basis(V3(0,0,-1),V3(1,0,0)));arm.add(sqz);forearm(sqz,V3(0,-26*u,0),V3(-1,-.35,-.15),140*u);
       const l=lungs(t=>sq(t-.25));
       return t=>{l(t);const k=sq(t);bag.scale.set(30*u*(1-.45*k),66*u*(1-.04*k),30*u*(1-.45*k));
-        const bx=30*u*(1-.45*k)+6*u;sqz.position.set(bx,by-6*u,22*u);sqz.userData.pose({f:[.75+.4*k,.8+.4*k,.85+.4*k,.9+.4*k],th:.5+.3*k,spread:.15});};}},
+        const bx=30*u*(1-.45*k)+7*u;sqz.position.set(bx,by-6*u,24*u);sqz.userData.pose({f:[.75+.4*k,.8+.4*k,.85+.4*k,.9+.4*k],th:.05,spread:.15});};}},
     pulmones:{z:.7,cap:'Ruidos pulmonares por zona; el pecho sube y baja con la respiración.',make:()=>{steth('pulmones');const l=lungs(),r=mkRings('pulmones',0x58c7ff,60/14,2,.1);return t=>{l(t);r(t);};}},
     torax:{z:.6,cap:'Descompresión con aguja en el 2.º espacio intercostal: el aire atrapado sale del tórax.',make:()=>{const h=hitF(...ANCHOR.torax);if(!h)return null;const g=syringe(h.p,h.n,{liquid:0xffffff,big:1.3,sc:1.5,hub:0xf28a1d});g.userData.liq.visible=false;
       const a=A('torax');const p=mkParticles(a.p,a.n,0xdff6ff,{speed:.12});return t=>{inject(g,t,22*u,3,false);if((t%3)/3>.3)p(t);};}},
