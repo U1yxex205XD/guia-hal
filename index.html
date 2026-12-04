@@ -2031,7 +2031,7 @@ try{
     const set=D=>{dets.forEach(q=>q.o.position.copy(q.b).addScaledVector(nrm,-D*q.w));jobs.forEach(({P,Nn,list,dl,a,b})=>{for(const q of list){P.setXYZ(q.i,q.p.x+dl.x*D*q.w,q.p.y+dl.y*D*q.w,q.p.z+dl.z*D*q.w);
         if(Nn){const s=D*q.wd;const x=q.n.x+q.rl.x*s,y=q.n.y+q.rl.y*s,z=q.n.z+q.rl.z*s,l=Math.hypot(x,y,z)||1;Nn.setXYZ(q.i,x/l,y/l,z/l);}}
       // solo se sube a la GPU el tramo de vértices que cambió
-      [P,Nn].forEach(X=>{if(!X)return;if(X.addUpdateRange){X.clearUpdateRanges();X.addUpdateRange(a*X.itemSize,(b-a+1)*X.itemSize);}else if(X.updateRange){X.updateRange.offset=a*X.itemSize;X.updateRange.count=(b-a+1)*X.itemSize;}X.needsUpdate=true;});});dirty=true;};
+      [P,Nn].forEach(X=>{if(!X)return;if(X.addUpdateRange){X.clearUpdateRanges();X.addUpdateRange(a*X.itemSize,(b-a+1)*X.itemSize);}else if(X.updateRange){X.updateRange.offset=a*X.itemSize;X.updateRange.count=(b-a+1)*X.itemSize;}X.needsUpdate=true;});});};  // sin dirty: los puntos no se mueven y redibujarlos en cada cuadro impedía hacer clic en ellos
     onClear.push(()=>set(0));return set;};
   // estetoscopio: campana con diafragma y manguera que sale hacia el lado
   const steth=id=>{const [px,py]=ANCHOR[id];const h=hitF(px,py);if(!h)return null;const g=new THREE.Group();g.position.copy(h.p);g.quaternion.setFromUnitVectors(V3(0,1,0),h.n);fxL.add(g);
