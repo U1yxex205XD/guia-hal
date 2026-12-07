@@ -893,6 +893,51 @@ function nb(a,out,t,{f=200,q=1,type='lowpass',g=.5,at=.01,hold=.03,dec=.06}){con
 function tone(a,out,t,{f=440,f2=null,g=.2,at=.01,hold=.05,dec=.08,type='sine'}){const o=a.createOscillator(),gn=a.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(f2)o.frequency.linearRampToValueAtTime(f2,t+at+hold+dec);
   gn.gain.setValueAtTime(0,t);gn.gain.linearRampToValueAtTime(g,t+at);gn.gain.setValueAtTime(g,t+at+hold);gn.gain.exponentialRampToValueAtTime(.0005,t+at+hold+dec);o.connect(gn);gn.connect(out);o.start(t);o.stop(t+at+hold+dec+.05);}
 const thump=(a,o,t,g)=>{nb(a,o,t,{f:110,q:.8,g:g,at:.008,hold:.02,dec:.07});tone(a,o,t,{f:62,f2:45,g:g*.9,at:.006,hold:.02,dec:.08});};
+// ---- corazón, pulmones y estridor modelados como se oyen con el estetoscopio
+// cadena de estetoscopio: paso alto (quita el zumbido), paso bajo (campana o diafragma) y volumen
+function stethChain(a,o,lo,hi,vol){const h=a.createBiquadFilter();h.type='highpass';h.frequency.value=lo;h.Q.value=.7;const l=a.createBiquadFilter();l.type='lowpass';l.frequency.value=hi;l.Q.value=.8;
+  const g=a.createGain();g.gain.value=vol;h.connect(l);l.connect(g);g.connect(o);return h;}
+// envolvente suave con una curva
+function curve(param,t,dur,fn,n=64){const c=new Float32Array(n);for(let i=0;i<n;i++)c[i]=Math.max(0,fn(i/(n-1)));param.setValueAtTime(c[0],t);param.setValueCurveAtTime(c,t,dur);}
+// un ruido cardíaco: vibración amortiguada de baja frecuencia (dos componentes casi juntos) más un golpe de ruido grave
+function hs(a,out,t,{f=45,d=.1,g=.8,split=0}){[[0,1],[split,.7]].forEach(([dt,k])=>{if(dt===0&&k!==1)return;if(k!==1&&!split)return;
+    const o=a.createOscillator(),gn=a.createGain();o.type='sine';const tt=t+dt;o.frequency.setValueAtTime(f*1.25,tt);o.frequency.exponentialRampToValueAtTime(f*.8,tt+d);
+    curve(gn.gain,tt,d,x=>g*k*Math.sin(Math.PI*Math.min(1,x*4))**.6*Math.exp(-4.5*x));o.connect(gn);gn.connect(out);o.start(tt);o.stop(tt+d+.02);
+    const o2=a.createOscillator(),g2=a.createGain();o2.frequency.setValueAtTime(f*2.6,tt);o2.frequency.exponentialRampToValueAtTime(f*2,tt+d*.6);curve(g2.gain,tt,d*.6,x=>g*k*.6*Math.min(1,x*8)*Math.exp(-6*x));o2.connect(g2);g2.connect(out);o2.start(tt);o2.stop(tt+d);
+    const n=noise(a),fl=a.createBiquadFilter(),ng=a.createGain();fl.type='bandpass';fl.frequency.value=f*3.2;fl.Q.value=1.1;curve(ng.gain,tt,d*.7,x=>g*k*.9*Math.exp(-6*x)*Math.min(1,x*12));
+    n.connect(fl);fl.connect(ng);ng.connect(out);n.start(tt,Math.random());n.stop(tt+d);});}
+function heart(a,o,t,{p,soplo=0,s3=0}){const ch=stethChain(a,o,30,soplo?900:480,1),j=(Math.random()-.5)*.012;t+=j;
+  const sys=Math.min(.32,.1+p*.28);
+  hs(a,ch,t,{f:55,d:.11,g:.95,split:.012});           // S1 (mitral y tricúspide)
+  hs(a,ch,t+sys,{f:72,d:.075,g:.7,split:.028});        // S2 (aórtica y pulmonar, desdoblado)
+  if(s3)hs(a,ch,t+sys+.14,{f:38,d:.08,g:.5});
+  if(soplo){const n=noise(a),b1=a.createBiquadFilter(),b2=a.createBiquadFilter(),g=a.createGain();b1.type='bandpass';b1.frequency.value=260;b1.Q.value=.9;b2.type='peaking';b2.frequency.value=520;b2.gain.value=6;
+    const st=t+.07,du=sys-.1;curve(g.gain,st,du,x=>.38*Math.sin(Math.PI*x)**1.3*(1+.15*Math.sin(x*60)));n.connect(b1);b1.connect(b2);b2.connect(g);g.connect(ch);n.start(st,Math.random());n.stop(st+du+.02);}}
+// pulmones: ruido de aire filtrado; inspiración que crece (~1.5 s) y espiración corta y suave
+function breathN(a,out,t,dur,{lo=120,hi=450,g=.3,shape}){const n=noise(a),h=a.createBiquadFilter(),l=a.createBiquadFilter(),l2=a.createBiquadFilter(),gn=a.createGain();h.type='highpass';h.frequency.value=lo;l.type='lowpass';l.frequency.value=hi;l2.type='lowpass';l2.frequency.value=hi*1.3;
+  curve(gn.gain,t,dur,x=>g*shape(x));n.connect(h);h.connect(l);l.connect(l2);l2.connect(gn);gn.connect(out);n.start(t,Math.random()*1.5);n.stop(t+dur+.02);}
+let crackBuf=null;
+function crack(a,out,t,g){if(!crackBuf||crackBuf.sampleRate!==a.sampleRate){const n=Math.round(a.sampleRate*.012);crackBuf=a.createBuffer(1,n,a.sampleRate);const d=crackBuf.getChannelData(0);
+    for(let i=0;i<n;i++){const x=i/a.sampleRate;d[i]=Math.exp(-x/.0018)*Math.sin(2*Math.PI*650*x)*(i<6?i/6:1);}}
+  const s=a.createBufferSource(),gn=a.createGain();s.buffer=crackBuf;s.playbackRate.value=.8+Math.random()*.6;gn.gain.value=g*(Math.random()<.5?1:-1);s.connect(gn);gn.connect(out);s.start(t);}
+function lungs4(a,o,t,{g=1,wheeze=0,crackle=0}){const ch=stethChain(a,o,90,crackle||wheeze?1400:700,4),ti=1.5,te=2.1;
+  breathN(a,ch,t,ti,{lo:110,hi:420,g:.34*g,shape:x=>Math.min(1,x/.75)**1.4*(x>.85?(1-x)/.15:1)});
+  breathN(a,ch,t+ti+.05,te*.6,{lo:100,hi:320,g:.12*g,shape:x=>Math.exp(-3.5*x)*Math.min(1,x*10)});
+  if(crackle){const k=14+Math.floor(Math.random()*10);for(let i=0;i<k;i++){const x=Math.pow(Math.random(),.45);crack(a,ch,t+ti*(.45+.55*x),.1+.1*Math.random());}}
+  if(wheeze){const st=t+ti+.05,du=te*.85;[[420,.07],[560,.05],[710,.04],[880,.025]].forEach(([f,gg],i)=>{if(i===3&&Math.random()<.5)return;
+      const o2=a.createOscillator(),gn=a.createGain(),vib=a.createOscillator(),vg=a.createGain();o2.type=i===0?'triangle':'sine';const ff=f*(.94+Math.random()*.12);o2.frequency.setValueAtTime(ff,st);o2.frequency.linearRampToValueAtTime(ff*.9,st+du);
+      vib.frequency.value=4+Math.random()*3;vg.gain.value=ff*.012;vib.connect(vg);vg.connect(o2.frequency);const d0=Math.random()*.3;
+      curve(gn.gain,st+d0,du-d0,x=>gg*.9*Math.min(1,x/.15)*Math.min(1,(1-x)/.25));o2.connect(gn);gn.connect(ch);o2.start(st+d0);o2.stop(st+du+.02);vib.start(st+d0);vib.stop(st+du+.02);});
+    breathN(a,ch,t+ti+.05,te*.85,{lo:150,hi:500,g:.1,shape:x=>Math.min(1,x*6)*(1-x)});}}
+// estridor: tono áspero con armónicos y algo de temblor, durante toda la inspiración; espiración casi silenciosa
+function stridor(a,o,t){const ch=stethChain(a,o,150,2600,2.4),ti=1.3,f=640+Math.random()*80;
+  const os=a.createOscillator(),bp=a.createBiquadFilter(),bp2=a.createBiquadFilter(),g=a.createGain(),jit=a.createOscillator(),jg=a.createGain();os.type='sawtooth';
+  os.frequency.setValueAtTime(f*.92,t);os.frequency.linearRampToValueAtTime(f*1.06,t+ti*.6);os.frequency.linearRampToValueAtTime(f*.97,t+ti);
+  jit.type='square';jit.frequency.value=23;jg.gain.value=f*.02;jit.connect(jg);jg.connect(os.frequency);
+  bp.type='bandpass';bp.frequency.value=f*1.5;bp.Q.value=1.3;bp2.type='peaking';bp2.frequency.value=f*2.8;bp2.gain.value=8;bp2.Q.value=2;
+  curve(g.gain,t,ti,x=>.22*Math.min(1,x/.2)**1.2*Math.min(1,(1-x)/.15));os.connect(bp);bp.connect(bp2);bp2.connect(g);g.connect(ch);os.start(t);os.stop(t+ti+.02);jit.start(t);jit.stop(t+ti+.02);
+  breathN(a,ch,t,ti,{lo:600,hi:2400,g:.16,shape:x=>Math.min(1,x/.2)*Math.min(1,(1-x)/.15)});
+  breathN(a,ch,t+ti+.1,1.2,{lo:150,hi:500,g:.08,shape:x=>Math.exp(-3*x)*Math.min(1,x*10)});}
 // ---- ruidos intestinales: burbujas de líquido (tono que sube al reventar), trenes de gorgoteo, borborigmos largos
 // y un fondo grave; todo pasa por un filtro paso bajo que imita la campana del estetoscopio sobre la pared del abdomen
 function bubble(a,out,t,f,g,d){const o=a.createOscillator(),gn=a.createGain();o.type='sine';o.frequency.setValueAtTime(f,t);o.frequency.exponentialRampToValueAtTime(f*(1.5+Math.random()),t+d);
@@ -917,17 +962,15 @@ function bowel(a,o,t,P){const st=a.createBiquadFilter();st.type='lowpass';st.fre
     for(let k=0;k<6;k++)bubble(a,st,s+d*(.2+.6*Math.random()),220+Math.random()*200,.07,.04);}}
 // cada sonido: periodo del ciclo (s) y qué se agenda en cada ciclo a partir de t
 const SONIDOS={
- cor_normal:{n:'Corazón normal (S1-S2)',d:'“Lub-dub” a 72 por minuto: S1 al cerrar las válvulas mitral y tricúspide, S2 al cerrar la aórtica y la pulmonar.',p:60/72,play:(a,o,t)=>{thump(a,o,t,.9);thump(a,o,t+.3,.6);}},
- cor_soplo:{n:'Soplo sistólico',d:'Un siseo entre S1 y S2, como en la estenosis aórtica o la insuficiencia mitral.',p:60/72,play:(a,o,t)=>{thump(a,o,t,.8);nb(a,o,t+.06,{type:'bandpass',f:320,q:1.2,g:.22,at:.08,hold:.08,dec:.06});thump(a,o,t+.3,.5);}},
- cor_s3:{n:'Galope S3',d:'Un tercer ruido suave poco después de S2 (“Ken-tuc-ky”), típico de la insuficiencia cardíaca.',p:60/90,play:(a,o,t)=>{thump(a,o,t,.85);thump(a,o,t+.28,.55);thump(a,o,t+.42,.3);}},
- cor_taqui:{n:'Taquicardia',d:'Ruidos normales pero a 130 por minuto; la diástole se acorta.',p:60/130,play:(a,o,t)=>{thump(a,o,t,.85);thump(a,o,t+.2,.55);}},
- pul_normal:{n:'Murmullo vesicular normal',d:'Soplo suave, más largo en la inspiración que en la espiración.',p:4,play:(a,o,t)=>{nb(a,o,t,{f:500,g:.28,at:1.2,hold:.3,dec:.25});nb(a,o,t+1.8,{f:380,g:.12,at:.2,hold:.4,dec:.6});}},
- pul_sibil:{n:'Sibilancias',d:'Silbidos musicales en la espiración por bronquios estrechos, como en el asma o la EPOC.',p:4,play:(a,o,t)=>{nb(a,o,t,{f:500,g:.2,at:1.1,hold:.2,dec:.25});nb(a,o,t+1.7,{f:380,g:.1,at:.2,hold:1.2,dec:.5});
-   [[420,0],[560,.15],[690,.35]].forEach(([f,d])=>tone(a,o,t+1.75+d,{f,f2:f*.92,g:.05,at:.15,hold:1.1-d,dec:.3,type:'triangle'}));}},
- pul_estert:{n:'Estertores (crepitantes)',d:'Chasquidos finos al final de la inspiración, como al frotar cabello junto al oído: líquido en los alvéolos.',p:4,play:(a,o,t)=>{nb(a,o,t,{f:500,g:.2,at:1.2,hold:.3,dec:.25});
-   for(let i=0;i<22;i++)nb(a,o,t+.6+Math.random()*.9,{type:'highpass',f:1400,g:.35,at:.001,hold:.002,dec:.012});nb(a,o,t+1.8,{f:380,g:.1,at:.2,hold:.4,dec:.6});}},
- pul_dismin:{n:'Ruidos disminuidos',d:'Casi no se oye el aire: neumotórax, derrame o una zona que no ventila.',p:4,play:(a,o,t)=>{nb(a,o,t,{f:300,g:.06,at:1.2,hold:.3,dec:.25});}},
- estridor:{n:'Estridor inspiratorio',d:'Sonido agudo y áspero al inhalar por una vía aérea alta estrecha. Es una urgencia.',p:3.5,play:(a,o,t)=>{tone(a,o,t,{f:760,f2:820,g:.09,at:.25,hold:.8,dec:.25,type:'sawtooth'});nb(a,o,t,{type:'bandpass',f:1500,q:2,g:.12,at:.25,hold:.8,dec:.25});nb(a,o,t+1.5,{f:400,g:.08,at:.2,hold:.5,dec:.4});}},
+ cor_normal:{n:'Corazón normal (S1-S2)',d:'“Lub-dub” a 72 por minuto: S1 grave y más largo al cerrar las válvulas mitral y tricúspide, S2 más corto y seco al cerrar la aórtica y la pulmonar.',p:60/72,play:(a,o,t)=>heart(a,o,t,{p:60/72})},
+ cor_soplo:{n:'Soplo sistólico',d:'Un siseo áspero que crece y decrece entre S1 y S2, como en la estenosis aórtica o la insuficiencia mitral.',p:60/72,play:(a,o,t)=>heart(a,o,t,{p:60/72,soplo:1})},
+ cor_s3:{n:'Galope S3',d:'Un tercer ruido grave y suave poco después de S2 (“Ken-tuc-ky”), típico de la insuficiencia cardíaca.',p:60/90,play:(a,o,t)=>heart(a,o,t,{p:60/90,s3:1})},
+ cor_taqui:{n:'Taquicardia',d:'Ruidos normales pero a 130 por minuto; la diástole se acorta.',p:60/130,play:(a,o,t)=>heart(a,o,t,{p:60/130})},
+ pul_normal:{n:'Murmullo vesicular normal',d:'Soplo suave y grave, que se oye en toda la inspiración y apenas al inicio de la espiración.',p:4,play:(a,o,t)=>lungs4(a,o,t,{})},
+ pul_sibil:{n:'Sibilancias',d:'Silbidos musicales, varios tonos a la vez, sobre todo en la espiración, por bronquios estrechos como en el asma o la EPOC.',p:4,play:(a,o,t)=>lungs4(a,o,t,{wheeze:1})},
+ pul_estert:{n:'Estertores (crepitantes)',d:'Chasquidos finos al final de la inspiración, como al frotar cabello junto al oído: líquido en los alvéolos.',p:4,play:(a,o,t)=>lungs4(a,o,t,{crackle:1})},
+ pul_dismin:{n:'Ruidos disminuidos',d:'Casi no se oye el aire: neumotórax, derrame o una zona que no ventila.',p:4,play:(a,o,t)=>lungs4(a,o,t,{g:.22})},
+ estridor:{n:'Estridor inspiratorio',d:'Sonido agudo, fuerte y áspero al inhalar por una vía aérea alta estrecha. Se oye incluso sin estetoscopio. Es una urgencia.',p:3.5,play:(a,o,t)=>stridor(a,o,t)},
  intestino:{n:'Ruidos intestinales',d:'Gorgoteos irregulares de líquido y gas, de 5 a 30 por minuto en un abdomen normal; a veces un borborigmo largo.',p:3.4,play:(a,o,t)=>bowel(a,o,t,3.4)},
 };
 const SONFOR={corazon:['cor_normal','cor_soplo','cor_s3','cor_taqui'],pulmones:['pul_normal','pul_sibil','pul_estert','pul_dismin'],estridor:['estridor','pul_normal'],intestino:['intestino']};
