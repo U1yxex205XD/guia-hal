@@ -893,6 +893,28 @@ function nb(a,out,t,{f=200,q=1,type='lowpass',g=.5,at=.01,hold=.03,dec=.06}){con
 function tone(a,out,t,{f=440,f2=null,g=.2,at=.01,hold=.05,dec=.08,type='sine'}){const o=a.createOscillator(),gn=a.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(f2)o.frequency.linearRampToValueAtTime(f2,t+at+hold+dec);
   gn.gain.setValueAtTime(0,t);gn.gain.linearRampToValueAtTime(g,t+at);gn.gain.setValueAtTime(g,t+at+hold);gn.gain.exponentialRampToValueAtTime(.0005,t+at+hold+dec);o.connect(gn);gn.connect(out);o.start(t);o.stop(t+at+hold+dec+.05);}
 const thump=(a,o,t,g)=>{nb(a,o,t,{f:110,q:.8,g:g,at:.008,hold:.02,dec:.07});tone(a,o,t,{f:62,f2:45,g:g*.9,at:.006,hold:.02,dec:.08});};
+// ---- ruidos intestinales: burbujas de líquido (tono que sube al reventar), trenes de gorgoteo, borborigmos largos
+// y un fondo grave; todo pasa por un filtro paso bajo que imita la campana del estetoscopio sobre la pared del abdomen
+function bubble(a,out,t,f,g,d){const o=a.createOscillator(),gn=a.createGain();o.type='sine';o.frequency.setValueAtTime(f,t);o.frequency.exponentialRampToValueAtTime(f*(1.5+Math.random()),t+d);
+  gn.gain.setValueAtTime(0,t);gn.gain.linearRampToValueAtTime(g,t+.002);gn.gain.exponentialRampToValueAtTime(.0004,t+d);o.connect(gn);gn.connect(out);o.start(t);o.stop(t+d+.02);}
+function slosh(a,out,t,dur,f0,f1,g,q=4){const s=noise(a),fl=a.createBiquadFilter(),gn=a.createGain(),lfo=a.createOscillator(),lg=a.createGain();
+  fl.type='bandpass';fl.Q.value=q;fl.frequency.setValueAtTime(f0,t);fl.frequency.exponentialRampToValueAtTime(f1,t+dur*.55);fl.frequency.exponentialRampToValueAtTime(f0*.9,t+dur);
+  gn.gain.setValueAtTime(0,t);gn.gain.linearRampToValueAtTime(g,t+dur*.25);gn.gain.setValueAtTime(g,t+dur*.6);gn.gain.exponentialRampToValueAtTime(.0005,t+dur);
+  // modulación de 6 a 14 Hz: el gas que pasa por el líquido suena "a borbotones"
+  lfo.frequency.value=6+Math.random()*8;lg.gain.value=g*.8;lfo.connect(lg);lg.connect(gn.gain);
+  s.connect(fl);fl.connect(gn);gn.connect(out);s.start(t,Math.random());s.stop(t+dur+.05);lfo.start(t);lfo.stop(t+dur+.05);}
+function gurgle(a,out,t,g){const n=4+Math.floor(Math.random()*11);let f=160+Math.random()*260,x=t;
+  for(let i=0;i<n;i++){const e=Math.sin(Math.PI*(i+.5)/n);bubble(a,out,x,f*(.85+.3*Math.random()),g*(.35+.65*e)*(.6+.4*Math.random()),.025+Math.random()*.05);
+    f*=.92+Math.random()*.2;x+=.018+Math.random()*.07;}
+  slosh(a,out,t,x-t+.12,180+Math.random()*120,320+Math.random()*200,g*.35,3);return x;}
+function bowel(a,o,t,P){const st=a.createBiquadFilter();st.type='lowpass';st.frequency.value=950;st.Q.value=.9;const lo=a.createBiquadFilter();lo.type='highshelf';lo.frequency.value=500;lo.gain.value=-6;const vol=a.createGain();vol.gain.value=3.2;st.connect(lo);lo.connect(vol);vol.connect(o);
+  // fondo: el roce suave de la campana y el abdomen
+  nb(a,st,t,{f:140,q:.7,g:.035,at:.4,hold:P-.8,dec:.4});
+  const ev=Math.random()<.2?0:1+Math.floor(Math.random()*2.2);let used=0;
+  for(let i=0;i<ev;i++){const s=t+.1+Math.random()*(P-1.2);gurgle(a,st,s,.16+Math.random()*.12);}
+  // borborigmo: un gruñido largo de gas que se desplaza
+  if(Math.random()<.22){const d=1+Math.random()*1.4,s=t+Math.random()*(P-d);slosh(a,st,s,d,110+Math.random()*50,230+Math.random()*120,.22,6);
+    for(let k=0;k<6;k++)bubble(a,st,s+d*(.2+.6*Math.random()),220+Math.random()*200,.07,.04);}}
 // cada sonido: periodo del ciclo (s) y qué se agenda en cada ciclo a partir de t
 const SONIDOS={
  cor_normal:{n:'Corazón normal (S1-S2)',d:'“Lub-dub” a 72 por minuto: S1 al cerrar las válvulas mitral y tricúspide, S2 al cerrar la aórtica y la pulmonar.',p:60/72,play:(a,o,t)=>{thump(a,o,t,.9);thump(a,o,t+.3,.6);}},
@@ -906,8 +928,7 @@ const SONIDOS={
    for(let i=0;i<22;i++)nb(a,o,t+.6+Math.random()*.9,{type:'highpass',f:1400,g:.35,at:.001,hold:.002,dec:.012});nb(a,o,t+1.8,{f:380,g:.1,at:.2,hold:.4,dec:.6});}},
  pul_dismin:{n:'Ruidos disminuidos',d:'Casi no se oye el aire: neumotórax, derrame o una zona que no ventila.',p:4,play:(a,o,t)=>{nb(a,o,t,{f:300,g:.06,at:1.2,hold:.3,dec:.25});}},
  estridor:{n:'Estridor inspiratorio',d:'Sonido agudo y áspero al inhalar por una vía aérea alta estrecha. Es una urgencia.',p:3.5,play:(a,o,t)=>{tone(a,o,t,{f:760,f2:820,g:.09,at:.25,hold:.8,dec:.25,type:'sawtooth'});nb(a,o,t,{type:'bandpass',f:1500,q:2,g:.12,at:.25,hold:.8,dec:.25});nb(a,o,t+1.5,{f:400,g:.08,at:.2,hold:.5,dec:.4});}},
- intestino:{n:'Ruidos intestinales',d:'Gorgoteos irregulares, de 5 a 30 por minuto en un abdomen normal.',p:2.4,play:(a,o,t)=>{const n=Math.random()<.5?1:2;for(let i=0;i<n;i++){const s=t+Math.random()*1.8,f=180+Math.random()*250;
-   for(let k=0;k<3+Math.random()*4;k++)tone(a,o,s+k*.045,{f:f*(1+.3*Math.random()),f2:f*1.6,g:.08,at:.005,hold:.01,dec:.04,type:'triangle'});}}},
+ intestino:{n:'Ruidos intestinales',d:'Gorgoteos irregulares de líquido y gas, de 5 a 30 por minuto en un abdomen normal; a veces un borborigmo largo.',p:3.4,play:(a,o,t)=>bowel(a,o,t,3.4)},
 };
 const SONFOR={corazon:['cor_normal','cor_soplo','cor_s3','cor_taqui'],pulmones:['pul_normal','pul_sibil','pul_estert','pul_dismin'],estridor:['estridor','pul_normal'],intestino:['intestino']};
 let sndNow=null;
