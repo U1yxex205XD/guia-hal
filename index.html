@@ -732,7 +732,7 @@ function tickMon(now){if(view!=='mon'||!MW){lastT=null;return;}
   sweepX=x1;if(sweepX>=cs[0].wW){sweepX=0;prevY=null;}}
 function setCaso(k){casoId=k;sim=null;mstate={...CASOS[k]};if(mode==='casos')renderCaso();renderList();if(view==='mon')drawNums();caso3D();}
 function caso3D(){const b=$('c-ver');if(b&&mode==='casos')b.textContent=view==='man'?'Ver el monitor':'Ver el caso en el maniquí 3D';if(mode==='casos'&&view==='man'&&window.onCase3D)onCase3D(casoId);}
-function renderCaso(){const c=CASOS[casoId];card.classList.remove('navmin');
+function renderCaso(){const c=CASOS[casoId];card.classList.add('navmin');
   card.innerHTML=`${casoNav()}<div class="eyebrow">Casos · monitor animado</div><h1>${c.t}</h1><div class="node">${SIM[casoId]&&SIM[casoId].reloj?'Megacódigo con reloj':RHNAME[c.r]}</div>
    <div class="vit"><div><span>FC</span><b>${c.hr||'---'}</b></div><div><span>PA</span><b>${c.sys?c.sys+'/'+c.dia:'---'}</b></div><div><span>SpO₂</span><b>${c.spo2||'---'}</b></div><div><span>FR</span><b>${c.rr}</b></div><div><span>EtCO₂</span><b>${c.etco2}</b></div><div><span>Temp</span><b>${c.temp.toFixed(1)}</b></div></div>
    <div class="row" style="margin-top:12px"><button class="btn" id="c-ver">${view==='man'?'Ver el monitor':'Ver el caso en el maniquí 3D'}</button>${shareBtn('caso',casoId)}</div>
@@ -941,9 +941,9 @@ function audioStop(){sndStop();metroStop();}
 card.addEventListener('click',e=>{const s=e.target.closest('[data-snd]');if(s){sndPlay(s.dataset.snd);return;}
   if(e.target.closest('#m-go')){metroToggle();return;}if(e.target.closest('#m-reset')){metroReset();return;}
   const o=e.target.closest('[data-open]');if(o&&mode==='consulta'){setMode('explorar');select(byId(o.dataset.open));}});
-// el menú de tarjetas se encoge al bajar por la ficha
-card.addEventListener('scroll',()=>{const nav=card.querySelector('.refnav');if(!nav)return;const big=card.scrollHeight-card.clientHeight>420;
-  if(!card.classList.contains('navmin')&&big&&card.scrollTop>140)card.classList.add('navmin');else if(card.classList.contains('navmin')&&card.scrollTop<12)card.classList.remove('navmin');},{passive:true});
+// el menú de Casos, Procesos y Consulta siempre va compacto: una fila de botones que se desliza (pedido de Ulises)
+// el botón elegido queda a la vista dentro de la fila
+new MutationObserver(()=>{const n=card.querySelector('.refnav'),b=n&&n.querySelector('.refb[aria-pressed="true"]');if(b)n.scrollLeft=Math.max(0,b.offsetLeft-n.clientWidth/2+b.offsetWidth/2);}).observe(card,{childList:true});
 // ---------- mi progreso (se guarda en este dispositivo)
 let vistos=new Set();try{vistos=new Set(JSON.parse(localStorage.getItem('hal-vistos')||'[]'));}catch(e){}
 function marcaVisto(id){if(vistos.has(id))return;vistos.add(id);try{localStorage.setItem('hal-vistos',JSON.stringify([...vistos]));}catch(e){}}
@@ -1376,7 +1376,7 @@ function procCard(){const P=PROC.find(x=>x.id===procId);
    ${n===P.p.length?'<p class="ok">¡Completaste todos los pasos!</p>':''}
    <div class="row"><button class="btn" id="p-reset">Borrar marcas</button><button class="btn" data-print="${P.id}">Imprimir lista de cotejo</button>${shareBtn('proceso',P.id)}</div>
    <p class="legend"><span class="src c">C</span>Pasos clínicos generales; confírmalos con tus guías y el manual del simulador. El video es de la ficha relacionada.</p>`;}
-function renderProc(){audioStop();card.classList.remove('navmin');card.innerHTML=procCard();card.scrollTop=0;if(procId){const P=PROC.find(x=>x.id===procId);addSubs($('vid'),P.f);}}
+function renderProc(){audioStop();card.classList.add('navmin');card.innerHTML=procCard();card.scrollTop=0;if(procId){const P=PROC.find(x=>x.id===procId);addSubs($('vid'),P.f);}}
 card.addEventListener('change',e=>{const c=e.target.closest('[data-s]');if(!c||mode!=='procesos')return;const a=procDone[procId]=procDone[procId]||[];a[+c.dataset.s]=c.checked;procSave();
   const st=card.scrollTop;card.innerHTML=procCard();card.scrollTop=st;renderList();});
 card.addEventListener('click',e=>{if(mode!=='procesos')return;const v=e.target.closest('[data-ver]');
@@ -1524,7 +1524,7 @@ function drawStrip(cv,st){const w=cv.clientWidth||300,hh=70,d=Math.min(devicePix
   x.fillStyle=css('--mon-bg');x.fillRect(0,0,w,hh);x.strokeStyle=css('--mon-grid');x.lineWidth=1;for(let gx=0;gx<w;gx+=12){x.beginPath();x.moveTo(gx,0);x.lineTo(gx,hh);x.stroke();}
   const keep=mstate;mstate={...CASOS.sano,...st};x.strokeStyle=css('--mon-ecg');x.lineWidth=1.6;x.beginPath();const secs=4;
   for(let i=0;i<=w;i++){const t=i/w*secs+1,y=hh*.62-ecgV(t)*hh*.5;i?x.lineTo(i,y):x.moveTo(i,y);}x.stroke();mstate=keep;}
-function renderRef(){audioStop();card.classList.remove('navmin');card.innerHTML=refCard();card.scrollTop=0;tag.textContent='Consulta · '+REFSEC[refSec];
+function renderRef(){audioStop();card.classList.add('navmin');card.innerHTML=refCard();card.scrollTop=0;tag.textContent='Consulta · '+REFSEC[refSec];
   if(refSec==='ritmos')card.querySelectorAll('[data-strip]').forEach(cv=>drawStrip(cv,RITMOS[+cv.dataset.strip].s));
   if(refSec==='glosario'){glosList('');$('g-q').oninput=e=>glosList(e.target.value);}if(refSec==='app')appWire();
   if(refSec==='progreso')$('pg-reset').onclick=()=>{vistos=new Set();procDone={};try{['hal-vistos','hal-record',PKEY,...Object.keys(MODES).map(m=>'hal-rec-'+m)].forEach(k=>localStorage.removeItem(k));}catch(e){}quiz.record=0;renderRef();};}
@@ -1984,11 +1984,25 @@ try{
     const hem=new THREE.Mesh(new THREE.TorusGeometry(17*u,2.2*u,8,28),sleeveM);hem.rotation.x=Math.PI/2;hem.scale.y=.8;hem.position.y=24*u;a.add(hem);
     a.traverse(o=>{if(o.isMesh)o.castShadow=true;});return a;};
   // ---------- contorno real de una extremidad: rayos desde adentro hacia afuera (en el marco del maniquí)
-  const rayIn=(o,d)=>{pivot.updateMatrixWorld(true);const mats=[];model.traverse(m=>{if(m.isMesh&&m.material){mats.push([m.material,m.material.side]);m.material.side=THREE.DoubleSide;}});
-    ray.set(pivot.localToWorld(o.clone()),d.clone().transformDirection(pivot.matrixWorld));const h=ray.intersectObject(model,true)[0];mats.forEach(([m,s])=>m.side=s);
-    return h?pivot.worldToLocal(h.point.clone()).distanceTo(o):null;};
+  // los rayos para medir una extremidad se lanzan contra un pedazo pequeño de la malla cercana (no contra las ~26 mil caras del maniquí)
+  const patchOf=(cen,R)=>{pivot.updateMatrixWorld(true);const out=[],v=[new THREE.Vector3(),new THREE.Vector3(),new THREE.Vector3()],R2=R*R;
+    model.traverse(m=>{if(!m.isMesh)return;const P=m.geometry.attributes.position,I=m.geometry.index;if(!P)return;
+      const M=new THREE.Matrix4().copy(pivot.matrixWorld).invert().multiply(m.matrixWorld);const n=I?I.count:P.count;
+      for(let k=0;k<n;k+=3){let near=false;for(let j=0;j<3;j++){v[j].fromBufferAttribute(P,I?I.getX(k+j):k+j).applyMatrix4(M);if(v[j].distanceToSquared(cen)<R2)near=true;}
+        if(near)for(let j=0;j<3;j++)out.push(v[j].x,v[j].y,v[j].z);}});
+    const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(out,3));
+    return new THREE.Mesh(g,new THREE.MeshBasicMaterial({side:THREE.DoubleSide}));};
+  let patch=null,patchC=null;const rc2=new THREE.Raycaster();
+  const rayIn=(o,d)=>{rc2.set(o,d);const h=rc2.intersectObject(patch,false)[0];return h?h.distance:null;};
+  const ringCache=new Map();
+  // contornos del brazo (brazalete) y de la pierna (torniquete); se calculan una vez, en un momento libre después de cargar
+  const armRing=()=>{const A1=limbRing(547,232,V3(0,1,0)),A2=limbRing(547,268,V3(0,1,0));if(!A1||!A2)return null;const ax=A1.c.clone().sub(A2.c).normalize();const RR=limbRing(547,250,ax);return RR?{ax,RR}:null;};
+  const legRing=()=>{const R1=limbRing(318,770,V3(0,1,0)),R2=limbRing(318,745,V3(0,1,0));if(!R1||!R2)return null;const ax=R1.c.clone().sub(R2.c).normalize();if(ax.y<0)ax.negate();const R=limbRing(318,756,ax);return R?{ax,R}:null;};
+  const idle=f=>(window.requestIdleCallback||setTimeout)(f,{timeout:4000});
+  setTimeout(()=>idle(()=>{armRing();idle(()=>{legRing();patchC=null;});}),5000);
   // corte transversal en (px,py): centro, eje y 64 puntos del contorno
-  const limbRing=(px,py,axisHint,N=64)=>{const h=hitF(px,py);if(!h)return null;
+  const limbRing=(px,py,axisHint,N=64)=>{const key=[px,py,axisHint.x.toFixed(3),axisHint.y.toFixed(3),axisHint.z.toFixed(3),N].join();if(ringCache.has(key))return ringCache.get(key);
+    const h=hitF(px,py);if(!h)return null;if(!patchC||patchC.c.distanceTo(h.p)>.08)patchC={c:h.p.clone(),m:patchOf(h.p,.25)};patch=patchC.m;
     const back=rayIn(h.p.clone().addScaledVector(h.n,-.004),h.n.clone().negate());let c=h.p.clone().addScaledVector(h.n,-(back?back/2+.002:.05));
     const ax=axisHint.clone().normalize();const e1=h.n.clone().sub(ax.clone().multiplyScalar(h.n.dot(ax))).normalize(),e2=new THREE.Vector3().crossVectors(ax,e1);
     let pts=[];for(let pass=0;pass<2;pass++){pts=[];for(let i=0;i<N;i++){const a=i/N*Math.PI*2,d=e1.clone().multiplyScalar(Math.cos(a)).addScaledVector(e2,Math.sin(a));const r=rayIn(c,d);pts.push(r&&r<.2?r:null);}
@@ -1996,7 +2010,7 @@ try{
       if(pass===0){const cc=new THREE.Vector3();pts.forEach((r,i)=>{const a=i/N*Math.PI*2;cc.addScaledVector(e1,r*Math.cos(a)).addScaledVector(e2,r*Math.sin(a));});c.addScaledVector(cc,1/N);}}
     // suaviza el contorno (la correa no entra en los huecos chicos)
     for(let it=0;it<3;it++)pts=pts.map((r,i)=>Math.max(r,(pts[(i+N-1)%N]+2*r+pts[(i+1)%N])/4));
-    return {c,ax,e1,e2,r:pts,N};};
+    const res={c,ax,e1,e2,r:pts,N};ringCache.set(key,res);return res;};
   // banda (correa, brazalete) que sigue el contorno; el perfil es un rectángulo redondeado de ancho W y grosor T
   const wrapBand=(R,W,T,mat,{gap=.0015,tail=0}={})=>{const N=R.N,PR=[];const rr=Math.min(T/2,W/2)*.9;
     for(let k=0;k<4;k++)for(let j=0;j<4;j++){const a=(k+j/3)*Math.PI/2;const sx=Math.cos(a)>=0?1:-1,sy=Math.sin(a)>=0?1:-1;PR.push([(W/2-rr)*sx+rr*Math.cos(a),(T/2-rr)*sy+rr*Math.sin(a)]);}
@@ -2252,7 +2266,7 @@ try{
     pulsos:{z:1.25,cap:'Pulsos palpables sincronizados con el ECG; la PA se mide con un brazalete real en el brazo.',make:()=>{
       // brazalete en el brazo izquierdo con manguera y pera; el pulso late en la muñeca
       // el brazalete sigue el contorno real del brazo (se mide con rayos), se infla y se desinfla
-      const A1=limbRing(547,232,V3(0,1,0)),A2=limbRing(547,268,V3(0,1,0));if(!A1||!A2)return null;const ax=A1.c.clone().sub(A2.c).normalize();const RR=limbRing(547,250,ax);if(!RR)return null;
+      const AR=armRing();if(!AR)return null;const {ax,RR}=AR;
       const band=wrapBand(RR,58*u,4*u,new THREE.MeshStandardMaterial({color:0x22304d,roughness:.75}),{gap:.0015});
       let top=0,best=-9;for(let i=0;i<RR.N;i++){const q=band.at(i);if(q.n.z>best){best=q.n.z;top=i;}}
       const tp=band.at(top),g=new THREE.Group();g.position.copy(tp.p);g.quaternion.copy(new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(new THREE.Vector3().crossVectors(ax,tp.n),ax,tp.n)));fxL.add(g);
@@ -2332,8 +2346,7 @@ try{
       return t=>{ut.offset.x=-t*.35;const lv=.25+.3*sm((t%12)/12);fill.scale.y=.21*lv;fill.position.y=-.105+.105*lv;};}},
     trauma:{z:.75,cap:'Sangrado arterial pulsátil; el torniquete se pone 5 a 7 cm arriba de la herida, se jala la correa y se gira el molinete hasta que el sangrado se detiene.',make:()=>{
       // torniquete tipo CAT: correa que sigue el contorno real de la pierna, placa con molinete, gancho y cinta de la hora
-      const R1=limbRing(318,770,V3(0,1,0)),R2=limbRing(318,745,V3(0,1,0));if(!R1||!R2)return null;
-      const ax=R1.c.clone().sub(R2.c).normalize();if(ax.y<0)ax.negate();const R=limbRing(318,756,ax);if(!R)return null;
+      const LR=legRing();if(!LR)return null;const {ax,R}=LR;
       const black=new THREE.MeshStandardMaterial({color:0x1d1f21,roughness:.85}),plast=new THREE.MeshStandardMaterial({color:0x26292c,roughness:.45}),red=new THREE.MeshStandardMaterial({color:0xc0392b,roughness:.6});
       const band=wrapBand(R,20*u,1.6*u,black,{gap:.002});
       // la placa del molinete va en el punto más alto (hacia +z, lo que mira al techo con el paciente acostado)
