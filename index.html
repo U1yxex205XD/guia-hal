@@ -744,7 +744,6 @@ function renderCaso(){const c=CASOS[casoId];card.classList.add('navmin');
 // ---------- examen
 const MODES={zona:{t:'Ubica en el maniquí',d:'Te digo una habilidad o una situación y tocas el lugar del cuerpo donde se hace. No hay puntos: toca directo sobre HAL.'},
  opcion:{t:'Opción múltiple',d:'Preguntas sobre qué puede hacer HAL y dónde se controla.'},
- tarjetas:{t:'Tarjetas de repaso',d:'Una pregunta de un lado y la respuesta del otro: fichas, glosario, ritmos y ruidos. Las que no sabes vuelven a salir más seguido. No cuenta como examen.'},
  ritmo:{t:'Lee el monitor',d:'El monitor muestra uno de los 8 ritmos de Consulta (incluidas la TSV y la fibrilación auricular) y eliges cuál es.'}};
 const NIVELES={facil:{t:'Fácil',d:'Se ven las regiones del cuerpo, la cámara se acerca sola a la cara y no hay tiempo límite.'},
  dificil:{t:'Difícil',d:'Sin ayudas y con 15 segundos por pregunta.'}};
@@ -861,7 +860,7 @@ function renderQuiz(){
      <div class="row"><button class="btn primary" id="q-go">Empezar</button></div>`;
     card.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{quiz.mode=b.dataset.m;renderQuiz();});
     card.querySelectorAll('[data-n]').forEach(b=>b.onclick=()=>{quiz.nivel=b.dataset.n;try{localStorage.setItem('hal-nivel',quiz.nivel);}catch(e){}renderQuiz();drawPoints();});
-    $('q-go').onclick=()=>{if(quiz.mode==='tarjetas'){fc=null;fcNext();}else startQuiz(quiz.mode);};return;}
+    $('q-go').onclick=()=>startQuiz(quiz.mode);return;}
   if(!quiz.active){
     const errs=quiz.errors,byT={};errs.forEach(it=>{const t=it.ans?it.ans.tema:'Otras preguntas';(byT[t]=byT[t]||[]).push(it);});
     card.innerHTML=`<div class="eyebrow">Resultado · ${MODES[quiz.mode].t}${quiz.mode==='zona'?' · '+NIVELES[quiz.nivel].t:''}</div><h1>${quiz.ok} de ${quiz.items.length}</h1>${quiz.newRecord?'<p class="ok">¡Nuevo récord!</p>':''}
@@ -952,11 +951,11 @@ function progresoHTML(){const fs=FEAT,nv=fs.filter(f=>vistos.has(f.id)).length,p
   const pr=PROC.map(p=>{const n=(procDone[p.id]||[]).filter(Boolean).length;return {p,n};}),pc=pr.filter(x=>x.n===x.p.p.length).length;
   const bar=v=>`<div class="pbar"><i style="width:${v}%"></i></div>`;
   return `<p>Lo que llevas estudiado en este dispositivo.</p>
-  <div class="prog"><div><b>${nv}<small>/${fs.length}</small></b><span>fichas vistas</span></div><div><b>${pc}<small>/${PROC.length}</small></b><span>procesos completos</span></div><div><b>${Math.max(...Object.keys(MODES).filter(k=>k!=='tarjetas').map(recOf))}<small>%</small></b><span>mejor examen</span></div></div>
+  <div class="prog"><div><b>${nv}<small>/${fs.length}</small></b><span>fichas vistas</span></div><div><b>${pc}<small>/${PROC.length}</small></b><span>procesos completos</span></div><div><b>${Math.max(...Object.keys(MODES).map(recOf))}<small>%</small></b><span>mejor examen</span></div></div>
   <h3>Fichas</h3>${bar(pct)}<p class="node">${pct} % del maniquí explorado.</p>
   ${nv<fs.length?`<p class="node" style="margin-top:10px">Te faltan:</p><div class="chips" style="margin-top:6px">${fs.filter(f=>!vistos.has(f.id)).map(f=>`<button class="chip" data-open="${f.id}"><span class="dot" style="background:${TCOL[f.tema]}"></span>${f.nombre}</button>`).join('')}</div>`:'<p class="ok">¡Viste todas las fichas!</p>'}
   <h3>Procesos</h3><div class="plist">${pr.map(({p,n})=>`<div><span>${p.t}</span><span class="node">${n}/${p.p.length}</span>${bar(100*n/p.p.length)}</div>`).join('')}</div>
-  <h3>Exámenes</h3><div class="plist">${Object.entries(MODES).filter(([k])=>k!=='tarjetas').map(([k,m])=>{const r=recOf(k);return `<div><span>${m.t}</span><span class="node">${r?r+' %':'sin intentar'}</span>${bar(r)}</div>`;}).join('')}</div>
+  <h3>Exámenes</h3><div class="plist">${Object.entries(MODES).map(([k,m])=>{const r=recOf(k);return `<div><span>${m.t}</span><span class="node">${r?r+' %':'sin intentar'}</span>${bar(r)}</div>`;}).join('')}</div>
   <div class="row"><button class="btn" id="pg-reset">Borrar mi progreso</button></div>`;}
 
 // ---------- algoritmos ACLS del adulto (resumen para estudiar)
@@ -1033,28 +1032,6 @@ function searchGo(g){const [t,v]=g.split(':');$('q-all').value='';
    else if(prev){prev=null;setMode(mode);}});
  qa.addEventListener('keydown',e=>{if(e.key==='Escape'){qa.value='';qa.dispatchEvent(new Event('input'));}});
  card.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b){prev=null;searchGo(b.dataset.go);}});}
-
-// ---------- tarjetas de repaso (repetición espaciada tipo Leitner, se guarda en este dispositivo)
-let fcBox={};try{fcBox=JSON.parse(localStorage.getItem('hal-tarjetas')||'{}')||{};}catch(e){}
-const fcSave=()=>{try{localStorage.setItem('hal-tarjetas',JSON.stringify(fcBox));}catch(e){}};
-function fcDeck(){const d=[];
-  FEAT.forEach(f=>d.push({id:'f:'+f.id,tipo:'Ficha',q:`¿Qué se practica en «${f.nombre}»?`,a:strip(f.resumen)}));
-  Object.keys(GLOS).forEach(k=>d.push({id:'g:'+k,tipo:'Glosario',q:`¿Qué significa «${k}»?`,a:GLOS[k]}));
-  RITMOS.forEach(r=>d.push({id:'r:'+r.k,tipo:'Ritmo',q:`¿Cómo se reconoce: ${r.n}?`,a:r.d+' '+r.h}));
-  Object.keys(SONIDOS).forEach(k=>d.push({id:'s:'+k,tipo:'Ruido',q:`¿Cómo suena y qué indica: ${SONIDOS[k].n}?`,a:SONIDOS[k].d,snd:k}));return d;}
-let fc=null;
-function fcNext(){const deck=fcDeck(),w=c=>[8,4,2,1,.5][Math.min(4,fcBox[c.id]||0)];let tot=0;deck.forEach(c=>tot+=w(c));let r=Math.random()*tot,pick=deck[0];
-  for(const c of deck){r-=w(c);if(r<=0){pick=c;break;}}if(fc&&fc.c&&deck.length>1&&pick.id===fc.c.id)return fcNext();fc={...(fc||{n:0,ok:0}),c:pick,flip:false};fcShow();}
-function fcShow(){const c=fc.c,b=fcBox[c.id]||0,deck=fcDeck(),dom=deck.filter(x=>(fcBox[x.id]||0)>=3).length;
-  card.innerHTML=`<div class="eyebrow">Tarjetas de repaso · ${fc.n} vistas hoy · ${fc.ok} sabidas</div>
-   <div class="fc${fc.flip?' flip':''}"><span class="fct">${c.tipo} · nivel ${b+1} de 5</span><p class="fcq">${c.q}</p>${fc.flip?`<p class="fca">${c.a}</p>`:''}
-    ${c.snd?`<button class="sndb" data-snd="${c.snd}" aria-pressed="false" style="margin-top:12px"><span class="pl" aria-hidden="true">▶</span><span><b>Escuchar</b></span></button>`:''}</div>
-   <div class="row">${fc.flip?`<button class="btn primary" id="fc-si">Lo sabía</button><button class="btn" id="fc-no">No lo sabía</button>`:`<button class="btn primary" id="fc-flip">Voltear</button>`}<button class="btn" id="fc-end">Terminar</button></div>
-   <div class="pbar" style="margin-top:16px"><i style="width:${100*dom/deck.length}%"></i></div><p class="node">${dom} de ${deck.length} tarjetas dominadas. Las que no sabes vuelven a salir más seguido.</p>`;
-  if($('fc-flip'))$('fc-flip').onclick=()=>{fc.flip=true;fcShow();};
-  const ans=ok=>{audioStop();fc.n++;if(ok)fc.ok++;fcBox[c.id]=ok?Math.min(4,b+1):0;fcSave();fcNext();};
-  if($('fc-si'))$('fc-si').onclick=()=>ans(true);if($('fc-no'))$('fc-no').onclick=()=>ans(false);
-  $('fc-end').onclick=()=>{audioStop();fc=null;quiz.items=[];renderQuiz();};}
 
 // ---------- imprimir listas de cotejo
 function printProc(ids){const ps=PROC.filter(p=>ids.includes(p.id));const pa=$('printarea');
