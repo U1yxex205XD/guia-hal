@@ -558,13 +558,17 @@ function drawPoints(){
     const on=(mode==='explorar'&&current&&current.id===f.id)||(mode==='examen'&&quiz.reveal===f.id);
     const p=PP[f.id];
     const hg=el('g',{class:'hs'+(on?' on':'')+(p.vis?'':' back'),'data-id':f.id,tabindex:showLbl?'-1':'0',role:'button','aria-label':mode==='examen'?'Punto de Victoria':f.nombre},g);
-    el('circle',{class:'ring',cx:p.x,cy:p.y,r:P3?10:12},hg);
+    el('circle',{class:'hit',cx:p.x,cy:p.y,r:20,fill:'transparent'},hg);el('circle',{class:'ring',cx:p.x,cy:p.y,r:P3?10:12},hg);
     el('circle',{class:'dotc',cx:p.x,cy:p.y,r:P3?6:7,fill:mode==='examen'?'#2fb36b':TCOL[f.tema]},hg);
   }
   if(mode==='examen'&&quiz.tapW&&window.projW){const t=projW(quiz.tapW);if(t){const ok=quiz.res&&quiz.res.good,tg=el('g',{class:'tapmk '+(ok?'good':'bad')},g);
     if(ok)el('circle',{cx:t.x,cy:t.y,r:8},tg);else{el('line',{x1:t.x-7,y1:t.y-7,x2:t.x+7,y2:t.y+7},tg);el('line',{x1:t.x-7,y1:t.y+7,x2:t.x+7,y2:t.y-7},tg);}}}
 }
-svg.addEventListener('click',e=>{const rg=e.target.closest('[data-reg]');if(rg){setRegion(rg.dataset.reg);return;}const t=e.target.closest('[data-id]');
+let ptDown=null;
+svg.addEventListener('pointerdown',e=>{const rg=e.target.closest('[data-reg]'),t=e.target.closest('[data-id]');ptDown=(rg||t)?{reg:rg&&rg.dataset.reg,id:t&&t.dataset.id,x:e.clientX,y:e.clientY,tm:performance.now()}:null;});
+addEventListener('pointerup',e=>{const d=ptDown;ptDown=null;if(!d||Math.hypot(e.clientX-d.x,e.clientY-d.y)>12||performance.now()-d.tm>900)return;
+  svg._skipClick=performance.now();if(d.reg)setRegion(d.reg);else pick(d.id);},true);
+svg.addEventListener('click',e=>{if(svg._skipClick&&performance.now()-svg._skipClick<700){svg._skipClick=0;return;}const rg=e.target.closest('[data-reg]');if(rg){setRegion(rg.dataset.reg);return;}const t=e.target.closest('[data-id]');
   if(!t){if(P3)return;const r=svg.getBoundingClientRect(),m=svg.getScreenCTM();if(!m)return;const pt=new DOMPoint(e.clientX,e.clientY).matrixTransform(m.inverse());
     onBodyTap(pt.x,pt.y,!!e.target.closest('.skin,.shorts,.trauma,.feat,.port'));return;}
   pick(t.dataset.id);});
@@ -1845,7 +1849,34 @@ try{
     LEG={sk,pose:poseL,P0,restGeo,off,mats:[metal,pad]};
    }else HIT.push(model);}
   // rayo de frente (o de espalda) en el marco de Victoria de pie, aunque el conjunto ya esté acostado
-  const hitF=(px,py,back=false)=>{const x=(px-400)/800*Wimg,y=H/2-py/1000*H;pivot.updateMatrixWorld(true);
+  // Acelerador de rayos: hitF siempre lanza rayos paralelos al eje z del marco de pie, así que basta una cuadrícula 2D
+  // de triángulos (x,y). Cada consulta revisa unas decenas de triángulos en vez de 170 mil (antes cada punto trababa la vista).
+  let ACC=null;const HCACHE=new Map();
+  const buildAcc=()=>{pivot.updateMatrixWorld(true);const inv=pivot.matrixWorld.clone().invert(),T=[];
+    HIT.forEach(o=>o.traverse(m=>{if(!m.isMesh||!m.geometry||!m.geometry.attributes.position)return;const g=m.geometry,P=g.attributes.position,I=g.index,nt=I?I.count/3:P.count/3;if(nt<1000)return;
+      const M=inv.clone().multiply(m.matrixWorld),v=V3(),pos=new Float32Array(P.count*3);for(let i=0;i<P.count;i++){v.fromBufferAttribute(P,i).applyMatrix4(M);pos[i*3]=v.x;pos[i*3+1]=v.y;pos[i*3+2]=v.z;}
+      T.push({pos,I:I?I.array:null,nt});}));
+    let N=0;T.forEach(t=>N+=t.nt);const tri=new Float32Array(N*9);let k=0;
+    T.forEach(t=>{for(let f=0;f<t.nt;f++){for(let c=0;c<3;c++){const vi=t.I?t.I[f*3+c]:f*3+c;tri[k++]=t.pos[vi*3];tri[k++]=t.pos[vi*3+1];tri[k++]=t.pos[vi*3+2];}}});
+    let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;for(let i=0;i<N*9;i+=3){x0=Math.min(x0,tri[i]);x1=Math.max(x1,tri[i]);y0=Math.min(y0,tri[i+1]);y1=Math.max(y1,tri[i+1]);}
+    const GX=96,GY=256,cw=(x1-x0)/GX+1e-9,ch=(y1-y0)/GY+1e-9,cnt=new Uint32Array(GX*GY+1);
+    const span=(t,f)=>{const a=t*9;const xs=[tri[a],tri[a+3],tri[a+6]],ys=[tri[a+1],tri[a+4],tri[a+7]];
+      return [Math.max(0,Math.floor((Math.min(...xs)-x0)/cw)),Math.min(GX-1,Math.floor((Math.max(...xs)-x0)/cw)),Math.max(0,Math.floor((Math.min(...ys)-y0)/ch)),Math.min(GY-1,Math.floor((Math.max(...ys)-y0)/ch))];};
+    const SP=new Int32Array(N*4);for(let t=0;t<N;t++){const s4=span(t);SP.set(s4,t*4);for(let gy=s4[2];gy<=s4[3];gy++)for(let gx=s4[0];gx<=s4[1];gx++)cnt[gy*GX+gx+1]++;}
+    for(let i=1;i<=GX*GY;i++)cnt[i]+=cnt[i-1];const fill=cnt.slice(0,GX*GY),list=new Uint32Array(cnt[GX*GY]);
+    for(let t=0;t<N;t++){const b=t*4;for(let gy=SP[b+2];gy<=SP[b+3];gy++)for(let gx=SP[b];gx<=SP[b+1];gx++)list[fill[gy*GX+gx]++]=t;}
+    ACC={tri,list,cnt,GX,GY,x0,y0,cw,ch};};
+  const accHit=(x,y,back)=>{const A=ACC,gx=Math.floor((x-A.x0)/A.cw),gy=Math.floor((y-A.y0)/A.ch);if(gx<0||gy<0||gx>=A.GX||gy>=A.GY)return null;
+    const c=gy*A.GX+gx,tri=A.tri;let best=null,bz=back?1e9:-1e9;
+    for(let j=A.cnt[c];j<A.cnt[c+1];j++){const a=A.list[j]*9,ax=tri[a],ay=tri[a+1],bx=tri[a+3],by=tri[a+4],cx=tri[a+6],cy=tri[a+7];
+      const d=(by-cy)*(ax-cx)+(cx-bx)*(ay-cy);if(Math.abs(d)<1e-14)continue;const l1=((by-cy)*(x-cx)+(cx-bx)*(y-cy))/d,l2=((cy-ay)*(x-cx)+(ax-cx)*(y-cy))/d,l3=1-l1-l2;
+      if(l1<-1e-6||l2<-1e-6||l3<-1e-6)continue;const z=l1*tri[a+2]+l2*tri[a+5]+l3*tri[a+8];if(back?z<bz:z>bz){bz=z;best=a;}}
+    if(best===null)return null;const a=best,e1=V3(tri[a+3]-tri[a],tri[a+4]-tri[a+1],tri[a+5]-tri[a+2]),e2=V3(tri[a+6]-tri[a],tri[a+7]-tri[a+1],tri[a+8]-tri[a+2]);
+    const n=e1.cross(e2).normalize();if((n.z<0)!==back)n.negate();return {p:V3(x,y,bz),n};};
+  const hitF=(px,py,back=false)=>{const key=px+','+py+','+(back?1:0);let r=HCACHE.get(key);
+    if(r===undefined){r=ACC?accHit((px-400)/800*Wimg,H/2-py/1000*H,back):hitR(px,py,back);HCACHE.set(key,r);}
+    return r?{p:r.p.clone(),n:r.n.clone()}:null;};
+  const hitR=(px,py,back=false)=>{const x=(px-400)/800*Wimg,y=H/2-py/1000*H;pivot.updateMatrixWorld(true);
     ray.set(pivot.localToWorld(V3(x,y,back?-5:5)),V3(0,0,back?1:-1).transformDirection(pivot.matrixWorld));
     const h=ray.intersectObjects(HIT,true)[0];if(!h)return null;const qi=pivot.quaternion.clone().invert();
     const n=h.face?h.face.normal.clone().transformDirection(h.object.matrixWorld).applyQuaternion(qi):V3(0,0,back?-1:1);if((n.z<0)!==back)n.negate();
@@ -1902,7 +1933,7 @@ try{
     EYES.forEach(e=>{e.lid+=(e.lidT-e.lid)*.08;e.g.scale.y=Math.max(.06,e.lid-.92*b*e.lid);e.r+=(e.target-e.r)*.07;e.pup.scale.setScalar(IRr*.38*e.r);
       e.look.lerp(e.lookT,.18);e.iris.position.x=e.look.x*eyeW*.26;e.iris.position.y=e.look.y*eyeH*.2;});};
 
-  pivot.rotation.x=-Math.PI/2;pivot.updateMatrixWorld(true);if(LEG)LEG.pose(LEG.P0);
+  pivot.rotation.x=-Math.PI/2;pivot.updateMatrixWorld(true);if(LEG)LEG.pose(LEG.P0);try{buildAcc();}catch(e){console.warn('acelerador',e);}
   // cama: colchón claro debajo de Victoria
   const bed=new THREE.Mesh(new THREE.BoxGeometry(size.x*1.5,0.12,H*1.12),new THREE.MeshStandardMaterial({color:0xd9e2dc,roughness:.95}));
   bed.position.set(0,-size.z/2-0.06-0.004,0);bed.receiveShadow=true;scene.add(bed);
@@ -1932,9 +1963,9 @@ try{
   const fxL=new THREE.Group();pivot.add(fxL);
   const propCache={};
   const loadProp=async k=>{if(propCache[k]!==undefined)return propCache[k];
-    try{const g=await loadModel('prop-'+k);const o=g.scene;o.traverse(m=>{if(m.isMesh&&m.material){m.material=m.material.clone();}});
+    return propCache[k]=(async()=>{try{const g=await loadModel('prop-'+k);const o=g.scene;o.traverse(m=>{if(m.isMesh&&m.material){m.material=m.material.clone();}});
       const b=new THREE.Box3().setFromObject(o),s=b.getSize(V3()),c=b.getCenter(V3());o.position.sub(c);
-      const holder=new THREE.Group();holder.add(o);holder.userData={size:s,box:b};return propCache[k]=holder;}catch(e){console.warn('prop',k,e);return propCache[k]=null;}};
+      const holder=new THREE.Group();holder.add(o);holder.userData={size:s,box:b};return propCache[k]=holder;}catch(e){console.warn('prop',k,e);return propCache[k]=null;}})();};
   const silver=new THREE.MeshStandardMaterial({color:0xd3d7dc,metalness:.6,roughness:.25,emissive:0x2a2a2a}),
     rubber=new THREE.MeshStandardMaterial({color:0x2b2f33,roughness:.7}),clearM=new THREE.MeshStandardMaterial({color:0xf2f8ff,transparent:true,opacity:.45,roughness:.08,depthWrite:false}),
     glove=new THREE.MeshStandardMaterial({color:0x8fb4e8,roughness:.5}),skinM=new THREE.MeshStandardMaterial({color:0xd7a582,roughness:.6}),sleeve=new THREE.MeshStandardMaterial({color:0x2f3f8f,roughness:.85}),
@@ -2310,6 +2341,8 @@ try{
     if(envTick++%20===0)envTune();renderer.render(scene,camera);if(dirty||(++tick%30===0)){dirty=false;drawPoints();}})();
   window.VIC3D={camera,controls,anchors,ANIM,ghost,loadProp,babyAt,fxL,LEG,pivot,model};
   window.DONE=1;loaderDone();window.after3D&&after3D();
+  // bebé y placenta se preparan en un momento libre para que el primer parto no se trabe
+  setTimeout(()=>{(self.requestIdleCallback||(f=>setTimeout(f,1)))(()=>{loadProp('baby').then(p=>{if(p)try{rigBaby(p);}catch(e){}return loadProp('placenta');}).catch(()=>{});},{timeout:3000});},2500);
 }catch(e){console.warn('Visor 3D no disponible, se usa el dibujo:',e);P3=null;canvas.hidden=true;stage.classList.remove('is3d');
   document.getElementById('reset3d').hidden=true;
   svgEl.setAttribute('viewBox','-150 0 820 720');drawBody();loaderDone();window.DONE=1;}
