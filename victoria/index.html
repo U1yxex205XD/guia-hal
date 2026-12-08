@@ -228,7 +228,7 @@ table.vt{border-collapse:collapse;width:100%;margin-top:10px;font-size:13px}.vt 
 
 <div class="wrap">
   <section class="stage" id="stage">
-    <svg id="body-svg" viewBox="-150 0 820 720" preserveAspectRatio="xMidYMid meet" aria-label="Simuladora Victoria en posición de parto con puntos de práctica"></svg>
+    <svg id="body-svg" viewBox="-150 0 820 720" preserveAspectRatio="xMidYMid meet" aria-label="Simuladora Victoria en posición de litotomía con puntos de práctica"></svg>
     <canvas id="gl" hidden aria-hidden="true"></canvas>
     <div class="loader" id="loader" role="status" aria-live="polite">
       <svg viewBox="0 0 200 420" aria-hidden="true"><defs><linearGradient id="lg-fill" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="var(--accent)"/><stop id="lg-a" offset="0" stop-color="var(--accent)"/><stop id="lg-b" offset="0" stop-color="var(--line)"/><stop offset="1" stop-color="var(--line)"/></linearGradient></defs>
@@ -461,7 +461,7 @@ const OFI={
 function INTRO(){return `<div class="eyebrow">Simulación obstétrica · guía de estudio</div><h1>Simuladora Victoria S2200</h1>
    <div class="node">Gaumard · paciente obstétrica inalámbrica · ${FEAT.length} fichas · 19 videos</div>
    <p>Toca una región del cuerpo (cabeza, tórax, brazos, abdomen, periné o el bebé) o un tema en los botones de abajo para ver sus puntos. También puedes elegir una ficha de la lista. Cada ficha dice qué puedes practicar, cómo se hace y dónde lo controla el instructor, con el fragmento del video y subtítulos en español.</p>
-   <p class="analog"><b>Para ubicarte:</b> Victoria está en posición de parto: acostada boca arriba con las rodillas flexionadas y separadas. El bebé de parto va dentro de su abdomen sobre un motor, la tableta con UNI es el “cerebro” y el monitor de cabecera muestra los signos. Lo que haces sobre ella queda en la bitácora del instructor.</p>
+   <p class="analog"><b>Para ubicarte:</b> Victoria está en posición de litotomía: acostada boca arriba con las caderas y rodillas flexionadas, las piernas separadas y las pantorrillas apoyadas en las perneras. El bebé de parto va dentro de su abdomen sobre un motor, la tableta con UNI es el “cerebro” y el monitor de cabecera muestra los signos. Lo que haces sobre ella queda en la bitácora del instructor.</p>
    <p class="node" id="how3d">Arrastra para girar; usa la rueda o pellizca para acercar. Al elegir un punto la cámara se acerca y anima lo que hace la simuladora; en el parto, Victoria se vuelve translúcida para ver al bebé por dentro. Modelos 3D generados con Meshy AI a partir de los videos.</p>
    <p>En <b>Casos</b> lees trazados del monitor fetal y resuelves casos tomando decisiones, algunos contra el reloj. En <b>Procesos</b> sigues procedimientos paso a paso. En <b>Consulta</b> tienes valores y escalas, algoritmos, trazados, sonidos, diagramas y un glosario. En <b>Examen</b> pones a prueba lo que aprendiste.</p>
    <p class="legend"><span class="src v">V</span>se ve en los videos de la carpeta · <span class="src c">C</span>complemento clínico general; confírmalo con tus guías y el manual del simulador · <span class="src o">O</span>sitio oficial de Gaumard, <a href="https://www.gaumard.com/victoria" target="_blank" rel="noopener">gaumard.com/victoria</a> (consultado en noviembre de 2026)</p>`;}
@@ -1751,10 +1751,10 @@ try{
     const enc=r.headers.get('content-encoding'),cl=+r.headers.get('content-length')||0,total=enc||!cl?Math.max(cl,4500000):cl;
     const rd=r.body.getReader(),parts=[];let got=0;
     for(;;){const {done,value}=await rd.read();if(done)break;parts.push(value);got+=value.length;loaderProg(Math.min(.92,got/total*.92));}
-    loaderProg(.95,'Acomodando a Victoria en posición de parto…');const all=new Uint8Array(got);let o=0;for(const p of parts){all.set(p,o);o+=p.length;}return new TextDecoder().decode(all);};
+    loaderProg(.95,'Acomodando a Victoria en posición de litotomía…');const all=new Uint8Array(got);let o=0;for(const p of parts){all.set(p,o);o+=p.length;}return new TextDecoder().decode(all);};
   const loadModel=async(elId)=>{
     const emb=document.getElementById(elId);
-    if(elId==='vic-model'&&emb&&emb.textContent.trim())loaderProg(.9,'Acomodando a Victoria en posición de parto…');
+    if(elId==='vic-model'&&emb&&emb.textContent.trim())loaderProg(.9,'Acomodando a Victoria en posición de litotomía…');
     const j=JSON.parse(emb&&emb.textContent.trim()?emb.textContent:elId==='vic-model'?await fetchProgress('victoria.gltf.json'):await (await fetch('props/'+elId.slice(5)+'.gltf.json')).text());
     const mk=buf=>{const cib=self.createImageBitmap;try{self.createImageBitmap=undefined;}catch(e){}
       return new Promise((res,rej)=>{const L=new GLTFLoader();L.setMeshoptDecoder(MeshoptDecoder);L.parse(buf,'',res,rej);}).finally(()=>{try{self.createImageBitmap=cib;}catch(e){}});};
@@ -1826,9 +1826,23 @@ try{
       sk.updateMatrixWorld(true);sk.skeleton.update();};
     // la rodilla se ajusta para que la planta quede apoyada sobre la cama
     const bedZ=-size.z/2+.004+off.z*0,footMin=()=>{let m=1e9;const v=V3();for(let i=0;i<n;i+=3)if(isAnkle[i]){v.fromBufferAttribute(geo.attributes.position,i);sk.applyBoneTransform(i,v);m=Math.min(m,v.z+off.z);}return m;};
-    const HIP=52,ABD=20,EXT=8;let kn=95;
-    for(let it=0;it<14;it++){pose({hip:HIP,abd:ABD,ext:EXT,knee:kn,ankle:90-kn+HIP});const fm=footMin(),err=fm-(-size.z/2+.006);if(Math.abs(err)<.003)break;kn+=THREE.MathUtils.clamp(err*160,-8,8);}
-    LEG={sk,pose,P0:{hip:HIP,abd:ABD,ext:EXT,knee:kn,ankle:90-kn+HIP},restGeo,off};
+    // posición de litotomía: caderas flexionadas y separadas, rodillas dobladas y pantorrillas apoyadas en perneras
+    const P0={hip:84,abd:30,ext:12,knee:92,ankle:6};
+    // perneras: almohadilla bajo cada pantorrilla y un tubo hasta el riel de la cama; siguen a la pierna y se ocultan si sale de ellas
+    const metal=new THREE.MeshStandardMaterial({color:0xb9c0c4,metalness:.75,roughness:.3}),pad=new THREE.MeshStandardMaterial({color:0x2f4f6e,roughness:.7});
+    const STIR=[1,4].map(i=>{const g=new THREE.Group(),boot=new THREE.Mesh(new THREE.CapsuleGeometry(.042,1,6,16),pad),pole=new THREE.Mesh(new THREE.CylinderGeometry(.011,.011,1,12),metal),
+      clamp=new THREE.Mesh(new THREE.BoxGeometry(.05,.05,.07),metal),rail=new THREE.Mesh(new THREE.CylinderGeometry(.012,.012,.22,10),metal);
+      boot.scale.set(1,1,.7);[boot,pole,clamp,rail].forEach(m=>{m.castShadow=m.receiveShadow=true;g.add(m);});scene.add(g);return {i,g,boot,pole,clamp,rail};});
+    const wpB=b=>b.getWorldPosition(V3()),Y=V3(0,1,0);
+    const stir=on=>{STIR.forEach(S=>{S.g.visible=on;if(!on)return;const kp=wpB(B[S.i+1]),ap=wpB(B[S.i+2]),d=ap.clone().sub(kp),len=d.length();
+      const mid=kp.clone().lerp(ap,.55).add(V3(0,-.058,0));S.boot.position.copy(mid);S.boot.scale.y=len*.72;S.boot.quaternion.setFromUnitVectors(Y,d.normalize());
+      // poste vertical desde la almohadilla hasta una base sobre la cama
+      const top=-size.z/2-.004,a=mid.clone().add(V3(0,-.04,0)),h=a.y-top;
+      S.pole.position.set(a.x,top+h/2,a.z);S.pole.scale.y=h;S.pole.quaternion.identity();
+      S.clamp.position.set(a.x,a.y-.01,a.z);S.clamp.scale.set(.8,.5,.8);S.rail.position.set(a.x,top+.006,a.z);S.rail.scale.set(3.2,.055,3.2);S.rail.rotation.x=0;});};
+    const pose0=pose;const poseL=o=>{pose0(o);pivot.updateMatrixWorld(true);stir(Math.abs((o.hip||0)-P0.hip)<3&&Math.abs((o.knee||0)-P0.knee)<3);};
+    poseL(P0);
+    LEG={sk,pose:poseL,P0,restGeo,off,mats:[metal,pad]};
    }else HIT.push(model);}
   // rayo de frente (o de espalda) en el marco de Victoria de pie, aunque el conjunto ya esté acostado
   const hitF=(px,py,back=false)=>{const x=(px-400)/800*Wimg,y=H/2-py/1000*H;pivot.updateMatrixWorld(true);
@@ -1888,7 +1902,7 @@ try{
     EYES.forEach(e=>{e.lid+=(e.lidT-e.lid)*.08;e.g.scale.y=Math.max(.06,e.lid-.92*b*e.lid);e.r+=(e.target-e.r)*.07;e.pup.scale.setScalar(IRr*.38*e.r);
       e.look.lerp(e.lookT,.18);e.iris.position.x=e.look.x*eyeW*.26;e.iris.position.y=e.look.y*eyeH*.2;});};
 
-  pivot.rotation.x=-Math.PI/2;pivot.updateMatrixWorld(true);
+  pivot.rotation.x=-Math.PI/2;pivot.updateMatrixWorld(true);if(LEG)LEG.pose(LEG.P0);
   // cama: colchón claro debajo de Victoria
   const bed=new THREE.Mesh(new THREE.BoxGeometry(size.x*1.5,0.12,H*1.12),new THREE.MeshStandardMaterial({color:0xd9e2dc,roughness:.95}));
   bed.position.set(0,-size.z/2-0.06-0.004,0);bed.receiveShadow=true;scene.add(bed);
@@ -1973,7 +1987,7 @@ try{
   const strap=(py,col=0xe9eef2,from=290,to=510)=>{const pts=[];for(let x=from;x<=to;x+=10){const h=hitF(x,py);if(h)pts.push(h.p.clone().addScaledVector(h.n,2*u));}
     if(pts.length<3)return null;const m=new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts),60,3.2*u,6),new THREE.MeshStandardMaterial({color:col,roughness:.8}));m.scale.z=1;fxL.add(m);return m;};
   // vista de rayos X: Victoria translúcida para ver al bebé por dentro
-  const ghost=k=>{MATS.forEach(m=>{m.transparent=k<1;m.opacity=k;m.depthWrite=k>=1;m.needsUpdate=true;});det.visible=k>=1;};
+  const ghost=k=>{if(LEG&&LEG.mats)LEG.mats.forEach(m=>{m.transparent=k<1;m.opacity=k<1?Math.min(k,.25):1;m.depthWrite=k>=1;m.needsUpdate=true;});MATS.forEach(m=>{m.transparent=k<1;m.opacity=k;m.depthWrite=k>=1;m.needsUpdate=true;});det.visible=k>=1;};
   const uterus=(op=.22)=>{const s=section(400,395);if(!s)return null;const m=new THREE.Mesh(sph,new THREE.MeshStandardMaterial({color:0xd9667a,transparent:true,opacity:op,roughness:.5,depthWrite:false,side:THREE.DoubleSide}));
     m.position.copy(s.c).add(V3(0,0,s.r*.1));m.scale.set(86*u,72*u,s.r*.95);m.renderOrder=1;fxL.add(m);m.userData.s0=m.scale.clone();m.userData.c0=m.material.color.clone();
     // contracción: el útero se endurece (más chico y más oscuro) y vuelve
@@ -2176,7 +2190,7 @@ try{
       const p0=hd.position.clone(),P0=LEG&&LEG.P0;let fase=-1;
       // fases de HELPERR en un ciclo de 18 s: tortuga, McRoberts, presión suprapúbica, tornillo de Woods y nacimiento
       const FASES=[[0,'Signo de tortuga: la cabeza sale y se retrae contra el periné; el hombro anterior queda atorado detrás del pubis.'],
-        [.24,'1. McRoberts: se flexionan las piernas de Victoria sobre el abdomen. La pelvis rota y el pubis sube.'],
+        [.24,'1. McRoberts: se sacan las piernas de las perneras y se flexionan sobre el abdomen. La pelvis rota y el pubis sube.'],
         [.44,'2. Presión suprapúbica: el puño empuja el hombro anterior hacia el pecho del bebé (nunca en el fondo del útero).'],
         [.62,'3. Tornillo de Woods: se rota el hombro posterior 180° desde adentro y los hombros pasan al diámetro oblicuo.'],
         [.8,'Nacimiento: salen los hombros y el cuerpo. Se anota la hora de cada maniobra para el debriefing.']];
@@ -2190,7 +2204,7 @@ try{
         const stuck=x>.12&&x<.8;b.userData.alive(t,stuck?.15:x>.86?1.3:.5,{head:-.55*smooth((x-.08)/.06)*(1-smooth((x-.82)/.06)),turn:stuck?.5:0,curl:.35,armR:-.2,armL:-.2});
         // McRoberts con las piernas reales del modelo: hiperflexión de cadera y más abducción, y luego de vuelta a la posición de parto
         if(LEG&&P0){const k=smooth((x-.24)/.08)*(1-smooth((x-.9)/.08));
-          LEG.pose({hip:P0.hip+50*k,abd:P0.abd+12*k,ext:P0.ext,knee:P0.knee+18*k,ankle:P0.ankle-10*k});}
+          LEG.pose({hip:P0.hip+32*k,abd:P0.abd+10*k,ext:P0.ext,knee:P0.knee+22*k,ankle:P0.ankle});}
         if(h){const on=x>.44&&x<.66;hd.visible=on;const k=on?.5+.5*Math.sin(t*4):0;hd.position.copy(p0).addScaledVector(h.n,-8*u*k).add(V3(4*u*k,0,0));}};},
       stop:()=>{ghost(1);if(LEG&&LEG.P0)LEG.pose(LEG.P0);}},
     hemorragia:{z:.75,dir:V3(0,-.6,1),cap:'Hemorragia vaginal: cuando el bebé llega al descenso programado, el simulador sangra desde el depósito intraparto (hasta 200 ml).',make:()=>{
