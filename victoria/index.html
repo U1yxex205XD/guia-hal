@@ -1705,6 +1705,9 @@ card.addEventListener('click',e=>{if(mode!=='consulta'||refSec!=='partograma')re
   const h=Math.max(0,Math.min(12,Math.round((x-L)/(R-L)*24)/2)),c=Math.max(0,Math.min(10,Math.round((B-y)/(B-T)*10)));
   PG=PG.filter(q=>q[0]!==h);PG.push([h,c]);pgRedraw();});
 
+// llanto corto del recién nacido para la animación del nacimiento (solo si ya se tocó la página: el audio lo exige)
+window.cryOnce=()=>{const a=ac();if(!a)return;const g=a.createGain();g.gain.value=.55;g.connect(a.destination);const t=a.currentTime+.05;cry(a,g,t);cry(a,g,t+1.5);setTimeout(()=>g.disconnect(),4000);};
+
 
 drawBody();card.innerHTML=featCard(null);renderList();renderLegend();applyLink();
 (function loop(now){tickMon(now);requestAnimationFrame(loop);})(performance.now());
@@ -1792,7 +1795,7 @@ try{
   // El cuerpo de Meshy viene de pie y sin huesos: se le arma un esqueleto de pelvis, caderas, rodillas y tobillos
   // con pesos suaves por zonas de la vista frontal. Los puntos y los rayos de las animaciones se calculan sobre
   // una copia en reposo (invisible), así los muslos levantados no tapan el vientre ni el periné.
-  const HIT=[];let LEG=null;
+  const HIT=[];let LEG=null;const BEDW=H*.5;
   {let body=null;model.updateMatrixWorld(true);const head=model.getObjectByName('cabeza-victoria');
    model.traverse(o=>{if(o.isMesh&&!body){let q=o,inHead=false;while(q){if(q===head)inHead=true;q=q.parent;}if(!inHead)body=o;}});
    if(body){const rel=new THREE.Matrix4().copy(model.matrixWorld).invert().multiply(body.matrixWorld),nm=new THREE.Matrix3().getNormalMatrix(rel);
@@ -1804,11 +1807,14 @@ try{
       if(N){const m=V3().fromBufferAttribute(N,i).applyMatrix3(nm).normalize();nor.set([m.x,m.y,m.z],i*3);}if(uv)uv.set([UV.getX(i),UV.getY(i)],i*2);
       const X=q.x+off.x,Y=q.y+off.y,Z=q.z+off.z,px=400+X/Wimg*800,py=(H/2-Y)/H*1000,dx=Math.abs(px-400);
       // muslo: en el frente empieza en el pliegue de la ingle; atrás (glúteo) más abajo, para que la cadera quede apoyada
-      const bz=ss(-.04,-.15,Z);let L=ss(468,545,py)*(1-bz)+ss(530,615,py)*bz;
+      const bz=ss(-.04,-.15,Z);let L=ss(462,556,py)*(1-bz)+ss(522,640,py)*bz;
       L*=1-(1-ss(6,46,dx))*(1-ss(548,592,py));     // el periné se queda en su lugar
       L*=ss(128,114,dx)*(py>600?1:1);                // los brazos y las manos no se mueven
       const k=ss(700,768,py),a=ss(912,948,py),sR=ss(412,388,px);if(a>.5&&L>.5)isAnkle[i]=1;
-      const ws=[1-L,L*(1-k)*sR,L*k*(1-a)*sR,L*k*a*sR,L*(1-k)*(1-sR),L*k*(1-a)*(1-sR),L*k*a*(1-sR)];
+      // resto del cuerpo: brazos (hombro), columna (cabeza y hombros para el pujo), pecho (respiración) y vientre (contracciones)
+      const r=1-L,Aw=(py<470?ss(116,140,dx):ss(126,150,dx))*ss(185,215,py),S=ss(345,285,py),ch=ss(170,215,py)*ss(330,290,py)*ss(110,80,dx),
+        bel=ss(296,336,py)*ss(482,446,py)*ss(118,88,dx),ra=r*(1-Aw);
+      const ws=[ra*(1-S)*(1-bel),L*(1-k)*sR,L*k*(1-a)*sR,L*k*a*sR,L*(1-k)*(1-sR),L*k*(1-a)*(1-sR),L*k*a*(1-sR),ra*S*(1-ch),r*Aw*(px<400?1:0),r*Aw*(px<400?0:1),ra*S*ch,ra*(1-S)*bel];
       const top=ws.map((w,j)=>[w,j]).sort((a,b)=>b[0]-a[0]).slice(0,4),sum=top.reduce((a,b)=>a+b[0],0)||1;
       top.forEach(([w,j],kk)=>{si[i*4+kk]=j;sw[i*4+kk]=w/sum;});}
     const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.BufferAttribute(pos,3));if(N)geo.setAttribute('normal',new THREE.BufferAttribute(nor,3));else geo.computeVertexNormals();
@@ -1820,18 +1826,26 @@ try{
       hp.position.copy(J(hx,492,-.03)).sub(root.position);root.add(hp);
       kn.position.copy(J(kx,735,-.063)).sub(J(hx,492,-.03));hp.add(kn);an.position.copy(J(ax,948,-.088)).sub(J(kx,735,-.063));kn.add(an);B.push(hp,kn,an);};
     leg(346,349,362);leg(454,451,438);
+    const zb=-size.z/2+.05;const spine=new THREE.Bone();spine.position.copy(J(400,330,-.05)).sub(root.position);root.add(spine);
+    const shR=new THREE.Bone(),shL=new THREE.Bone();shR.position.copy(J(282,215,-.06)).sub(J(400,330,-.05));shL.position.copy(J(518,215,-.06)).sub(J(400,330,-.05));spine.add(shR,shL);
+    const chest=new THREE.Bone();chest.position.copy(J(400,260,zb)).sub(J(400,330,-.05));spine.add(chest);
+    const belly=new THREE.Bone();belly.position.copy(J(400,400,zb)).sub(root.position);root.add(belly);
+    B.push(spine,shR,shL,chest,belly);
     const sk=new THREE.SkinnedMesh(geo,body.material);sk.name='cuerpo-victoria';sk.frustumCulled=false;sk.castShadow=sk.receiveShadow=true;
     sk.add(root);body.parent.remove(body);model.add(sk);sk.updateMatrixWorld(true);sk.bind(new THREE.Skeleton(B));
     const rest=new THREE.Mesh(restGeo,new THREE.MeshBasicMaterial());rest.visible=false;const restG=new THREE.Group();restG.position.copy(off);pivot.add(restG);restG.add(rest);
     HIT.push(restG);if(head)HIT.push(head);
     // pose: flexión de cadera, abducción (piernas separadas), rotación externa, flexión de rodilla y del tobillo (grados)
     const D=THREE.MathUtils.degToRad;
-    const pose=({hip=0,abd=0,ext=0,knee=0,ankle=0}={})=>{[[1,-1],[4,1]].forEach(([i,sd])=>{B[i].rotation.set(-D(hip),sd*D(ext),sd*D(abd),'XYZ');B[i+1].rotation.set(D(knee),0,0);B[i+2].rotation.set(D(ankle),0,0);});
-      sk.updateMatrixWorld(true);sk.skeleton.update();};
+    const ST={hip:0,abd:0,ext:0,knee:0,ankle:0,arm:0};
+    const pose=(o={})=>{Object.assign(ST,o);const {hip,abd,ext,knee,ankle,arm}=ST;[[1,-1],[4,1]].forEach(([i,sd])=>{B[i].rotation.set(-D(hip),sd*D(ext),sd*D(abd),'XYZ');B[i+1].rotation.set(D(knee),0,0);B[i+2].rotation.set(D(ankle),0,0);});
+      B[8].rotation.set(0,0,D(arm));B[9].rotation.set(0,0,-D(arm));sk.updateMatrixWorld(true);sk.skeleton.update();return ST;};
+    // columna (pujo, grados), respiración (0-1) y contracción del vientre (0-1): se ajustan cada cuadro sin recalcular las perneras
+    const setU=({spine:sp,breath,belly:bk}={})=>{if(sp!=null)B[7].rotation.x=D(sp);if(breath!=null)B[10].scale.set(1+.01*breath,1,1+.045*breath);if(bk!=null)B[11].scale.set(1-.025*bk,1+.01*bk,1+.06*bk);};
     // la rodilla se ajusta para que la planta quede apoyada sobre la cama
     const bedZ=-size.z/2+.004+off.z*0,footMin=()=>{let m=1e9;const v=V3();for(let i=0;i<n;i+=3)if(isAnkle[i]){v.fromBufferAttribute(geo.attributes.position,i);sk.applyBoneTransform(i,v);m=Math.min(m,v.z+off.z);}return m;};
     // posición de litotomía: caderas flexionadas y separadas, rodillas dobladas y pantorrillas apoyadas en perneras
-    const P0={hip:84,abd:30,ext:12,knee:92,ankle:6};
+    const P0={hip:84,abd:30,ext:12,knee:92,ankle:6,arm:14};
     // perneras: almohadilla bajo cada pantorrilla y un tubo hasta el riel de la cama; siguen a la pierna y se ocultan si sale de ellas
     const metal=new THREE.MeshStandardMaterial({color:0xb9c0c4,metalness:.75,roughness:.3}),pad=new THREE.MeshStandardMaterial({color:0x2f4f6e,roughness:.7});
     const STIR=[1,4].map(i=>{const g=new THREE.Group(),boot=new THREE.Mesh(new THREE.CapsuleGeometry(.042,1,6,16),pad),pole=new THREE.Mesh(new THREE.CylinderGeometry(.011,.011,1,12),metal),
@@ -1840,13 +1854,13 @@ try{
     const wpB=b=>b.getWorldPosition(V3()),Y=V3(0,1,0);
     const stir=on=>{STIR.forEach(S=>{S.g.visible=on;if(!on)return;const kp=wpB(B[S.i+1]),ap=wpB(B[S.i+2]),d=ap.clone().sub(kp),len=d.length();
       const mid=kp.clone().lerp(ap,.55).add(V3(0,-.058,0));S.boot.position.copy(mid);S.boot.scale.y=len*.72;S.boot.quaternion.setFromUnitVectors(Y,d.normalize());
-      // poste vertical desde la almohadilla hasta una base sobre la cama
-      const top=-size.z/2-.004,a=mid.clone().add(V3(0,-.04,0)),h=a.y-top;
-      S.pole.position.set(a.x,top+h/2,a.z);S.pole.scale.y=h;S.pole.quaternion.identity();
-      S.clamp.position.set(a.x,a.y-.01,a.z);S.clamp.scale.set(.8,.5,.8);S.rail.position.set(a.x,top+.006,a.z);S.rail.scale.set(3.2,.055,3.2);S.rail.rotation.x=0;});};
-    const pose0=pose;const poseL=o=>{pose0(o);pivot.updateMatrixWorld(true);stir(Math.abs((o.hip||0)-P0.hip)<3&&Math.abs((o.knee||0)-P0.knee)<3);};
+      // pernera tipo Allen: el tubo sale de una abrazadera en el riel de la cama, a la altura de la cadera, y sube hasta la almohadilla
+      const top=-size.z/2-.004,side=Math.sign(mid.x)||1,a=mid.clone().add(V3(0,-.04,0)),rp=V3(side*(BEDW/2+.012),top+.035,Math.min(H*.1,a.z)),pd=a.clone().sub(rp);
+      S.pole.position.copy(rp).addScaledVector(pd,.5);S.pole.scale.y=pd.length();S.pole.quaternion.setFromUnitVectors(Y,pd.clone().normalize());
+      S.clamp.position.copy(rp);S.clamp.scale.set(1,1,1);S.rail.visible=false;});};
+    const pose0=pose;const poseL=o=>{const st=pose0(o);pivot.updateMatrixWorld(true);stir(Math.abs(st.hip-P0.hip)<3&&Math.abs(st.knee-P0.knee)<3);};
     poseL(P0);
-    LEG={sk,pose:poseL,P0,restGeo,off,mats:[metal,pad]};
+    LEG={sk,pose:poseL,P0,restGeo,off,mats:[metal,pad],set:setU,spineBone:B[7]};
    }else HIT.push(model);}
   // rayo de frente (o de espalda) en el marco de Victoria de pie, aunque el conjunto ya esté acostado
   // Acelerador de rayos: hitF siempre lanza rayos paralelos al eje z del marco de pie, así que basta una cuadrícula 2D
@@ -1887,7 +1901,7 @@ try{
     for(let r=4;!a&&r<=40;r+=4)for(let k=0;k<12&&!a;k++)a=hitF(px+r*Math.cos(k*Math.PI/6),py+r*Math.sin(k*Math.PI/6));
     if(a)anchors[id]={p:a.p.clone().addScaledVector(a.n,2*u),n:a.n};}
   // recién nacido: sobre la cama entre los pies de Victoria, frente al periné
-  const BABY_AT=V3(0,H/2-690*u,-size.z/2+0.07);anchors.bebe={p:BABY_AT.clone().add(V3(0,.1,.05)),n:V3(0,0,1)};
+  const BABY_AT=V3(0,H/2-700*u,-size.z/2-.15+0.07);anchors.bebe={p:BABY_AT.clone().add(V3(0,.1,.05)),n:V3(0,0,1)};
   anchors.reg_pierna={p:BABY_AT.clone().add(V3(0,-.06,.05)),n:V3(0,0,1)};
 
   // ---------- Detalles de Victoria (copiados de los videos): ojos azules con iris móvil, pestañas y parpadeo
@@ -1929,19 +1943,26 @@ try{
     const lash=new THREE.Mesh(new THREE.PlaneGeometry(eyeW,eyeH*2),flat(lashTex,3));lash.scale.x=mir;lash.position.z=.06*u;lash.renderOrder=6;g.add(lash);
     EYES.push({g,iris,pup,r:1,target:1,look:new THREE.Vector2(),lookT:new THREE.Vector2(),lid:1,lidT:1});});
   let blinkEvery=4.6;
-  const tickDetails=t=>{model.scale.z=1+.006*(.5-.5*Math.cos(2*Math.PI*t*16/60));const ph=t%blinkEvery,b=ph<.16?Math.sin(ph/.16*Math.PI):0;
+  const tickDetails=t=>{const br=.5-.5*Math.cos(2*Math.PI*t*16/60);if(LEG)LEG.set({breath:br});else model.scale.z=1+.006*br;const ph=t%blinkEvery,b=ph<.16?Math.sin(ph/.16*Math.PI):0;
     EYES.forEach(e=>{e.lid+=(e.lidT-e.lid)*.08;e.g.scale.y=Math.max(.06,e.lid-.92*b*e.lid);e.r+=(e.target-e.r)*.07;e.pup.scale.setScalar(IRr*.38*e.r);
       e.look.lerp(e.lookT,.18);e.iris.position.x=e.look.x*eyeW*.26;e.iris.position.y=e.look.y*eyeH*.2;});};
 
   pivot.rotation.x=-Math.PI/2;pivot.updateMatrixWorld(true);if(LEG)LEG.pose(LEG.P0);try{buildAcc();}catch(e){console.warn('acelerador',e);}
-  // cama: colchón claro debajo de Victoria
-  const bed=new THREE.Mesh(new THREE.BoxGeometry(size.x*1.5,0.12,H*1.12),new THREE.MeshStandardMaterial({color:0xd9e2dc,roughness:.95}));
-  bed.position.set(0,-size.z/2-0.06-0.004,0);bed.receiveShadow=true;scene.add(bed);
+  // la cabeza y los ojos siguen a la columna (para que levante la cabeza y los hombros al pujar)
+  if(LEG){const hd=model.getObjectByName('cabeza-victoria');pivot.updateMatrixWorld(true);if(hd)LEG.spineBone.attach(hd);LEG.spineBone.attach(det);}
+  // cama de partos: colchón hasta la cadera, sección de pies bajada, rieles laterales y base
+  const TOP=-size.z/2-.004,zHip=H*.11,FD=.15,bedM=new THREE.MeshStandardMaterial({color:0xd9e2dc,roughness:.95}),frameM=new THREE.MeshStandardMaterial({color:0x7d878c,metalness:.5,roughness:.45});
+  const bed=new THREE.Mesh(new THREE.BoxGeometry(BEDW,.12,zHip+H*.58),bedM);bed.position.set(0,TOP-.06,(zHip-H*.58)/2);bed.receiveShadow=bed.castShadow=true;scene.add(bed);
+  const foot=new THREE.Mesh(new THREE.BoxGeometry(BEDW*.86,.1,H*.26),bedM);foot.position.set(0,TOP-FD-.05,zHip+H*.13+.01);foot.receiveShadow=true;scene.add(foot);
+  const base=new THREE.Mesh(new THREE.BoxGeometry(BEDW*.8,.08,H*.9),frameM);base.position.set(0,TOP-.42,0);base.receiveShadow=true;scene.add(base);
+  [-1,1].forEach(sd=>{const rl=new THREE.Mesh(new THREE.CylinderGeometry(.012,.012,zHip+H*.5,12),frameM);rl.rotation.x=Math.PI/2;rl.position.set(sd*(BEDW/2+.012),TOP+.035,(zHip-H*.5)/2);rl.castShadow=true;scene.add(rl);
+    [-H*.4,-H*.05].forEach(z=>{const pt=new THREE.Mesh(new THREE.CylinderGeometry(.008,.008,.06,8),frameM);pt.position.set(sd*(BEDW/2+.012),TOP+.005,z);scene.add(pt);});
+    const lg=new THREE.Mesh(new THREE.CylinderGeometry(.02,.02,.32,10),frameM);lg.position.set(sd*BEDW*.3,TOP-.24,0);scene.add(lg);});
   const pillow=new THREE.Mesh(new THREE.SphereGeometry(1,32,16),new THREE.MeshStandardMaterial({color:0xf6f7f6,roughness:.9}));
   pillow.scale.set(.34,.06,.16);pillow.position.set(0,-size.z/2+.02,-H/2+.17);pillow.receiveShadow=true;scene.add(pillow);
   // sábana clara en la mitad de los pies: ahí apoya Victoria las plantas
-  const sheet=new THREE.Mesh(new THREE.BoxGeometry(size.x*1.52,0.004,H*.5),new THREE.MeshStandardMaterial({color:0xf3f6f4,roughness:.92}));
-  sheet.position.set(0,-size.z/2-0.002,H*.28);sheet.receiveShadow=true;scene.add(sheet);
+  const sheet=new THREE.Mesh(new THREE.BoxGeometry(BEDW*.87,0.004,H*.26),new THREE.MeshStandardMaterial({color:0xf3f6f4,roughness:.92}));
+  sheet.position.set(0,TOP-FD+.002,zHip+H*.13+.01);sheet.receiveShadow=true;scene.add(sheet);
 
   let W=1,Hs=1;
   const home=()=>{const t=THREE.MathUtils.degToRad(camera.fov/2), portrait=camera.aspect<0.9;
@@ -2010,21 +2031,67 @@ try{
     g.position.copy(g.userData.p0).addScaledVector(g.userData.d,depth*(1-k));
     const pk=push&&x>.3&&x<.75?(x-.3)/.45:x>=.75?1:0;g.userData.pl.position.y=-g.userData.L*.45*(push?pk:0);g.userData.liq.scale.y=1-.9*(push?pk:0);g.userData.liq.position.y=30*u+g.userData.L*.3*(1-.9*(push?pk:0));};
   // mano con guante (palma hacia -y local), para RCP, Leopold y masaje uterino
-  const hand=()=>{const g=new THREE.Group();const p=new THREE.Mesh(sph,glove);p.scale.set(20*u,7*u,25*u);p.position.y=6*u;g.add(p);
-    for(let i=0;i<4;i++){const f=new THREE.Mesh(new THREE.CapsuleGeometry(3.2*u,18*u,4,8),glove);f.rotation.x=Math.PI/2;f.position.set(-9*u+i*6*u,5*u,30*u-Math.abs(i-1.5)*2*u);g.add(f);}
-    const th=new THREE.Mesh(new THREE.CapsuleGeometry(3.4*u,14*u,4,8),glove);th.rotation.set(Math.PI/2,0,.9);th.position.set(-20*u,6*u,8*u);g.add(th);
+  const hand=(curl=.25)=>{const g=new THREE.Group();const p=new THREE.Mesh(sph,glove);p.scale.set(20*u,7*u,24*u);p.position.set(0,6*u,2*u);g.add(p);
+    [[-9,24,11,8],[-3,26.5,13,9],[3,26,12.5,9],[9,23,9.5,7]].forEach(([x,z0,l1,l2])=>{const B0=V3(x*u,6*u,z0*u);let pt=B0;
+      [[l1*u,3.1*u,curl*.55],[l2*u,2.8*u,curl*1.35]].forEach(([L,rad,a])=>{const d=V3(0,Math.sin(a),Math.cos(a));const c=new THREE.Mesh(new THREE.CapsuleGeometry(rad,L,4,8),glove);c.rotation.x=Math.PI/2-a;c.position.copy(pt).addScaledVector(d,L/2);g.add(c);
+        const k=new THREE.Mesh(sph,glove);k.scale.setScalar(rad*1.05);pt=pt.clone().addScaledVector(d,L);k.position.copy(pt);g.add(k);});});
+    const th=new THREE.Mesh(new THREE.CapsuleGeometry(3.4*u,14*u,4,8),glove);th.rotation.set(Math.PI/2-curl*.6,0,.9);th.position.set(-20*u,6*u+curl*3*u,8*u);g.add(th);
+    const cuff=new THREE.Mesh(new THREE.TorusGeometry(10*u,2*u,8,20),glove);cuff.position.set(0,9*u,-16*u);g.add(cuff);
     const wr=cyl(9*u,10*u,40*u,sleeve,16);wr.rotation.x=Math.PI/2;wr.position.set(0,9*u,-36*u);g.add(wr);return g;};
   // franja elástica que abraza el frente del vientre a la altura py
   const strap=(py,col=0xe9eef2,from=290,to=510)=>{const pts=[];for(let x=from;x<=to;x+=10){const h=hitF(x,py);if(h)pts.push(h.p.clone().addScaledVector(h.n,2*u));}
     if(pts.length<3)return null;const m=new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts),60,3.2*u,6),new THREE.MeshStandardMaterial({color:col,roughness:.8}));m.scale.z=1;fxL.add(m);return m;};
   // vista de rayos X: Victoria translúcida para ver al bebé por dentro
   const ghost=k=>{if(LEG&&LEG.mats)LEG.mats.forEach(m=>{m.transparent=k<1;m.opacity=k<1?Math.min(k,.25):1;m.depthWrite=k>=1;m.needsUpdate=true;});MATS.forEach(m=>{m.transparent=k<1;m.opacity=k;m.depthWrite=k>=1;m.needsUpdate=true;});det.visible=k>=1;};
-  const uterus=(op=.22)=>{const s=section(400,395);if(!s)return null;const m=new THREE.Mesh(sph,new THREE.MeshStandardMaterial({color:0xd9667a,transparent:true,opacity:op,roughness:.5,depthWrite:false,side:THREE.DoubleSide}));
-    m.position.copy(s.c).add(V3(0,0,s.r*.1));m.scale.set(86*u,72*u,s.r*.95);m.renderOrder=1;fxL.add(m);m.userData.s0=m.scale.clone();m.userData.c0=m.material.color.clone();
-    // contracción: el útero se endurece (más chico y más oscuro) y vuelve
-    m.userData.contract=k=>{m.scale.copy(m.userData.s0).multiplyScalar(1-.07*k);m.material.color.copy(m.userData.c0).lerp(new THREE.Color(0xa8304a),.6*k);m.material.opacity=op*(1+1.4*k);};return m;};
-  const pelvisRing=()=>{const s=section(400,478);if(!s)return null;const m=new THREE.Mesh(new THREE.TorusGeometry(52*u,7*u,10,40),new THREE.MeshStandardMaterial({color:0xefe6d2,roughness:.6,transparent:true,opacity:.7}));
-    m.position.copy(s.c).add(V3(0,0,s.r*.1));m.rotation.x=Math.PI/2-.55;fxL.add(m);return m;};
+  // útero en forma de pera (fondo ancho arriba, cuello angosto hacia la pelvis) que se endurece con cada contracción
+  const pearGeo=new THREE.LatheGeometry([[0,1],[.5,.97],[.82,.84],[.97,.55],[1,.18],[.92,-.22],[.74,-.56],[.5,-.82],[.33,-.96],[.27,-1.1],[0,-1.12]].map(([r,y])=>new THREE.Vector2(r,y)),48);
+  const uterus=(op=.22)=>{const s=section(400,395);if(!s)return null;const m=new THREE.Mesh(pearGeo,new THREE.MeshStandardMaterial({color:0xd9667a,transparent:true,opacity:op,roughness:.5,depthWrite:false,side:THREE.DoubleSide}));
+    m.position.copy(s.c).add(V3(0,8*u,s.r*.1));m.scale.set(86*u,78*u,s.r*.95);m.renderOrder=1;fxL.add(m);m.userData.s0=m.scale.clone();m.userData.c0=m.material.color.clone();
+    // contracción: el útero se endurece (más chico y más oscuro) y el vientre de Victoria se levanta un poco
+    m.userData.contract=k=>{m.scale.copy(m.userData.s0).multiplyScalar(1-.07*k);m.material.color.copy(m.userData.c0).lerp(new THREE.Color(0xa8304a),.6*k);m.material.opacity=op*(1+1.4*k);if(LEG)LEG.set({belly:k});};return m;};
+  // pelvis ósea en rayos X: alas ilíacas, sacro, sínfisis y ramas del pubis, espinas ciáticas y el estrecho superior
+  const boneM=()=>new THREE.MeshStandardMaterial({color:0xefe6d2,roughness:.6,transparent:true,opacity:.78});
+  const pelvisRing=()=>{const s=section(400,478);if(!s)return null;const g=new THREE.Group();g.position.copy(s.c).add(V3(0,0,s.r*.1));fxL.add(g);const r=s.r;
+    const ring=new THREE.Mesh(new THREE.TorusGeometry(48*u,4.5*u,10,48),boneM());ring.rotation.x=Math.PI/2-.55;g.add(ring);
+    const spines=[];
+    [-1,1].forEach(sd=>{const w=new THREE.Mesh(sph,boneM());w.scale.set(38*u,52*u,9*u);w.position.set(sd*72*u,40*u,-r*.15);w.rotation.set(0,sd*.65,sd*.42);g.add(w);
+      const rami=new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([V3(sd*7*u,-22*u,r*.6),V3(sd*32*u,-38*u,r*.42),V3(sd*50*u,-34*u,r*.05),V3(sd*58*u,0,-r*.1)]),24,6*u,8),boneM());g.add(rami);
+      const sp=new THREE.Mesh(new THREE.ConeGeometry(5*u,17*u,10),boneM());sp.position.set(sd*40*u,-10*u,-r*.18);sp.rotation.z=sd*Math.PI/2;g.add(sp);spines.push(sp);});
+    const sac=new THREE.Mesh(new THREE.CylinderGeometry(22*u,6*u,80*u,5),boneM());sac.position.set(0,8*u,-r*.72);sac.rotation.x=-.45;g.add(sac);
+    const sym=new THREE.Mesh(sph,boneM());sym.scale.set(12*u,20*u,9*u);sym.position.set(0,-20*u,r*.62);g.add(sym);
+    g.userData.spines=spines;return g;};
+  // planos de Hodge sobre el trayecto del parto: I (estrecho superior), II, III (espinas ciáticas) y IV (salida)
+  const hodge=path=>{const D=[.22,.3,.38,.46],N=['I','II','III','IV'];return D.map((d,i)=>{const p=path.getPointAt(d),t=path.getTangentAt(d);
+    const m=new THREE.Mesh(new THREE.CircleGeometry(46*u,40),new THREE.MeshBasicMaterial({color:0x2fb3a0,transparent:true,opacity:.1,side:THREE.DoubleSide,depthWrite:false}));
+    m.position.copy(p);m.quaternion.setFromUnitVectors(V3(0,0,1),t);fxL.add(m);
+    const tx=canvasTex(96,64,(x,w,h)=>{x.font='700 40px system-ui,sans-serif';x.fillStyle='#0f6b5e';x.textAlign='center';x.textBaseline='middle';x.fillText(N[i],w/2,h/2);});
+    const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:tx,depthTest:false,transparent:true}));sp.scale.set(22*u,15*u,1);sp.position.copy(p).add(V3(58*u,0,0));sp.renderOrder=9;fxL.add(sp);
+    return {d,m,sp};});};
+  // instrumental obstétrico hecho con three.js (marco de pie: el instrumento queda acostado sobre el plano xy)
+  const steel=new THREE.MeshStandardMaterial({color:0xcfd5da,metalness:.85,roughness:.25});
+  const cordClamp=()=>{const g=new THREE.Group(),pm=new THREE.MeshStandardMaterial({color:0x2f7fd8,roughness:.4});
+    const a=new THREE.Mesh(new THREE.BoxGeometry(4*u,26*u,4*u),pm),b=a.clone();a.position.set(-2.4*u,0,0);b.position.set(2.4*u,0,0);
+    const hinge=new THREE.Mesh(new THREE.TorusGeometry(5*u,1.6*u,8,16,Math.PI),pm);hinge.position.y=13*u;g.add(a,b,hinge);return g;};
+  const scissors=()=>{const g=new THREE.Group(),bl=[];[-1,1].forEach(sd=>{const h=new THREE.Group();const blade=new THREE.Mesh(new THREE.CylinderGeometry(.6*u,2.6*u,40*u,4),steel);blade.scale.z=.35;blade.position.y=20*u;
+      const shank=new THREE.Mesh(new THREE.BoxGeometry(2.6*u,28*u,1.4*u),steel);shank.position.y=-14*u;const ring=new THREE.Mesh(new THREE.TorusGeometry(6*u,1.3*u,8,20),steel);ring.position.set(sd*5*u,-32*u,0);
+      h.add(blade,shank,ring);g.add(h);bl.push({h,sd});});g.userData.open=k=>bl.forEach(({h,sd})=>h.rotation.z=sd*.25*k);return g;};
+  const vacuum=()=>{const g=new THREE.Group(),sil=new THREE.MeshStandardMaterial({color:0x6aa9e0,roughness:.45,transparent:true,opacity:.92});
+    const cup=new THREE.Mesh(new THREE.SphereGeometry(26*u,28,12,0,Math.PI*2,0,Math.PI/2),sil);cup.material.side=THREE.DoubleSide;cup.rotation.x=-Math.PI/2;g.add(cup);
+    const stem=cyl(3*u,3*u,70*u,new THREE.MeshStandardMaterial({color:0x8a949c}),12);stem.rotation.x=Math.PI/2;stem.position.z=-48*u;g.add(stem);
+    const hd=cyl(5*u,5*u,40*u,new THREE.MeshStandardMaterial({color:0x5c666e,roughness:.5}),12);hd.rotation.z=Math.PI/2;hd.position.z=-84*u;g.add(hd);return g;};
+  const forceps=()=>{const g=new THREE.Group();[-1,1].forEach(sd=>{const c=new THREE.CatmullRomCurve3([V3(sd*3*u,-70*u,0),V3(sd*4*u,-20*u,0),V3(sd*18*u,20*u,4*u),V3(sd*20*u,55*u,10*u),V3(sd*8*u,85*u,16*u)]);
+      g.add(new THREE.Mesh(new THREE.TubeGeometry(c,40,2.2*u,8),steel));const hd=new THREE.Mesh(new THREE.BoxGeometry(6*u,30*u,4*u),steel);hd.position.set(sd*4*u,-82*u,0);g.add(hd);});return g;};
+  // mesa de instrumental al lado de la sección de pies
+  const tray=()=>{const g=new THREE.Group();g.position.set(BEDW/2+.17,H/2-760*u,-size.z/2-.004+.06);fxL.add(g);
+    const top=new THREE.Mesh(new THREE.BoxGeometry(.3,.42,.012),steel);g.add(top);const cl=new THREE.Mesh(new THREE.BoxGeometry(.28,.4,.003),new THREE.MeshStandardMaterial({color:0x3f86a8,roughness:.9}));cl.position.z=.008;g.add(cl);
+    const leg=cyl(.012,.012,.5,steel,10);leg.rotation.x=Math.PI/2;leg.position.z=-.25;g.add(leg);
+    const f=forceps();f.position.set(-.07,.02,.02);f.scale.setScalar(.9);g.add(f);const v=vacuum();v.position.set(.07,.08,.04);v.rotation.x=Math.PI/2;v.scale.setScalar(.9);g.add(v);
+    const cc=cordClamp();cc.position.set(.1,-.13,.016);cc.rotation.z=1.2;g.add(cc);const sc=scissors();sc.position.set(-.06,-.13,.016);sc.rotation.z=.4;g.add(sc);return g;};
+  // charco de sangre que crece sobre la sábana
+  const bloodTex=canvasTex(256,256,(x,w,h)=>{const g=x.createRadialGradient(w/2,h/2,4,w/2,h/2,w/2);g.addColorStop(0,'rgba(110,8,12,.95)');g.addColorStop(.55,'rgba(150,16,20,.85)');g.addColorStop(.85,'rgba(170,30,30,.35)');g.addColorStop(1,'rgba(170,30,30,0)');x.fillStyle=g;x.beginPath();
+    for(let i=0;i<=40;i++){const a=i/40*Math.PI*2,rr=w/2*(.82+.18*Math.sin(a*5)*Math.cos(a*3));x.lineTo(w/2+Math.cos(a)*rr,h/2+Math.sin(a)*rr);}x.fill();});
+  const pool=(y,z)=>{const m=new THREE.Mesh(new THREE.CircleGeometry(1,48),new THREE.MeshStandardMaterial({map:bloodTex,transparent:true,depthWrite:false,roughness:.25,polygonOffset:true,polygonOffsetFactor:-2}));
+    m.position.set(0,y,z);m.renderOrder=2;fxL.add(m);return m;};
   // bebé de Meshy: el origen del grupo queda en el centro de la cabeza
   // Esqueleto del bebé: el modelo de Meshy viene sin huesos, así que se le arma uno (tronco, cabeza, brazos y piernas)
   // con pesos suaves calculados por zonas de la vista frontal (px de 800×1000, como los puntos de Victoria).
@@ -2196,14 +2263,25 @@ try{
         if(b&&s){const k=smooth((x-.25)/.45);b.position.copy(s.c).lerp(h.p.clone().addScaledVector(h.n,.12),k);
           b.quaternion.setFromEuler(new THREE.Euler(Math.PI*(1-k)-k*.6,0,0));b.userData.alive(t,k>.9?1.4:.4,{curl:.3*(1-k),breathe:k>.9?.5+.5*Math.sin(t*5):0});}};},stop:()=>ghost(1)},
     parto:{z:1.05,dir:V3(0,-.6,1),cap:'Vista de rayos X: con cada contracción el bebé desciende en flexión, rota hacia adelante, extiende la cabeza al coronar, hace la restitución y la rotación externa, salen los hombros y nace. Victoria registra la fuerza de tracción sobre la cabeza.',make:async()=>{
-      ghost(.3);const ut=uterus(.12);pelvisRing();const pe=perine();const b=await babyAt(.24),path=birthPath();if(!b||!path)return null;
+      ghost(.3);const ut=uterus(.12);const pel=pelvisRing();const pe=perine();const b=await babyAt(.24),path=birthPath();if(!b||!path)return null;
+      const PL=hodge(path);let fase=-1;
+      const FASES=[[0,'Encajamiento: la cabeza flexionada entra por el estrecho superior (plano I de Hodge: promontorio y borde superior del pubis).'],
+        [.2,'Descenso: con cada contracción y pujo la cabeza baja por los planos II y III. Victoria levanta la cabeza y los hombros al pujar.'],
+        [.34,'Rotación interna en el plano III (espinas ciáticas, en rojo): el occipucio gira hacia el pubis.'],
+        [.5,'Plano IV y coronamiento: la cabeza se extiende por debajo del pubis y el periné se distiende.'],
+        [.66,'Restitución y rotación externa: la cabeza vuelve a alinearse con los hombros.'],
+        [.8,'Salen el hombro anterior, el posterior y el cuerpo: nace el bebé.']];
       const T=16,seg=[[0,.0],[.12,.08],[.3,.34],[.46,.52],[.58,.6],[.68,.66],[.76,.7],[.86,.8],[.96,1],[1,1]];
       const along=x=>{for(let i=1;i<seg.length;i++)if(x<=seg[i][0]){const [a0,d0]=seg[i-1],[a1,d1]=seg[i];return d0+(d1-d0)*smooth((x-a0)/(a1-a0));}return 1;};
       return t=>{const x=(t%T)/T;
         // contracciones cada ~3 s del ciclo y pujo; el bebé avanza con cada una y retrocede un poco entre ellas
         const cph=(t%3.2)/3.2,con=cph<.55?Math.sin(cph/.55*Math.PI):0,push=x>.15&&x<.86?con:0;
-        if(ut)ut.userData.contract(x<.9?con:0);
+        if(ut)ut.userData.contract(x<.9?con:0);if(LEG)LEG.set({spine:22*push});
+        const f=FASES.reduce((a,q,i)=>x>=q[0]?i:a,0);if(f!==fase){fase=f;cap(FASES[f][1]);}
         let d=along(x);if(x>.1&&x<.66)d+=.012*push-.01;
+        // plano de Hodge en el que está la cabeza
+        let near=-1,bd=.05;PL.forEach((q,i)=>{const e=Math.abs(q.d-d);if(e<bd){bd=e;near=i;}});PL.forEach((q,i)=>{q.m.material.opacity=i===near?.38:.08;q.sp.material.opacity=i===near?1:.45;});
+        if(pel)pel.userData.spines.forEach(m=>m.material.color.setHex(near===2?0xd23c3c:0xefe6d2));
         b.position.copy(path.getPointAt(THREE.MathUtils.clamp(d,0,1)));
         // rotación interna (OIIA/OIDA → occipito anterior), externa al final
         const rot=Math.PI/2*(1-smooth((x-.3)/.22))-Math.PI/2*smooth((x-.76)/.08);
@@ -2214,7 +2292,7 @@ try{
         fetalRot(b,rot,.15*smooth((x-.58)/.1)+.25*body);
         b.userData.alive(t,x<.12?1:x>.88?1.3:.25,{head,turn,curl:.35*(1-body),armR:-.2*(1-body),armL:-.2*(1-body),breathe:body*(.5+.5*Math.sin(t*6))});
         if(pe)pe.open(x<.5?0:x<.62?smooth((x-.5)/.1):x<.88?1:1-smooth((x-.9)/.08));
-        if(b.userData.mats)b.userData.mats.forEach(m=>m.color&&m.color.setRGB(1,1-.12*body*Math.max(0,Math.sin(t*2)),1));};},stop:()=>ghost(1)},
+        if(b.userData.mats)b.userData.mats.forEach(m=>m.color&&m.color.setRGB(1,1-.12*body*Math.max(0,Math.sin(t*2)),1));};},stop:()=>{ghost(1);if(LEG)LEG.set({spine:0,belly:0});}},
     distocia:{z:1.7,dir:V3(.85,-.2,1),cap:'Distocia de hombros: la cabeza sale y se retrae (signo de tortuga). Victoria detecta la maniobra de McRoberts, la presión suprapúbica y el tornillo de Woods.',make:async()=>{
       ghost(.3);const ut=uterus(.12);pelvisRing();const pe=perine();const b=await babyAt(.24),path=birthPath();if(!b||!path)return null;
       const h=hitF(420,452),hd=hand();if(h){hd.position.copy(h.p).addScaledVector(h.n,3*u);hd.quaternion.copy(basis(h.n,V3(0,1,0)));hd.rotateX(Math.PI);fxL.add(hd);hd.visible=false;}
@@ -2231,13 +2309,13 @@ try{
         b.position.copy(path.getPointAt(Math.min(1,d)));
         // Woods: el bebé gira con los hombros; después, rotación externa normal
         const woods=smooth((x-.64)/.14);fetalRot(b,-Math.PI/2*smooth((x-.8)/.08)+.9*woods*(1-smooth((x-.82)/.1)),.25*smooth((x-.08)/.1));
-        const cph=(t%3)/3,con=cph<.5?Math.sin(cph/.5*Math.PI):0;if(ut)ut.userData.contract(con);
+        const cph=(t%3)/3,con=cph<.5?Math.sin(cph/.5*Math.PI):0;if(ut)ut.userData.contract(con);if(LEG)LEG.set({spine:x<.24?14*con:0});
         const stuck=x>.12&&x<.8;b.userData.alive(t,stuck?.15:x>.86?1.3:.5,{head:-.55*smooth((x-.08)/.06)*(1-smooth((x-.82)/.06)),turn:stuck?.5:0,curl:.35,armR:-.2,armL:-.2});
         // McRoberts con las piernas reales del modelo: hiperflexión de cadera y más abducción, y luego de vuelta a la posición de parto
         if(LEG&&P0){const k=smooth((x-.24)/.08)*(1-smooth((x-.9)/.08));
           LEG.pose({hip:P0.hip+32*k,abd:P0.abd+10*k,ext:P0.ext,knee:P0.knee+22*k,ankle:P0.ankle});}
         if(h){const on=x>.44&&x<.66;hd.visible=on;const k=on?.5+.5*Math.sin(t*4):0;hd.position.copy(p0).addScaledVector(h.n,-8*u*k).add(V3(4*u*k,0,0));}};},
-      stop:()=>{ghost(1);if(LEG&&LEG.P0)LEG.pose(LEG.P0);}},
+      stop:()=>{ghost(1);if(LEG&&LEG.P0){LEG.pose(LEG.P0);LEG.set({spine:0,belly:0});}}},
     hemorragia:{z:.75,dir:V3(0,-.6,1),cap:'Hemorragia vaginal: cuando el bebé llega al descenso programado, el simulador sangra desde el depósito intraparto (hasta 200 ml).',make:()=>{
       ghost(.55);perine();const cr=crotch(),s=section(400,518);if(!s&&!cr)return null;const p=cr?cr.clone().add(V3(0,-.01,.01)):s.c.clone().add(V3(0,-.02,s.r*.3));
       return mkParticles(p,V3(0,-1,.4),0xa31818,{n:26,speed:.1,life:1.4,gravity:V3(0,0,-.05),size:.007,spread:.02});},stop:()=>ghost(1)},
@@ -2247,25 +2325,61 @@ try{
       const clamp=new THREE.Mesh(new THREE.BoxGeometry(14*u,4*u,30*u),new THREE.MeshStandardMaterial({color:0x2f7fd8}));fxL.add(clamp);
       return t=>{const x=(t%7)/7,d=.15+.8*smooth(x/.8);if(ut)ut.userData.contract(Math.max(0,Math.sin(t*2)));g.position.copy(path.getPointAt(d));g.rotation.set(Math.PI/2*(1-x),x*2,0);clamp.position.copy(path.getPointAt(Math.min(1,d+.06)));};},stop:()=>ghost(1)},
     hpp:{z:.9,cap:'Hemorragia posparto: útero blando (atonía) que se programa en porcentaje y sangra hasta 1 litro; el masaje del fondo, el supositorio o el balón de taponamiento hacen que baje el sangrado.',make:()=>{
-      ghost(.6);const ut=uterus(.25);const hd=hand();fxL.add(hd);const h=hitF(400,350);
+      ghost(.6);const ut=uterus(.25);const hd=hand(.35);fxL.add(hd);const h=hitF(400,350);const path=birthPath();const fist=hand(1.5);fxL.add(fist);fist.visible=false;
+      const cr=crotch(),pl=pool(cr?cr.y-.04:H/2-605*u,-size.z/2-.002);let fase=-1;
+      const FASES=[[0,'Atonía: el útero está blando y crecido, y la sangre se junta en la sábana.'],[.25,'Masaje del fondo uterino con una mano sobre el abdomen.'],
+        [.42,'Masaje bimanual: un puño en el fondo de saco anterior de la vagina y la otra mano comprime el útero desde afuera.'],[.75,'El útero se contrae y el sangrado disminuye. Sigue con oxitocina, ácido tranexámico y la búsqueda de las 4 T.']];
       const s=section(400,518);const bl=s?mkParticles(s.c.clone().add(V3(0,-.02,s.r*.3)),V3(0,-1,.4),0xa31818,{n:26,speed:.1,life:1.4,gravity:V3(0,0,-.05),size:.007}):null;
       return t=>{const x=(t%10)/10,mass=x>.25&&x<.8;if(h){hd.position.copy(h.p).addScaledVector(h.n,4*u).add(mass?V3(Math.cos(t*4)*18*u,Math.sin(t*4)*12*u,0):V3());hd.quaternion.copy(basis(h.n,V3(0,1,0)));hd.rotateX(Math.PI);}
         const firm=smooth((x-.3)/.4);if(ut){const k=1-.25*firm;ut.scale.set(92*u*k,108*u*k,ut.scale.z);ut.material.color.setHex(firm>.5?0xb8455a:0xe58a9a);}
-        if(bl){bl(t);bl.meshes.forEach(m=>m.visible=x<.55||Math.random()<.15);}};},stop:()=>ghost(1)},
+        if(bl){bl(t);bl.meshes.forEach(m=>m.visible=x<.55||Math.random()<.15);}
+        const f=FASES.reduce((a,q,i)=>x>=q[0]?i:a,0);if(f!==fase){fase=f;cap(FASES[f][1]);}
+        pl.scale.setScalar(.02+.12*smooth(x/.6));pl.material.opacity=x>.96?1-smooth((x-.96)/.04):1;
+        const bi=x>.42&&x<.8;fist.visible=bi&&!!path;if(fist.visible){const q=path.getPointAt(.4),tg=path.getTangentAt(.4).negate();fist.position.copy(q);fist.quaternion.setFromUnitVectors(V3(0,0,1),tg);fist.translateZ(Math.sin(t*4)*4*u);}};},stop:()=>ghost(1)},
     episiotomia:{z:.6,dir:V3(0,-.6,1),cap:'Canal de parto con episiotomía de cuarto grado para practicar la reparación; se cambia por el canal sano de HPP con sus broches.',make:()=>{
       ghost(.45);const pe=perine();if(!pe)return null;pe.open(.15);
       // desgarro de 4.º grado: del introito por la línea media del periné hasta el ano
       const ln=new THREE.Mesh(new THREE.CapsuleGeometry(1.8*u,1,4,8),new THREE.MeshStandardMaterial({color:0x9e1c1c,roughness:.35}));ln.rotation.x=Math.PI/2;pe.g.add(ln);
       const r=mkRings(pe.g.position.clone(),V3(0,-1,.2).normalize(),0x7a9a3a,1.6,3,.07);
       return t=>{r(t);const k=Math.min(1,(t%4)/2),L=30*u*k;ln.scale.set(1,1,1);ln.geometry.dispose();ln.geometry=new THREE.CapsuleGeometry(1.8*u,Math.max(.0001,L),4,8);ln.position.set(0,-1.2*u,-2*u-L/2);};},stop:()=>ghost(1)},
-    bebe:{z:.6,cap:'El recién nacido muestra cianosis, llanto, ruidos cardíacos y pulmonares y movimiento de la cabeza durante el tiempo programado. Mientras se carga, la cianosis parpadea en azul.',make:async()=>{
-      const b=await babyAt(.52);if(!b)return null;b.quaternion.identity();b.position.copy(BABY_AT).add(V3(0,.15,0));
-      const mats=b.userData.mats;const pink=new THREE.Color(0xffffff),blue=new THREE.Color(0x8f8cff);
-      const r=mkRings(b.position.clone().add(V3(0,0,.06)),V3(0,0,1),0xffffff,.7,3,.06);
-      return t=>{const x=(t%10)/10,cy=x<.5?smooth(x/.15)*(1-smooth((x-.35)/.15)):0;mats.forEach(m=>m.color&&m.color.copy(pink).lerp(blue,cy*.35));
-        const cry=x>.5;b.rotation.z=Math.sin(t*1.3)*.04;b.userData.alive(t,cry?1.6:.7,{head:cry?-.15:0,breathe:.5+.5*Math.sin(t*(cry?7:4.2))});if(x>.5)r(t);else r(0);};}},
+    bebe:{z:1.9,dir:V3(1,.25,2.2),cap:'El recién nacido muestra cianosis, llanto, ruidos cardíacos y pulmonares y movimiento de la cabeza durante el tiempo programado.',make:async()=>{
+      const b=await babyAt(.52);if(!b)return null;b.quaternion.identity();b.position.copy(BABY_AT).add(V3(0,.15,0));const p0=b.position.clone();
+      tray();perine();const mats=b.userData.mats;const pink=new THREE.Color(0xffffff),blue=new THREE.Color(0x8f8cff);
+      // cordón: del introito al ombligo; se pinza en dos puntos y se corta entre las pinzas
+      const cr=crotch()||V3(0,H/2-600*u,-size.z/2+.02),nav=p0.clone().add(V3(0,-.25,.035)),cordM=new THREE.MeshStandardMaterial({color:0xd9d2e8,roughness:.35});
+      const curve=new THREE.CatmullRomCurve3([cr.clone().add(V3(0,-.01,0)),cr.clone().lerp(nav,.35).add(V3(0,0,-.07)),cr.clone().lerp(nav,.7).add(V3(0,0,-.03)),nav]);
+      const part=(a,c)=>new THREE.CatmullRomCurve3([...Array(8)].map((_,k)=>curve.getPointAt(a+(c-a)*k/7)));
+      const cordA=new THREE.Mesh(new THREE.TubeGeometry(part(0,.6),30,4.5*u,8),cordM);fxL.add(cordA);
+      const cb=part(.6,1);cb.points.forEach(q=>q.sub(p0));const cordB=new THREE.Mesh(new THREE.TubeGeometry(cb,24,4.5*u,8),cordM);b.add(cordB);
+      const c1=cordClamp(),c2=cordClamp();c1.position.copy(curve.getPointAt(.52));fxL.add(c1);c2.position.copy(curve.getPointAt(.82)).sub(p0);b.add(c2);[c1,c2].forEach(c=>c.scale.setScalar(.001));
+      const cutP=curve.getPointAt(.6),sc=scissors();sc.scale.setScalar(.9);fxL.add(sc);sc.visible=false;
+      const top=hitF(400,330),tgt=top?top.p.clone().addScaledVector(top.n,.085):p0.clone().add(V3(0,.5,.2));
+      const r=mkRings(tgt.clone().add(V3(0,.06,.03)),V3(0,0,1),0xffffff,.7,3,.06);let fase=-1,cried=false;
+      const FASES=[[0,'Nace el bebé: se coloca entre las piernas de la madre, se seca y se estimula. Al principio está azulado (cianosis).'],
+        [.18,'Pinzamiento tardío del cordón, después de 1 a 3 minutos: una pinza cerca del ombligo y otra hacia la madre.'],
+        [.34,'Se corta el cordón entre las dos pinzas con tijeras.'],
+        [.46,'Contacto piel con piel: el bebé se pone boca abajo sobre el pecho y el abdomen de la madre.'],
+        [.62,'Llora fuerte y se pone rosado: se valora el Apgar al minuto y a los 5 minutos. En Victoria, el bebé de parto (o el Super Tory) muestra estos signos.']];
+      return t=>{const T=18,x=(t%T)/T,f=FASES.reduce((a,q,i)=>x>=q[0]?i:a,0);if(f!==fase){fase=f;cap(FASES[f][1]);if(f===0){cried=false;cordA.visible=cordB.visible=true;}}
+        const cyan=x<.5?1-smooth((x-.3)/.2):0;mats.forEach(m=>m.color&&m.color.copy(pink).lerp(blue,cyan*.38));
+        const k1=smooth((x-.18)/.06);c1.scale.setScalar(Math.max(.001,k1));c2.scale.setScalar(Math.max(.001,smooth((x-.22)/.06)));
+        // tijeras: llegan, cortan y se van
+        const sv=x>.32&&x<.48;sc.visible=sv;if(sv){const k=smooth((x-.32)/.06)*(1-smooth((x-.44)/.04));sc.position.copy(cutP).add(V3(.1*(1-k),0,.05*(1-k)+.012));sc.rotation.set(0,0,Math.PI/2);sc.userData.open(x<.4?.5+.5*Math.sin(t*9):0);}
+        const cut=x>=.4;cordA.scale.setScalar(1);if(cut&&x<.46)cordA.position.set(0,0,-.004*smooth((x-.4)/.06));
+        // al pecho de la madre, boca abajo (piel con piel)
+        const lift=smooth((x-.46)/.14)*(1-smooth((x-.95)/.05));b.position.copy(p0).lerp(tgt,lift).add(V3(0,0,.12*Math.sin(lift*Math.PI)));
+        b.quaternion.setFromAxisAngle(V3(0,1,0),Math.PI*lift);cordA.visible=!(cut&&x>.5);
+        const cry=x>.62;if(cry&&!cried){cried=true;try{window.cryOnce&&cryOnce();}catch(e){}}
+        b.userData.alive(t,cry?1.5:.6,{head:cry?-.15:0,breathe:.5+.5*Math.sin(t*(cry?7:4.2))});if(cry)r(t);else r(0);};}},
   };
-  let animFn=null,animStop=null,anim0=0,tween=null,animToken=0;
+  let animFn=null,animStop=null,anim0=0,tween=null,animToken=0,animT=0,animLast=0,animPaused=false,animSpeed=1;
+  const actl=document.createElement('div');actl.id='animctl';actl.hidden=true;
+  actl.innerHTML='<button data-a="pause" aria-label="Pausar la animación">❚❚</button><button data-a="again" aria-label="Repetir desde el inicio">↺</button><button data-a="slow" aria-pressed="false" aria-label="Cámara lenta">½×</button>';
+  stage.appendChild(actl);{const st=document.createElement('style');st.textContent='#animctl{position:absolute;right:12px;bottom:60px;display:flex;gap:6px;z-index:6}#animctl[hidden]{display:none}#animctl button{font:600 13px var(--f-mono,monospace);min-width:40px;border:1px solid var(--line,#ccd);background:var(--panel,#fff);color:var(--ink,#222);border-radius:999px;padding:7px 10px;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.08)}#animctl button[aria-pressed=true]{background:var(--accent,#1f7a5a);color:#fff;border-color:var(--accent,#1f7a5a)}@media (max-width:700px){#animctl{bottom:92px}}';document.head.appendChild(st);}
+  actl.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a;
+    if(a==='pause'){animPaused=!animPaused;b.textContent=animPaused?'▶':'❚❚';b.setAttribute('aria-label',animPaused?'Seguir la animación':'Pausar la animación');}
+    else if(a==='again'){animT=0;animPaused=false;actl.querySelector('[data-a=pause]').textContent='❚❚';}
+    else if(a==='slow'){animSpeed=animSpeed===1?.5:1;b.setAttribute('aria-pressed',animSpeed!==1);}dirty=true;});
   // los instrumentos y efectos aparecen con un fundido corto
   let fade=null;
   const endFade=()=>{if(!fade)return;fade.ms.forEach((v,m)=>{m.opacity=v.base;m.transparent=v.tr;m.needsUpdate=true;});fade=null;};
@@ -2274,11 +2388,13 @@ try{
   const fadeBusy=()=>!!fade;
   const stepFade=now=>{if(!fade)return;const k=Math.min(1,(now-fade.s)/550),e=k*k*(3-2*k);
     fade.ms.forEach((v,m)=>{if(m.opacity!==v.last)v.base=m.opacity;m.opacity=v.base*e;v.last=m.opacity;});if(k>=1)endFade();};
-  const clearFx=()=>{endFade();if(animStop)animStop();animStop=null;animFn=null;while(fxL.children.length)fxL.remove(fxL.children[0]);caption.hidden=true;ghost(1);};
+  const clearFx=()=>{endFade();if(animStop)animStop();animStop=null;animFn=null;if(LEG)LEG.set({spine:0,belly:0});while(fxL.children.length)fxL.remove(fxL.children[0]);caption.hidden=true;ghost(1);};
   const flyTo=(pos,tgt)=>{tween={p0:camera.position.clone(),t0:controls.target.clone(),p1:pos,t1:tgt,s:performance.now()};};
   const goHome=()=>{const sp=camera.position.clone(),st=controls.target.clone();home();const hp=camera.position.clone(),ht=controls.target.clone();camera.position.copy(sp);controls.target.copy(st);flyTo(hp,ht);};
   // Zoom a una región: centra sus puntos y acerca la cámara sin cambiar el ángulo de vista
-  window.onRegion3D=ids=>{if(!ids||!ids.length){goHome();return;}
+  window.onRegion3D=ids=>{if(animFn&&animFn.quiet&&!(ids&&ids.includes('bebe')))clearFx();if(!ids||!ids.length){goHome();return;}
+    if(ids.includes('bebe')&&!animFn){const tok=++animToken;clearFx();babyAt(.52).then(b=>{if(!b||tok!==animToken)return;b.quaternion.identity();b.position.copy(BABY_AT).add(V3(0,.15,0));fadeIn();
+      const fn=t=>b.userData.alive(t,.6,{breathe:.5+.5*Math.sin(t*4.2)});fn.quiet=true;animFn=fn;animT=0;animLast=0;});}
     const pts=ids.map(id=>anchors[id]).filter(Boolean).map(wp);if(!pts.length)return;
     const c=V3();pts.forEach(p=>c.add(p));c.divideScalar(pts.length);
     let r=H*.12;pts.forEach(p=>r=Math.max(r,p.distanceTo(c)+H*.06));
@@ -2291,14 +2407,15 @@ try{
     const dir=(cfg.dir?cfg.dir.clone().transformDirection(pivot.matrixWorld):wn(a)).add(V3(0,.9,.35)).normalize();
     flyTo(p.clone().addScaledVector(dir,cfg.z*1.6/Math.min(1.25,Math.max(.7,camera.aspect))),p.clone());
     cap('Así se ve en Victoria: '+cfg.cap);
-    const fn=await cfg.make();if(tok!==animToken){return;}fadeIn();animFn=fn;animStop=cfg.stop||null;anim0=performance.now();};
+    const fn=await cfg.make();if(tok!==animToken){return;}fadeIn();animFn=fn;animT=0;animLast=0;animPaused=false;actl.querySelector('[data-a=pause]').textContent='❚❚';animStop=cfg.stop||null;anim0=performance.now();};
   // Casos: el trazado elegido se ve en Victoria (transductores con el latido del caso) o la urgencia del caso con reloj
   let CASE3D=null;
   window.onCase3D=async k=>{const c=CASOS[k];if(!c)return;const id={hppc:'hpp',distoc:'distocia',paro:'rcp'}[k]||'monitoreo';
     await onSelect3D(byId(id),true);CASE3D=c;cap(`${c.t}: ${c.ves}`);};
   const stepAnim=now=>{if(tween){const k=Math.min(1,(now-tween.s)/900),e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;
       camera.position.lerpVectors(tween.p0,tween.p1,e);controls.target.lerpVectors(tween.t0,tween.t1,e);dirty=true;if(k>=1)tween=null;}
-    if(animFn){try{animFn((now-anim0)/1000);}catch(e){console.warn(e);}}stepFade(now);};
+    const showC=!!animFn&&!animFn.quiet;if(actl.hidden===showC)actl.hidden=!showC;
+    if(animFn){const dt=animLast?Math.min(.1,(now-animLast)/1000):0;animLast=now;if(!animPaused)animT+=dt*animSpeed;try{animFn(animT);}catch(e){console.warn(e);}}stepFade(now);};
 
   // ---------- examen y toques sobre el cuerpo
   // El punto tocado se lleva a la pose de pie (copia en reposo) para saber la región y medir la distancia a los sitios.
@@ -2333,7 +2450,7 @@ try{
   // para la respiración y el parpadeo; si la pestaña no se ve, no se dibuja nada.
   let lastDraw=0,slow=0,fAvg=16;
   (function frame(){requestAnimationFrame(frame);if(canvas.hidden||document.hidden)return;const nw=performance.now();
-    const busy=dirty||tween||animFn||fadeBusy()||nw-lastMove<1200;
+    const busy=dirty||tween||(animFn&&!animPaused)||fadeBusy()||nw-lastMove<1200;
     if(!busy&&nw-lastDraw<83)return;
     if(busy&&lastDraw){fAvg=fAvg*.95+Math.min(100,nw-lastDraw)*.05;if(fAvg>30&&PR>1&&++slow>90){PR=Math.max(1,PR-.25);renderer.setPixelRatio(PR);slow=0;fAvg=20;}}
     lastDraw=nw;
