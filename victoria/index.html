@@ -1817,7 +1817,31 @@ try{
   {let body=null;model.updateMatrixWorld(true);const head=model.getObjectByName('cabeza-victoria');
    model.traverse(o=>{if(o.isMesh&&!body){let q=o,inHead=false;while(q){if(q===head)inHead=true;q=q.parent;}if(!inHead)body=o;}});
    if(body){const rel=new THREE.Matrix4().copy(model.matrixWorld).invert().multiply(body.matrixWorld),nm=new THREE.Matrix3().getNormalMatrix(rel);
-    const g0=body.geometry,P=g0.attributes.position,N=g0.attributes.normal,UV=g0.attributes.uv,n=P.count,off=model.position;
+  // tapa los huecos de la malla de Meshy (orillas abiertas): cada hueco se cierra con un abanico del color de su orilla (tela o piel)
+  const fillHoles=(g,map)=>{const P=g.attributes.position,N=g.attributes.normal,UV=g.attributes.uv,n=P.count;if(!g.index||!UV)return g;const I=g.index.array;
+    const wid=new Int32Array(n),km=new Map();for(let i=0;i<n;i++){const k=Math.round(P.getX(i)*1e4)+','+Math.round(P.getY(i)*1e4)+','+Math.round(P.getZ(i)*1e4);let w=km.get(k);if(w===undefined){w=km.size;km.set(k,w);}wid[i]=w;}
+    const rep=new Int32Array(km.size).fill(-1);for(let i=0;i<n;i++)if(rep[wid[i]]<0)rep[wid[i]]=i;
+    const ec=new Map();for(let t=0;t<I.length;t+=3)for(let k=0;k<3;k++){const a=wid[I[t+k]],b=wid[I[t+(k+1)%3]];if(a===b)continue;const key=a<b?a+'_'+b:b+'_'+a;const e=ec.get(key);if(e)e.c++;else ec.set(key,{c:1,a,b,va:I[t+k],vb:I[t+(k+1)%3]});}
+    // orillas dirigidas: el hueco se recorre al revés que el triángulo vecino
+    const nxt=new Map(),vof=new Map();ec.forEach(e=>{if(e.c===1){nxt.set(e.b,e.a);vof.set(e.b,e.vb);}});
+    let pix=null;try{const im=map&&map.image;if(im&&im.width){const c=document.createElement('canvas');c.width=256;c.height=256;const x=c.getContext('2d');x.drawImage(im,0,0,256,256);pix=x.getImageData(0,0,256,256).data;}}catch(e){}
+    const col=(u,v)=>{if(!pix)return null;const X=Math.min(255,Math.max(0,Math.floor(u*256))),Y=Math.min(255,Math.max(0,Math.floor(v*256))),o=(Y*256+X)*4;return [pix[o],pix[o+1],pix[o+2]];};
+    const seen=new Set(),loops=[];nxt.forEach((_,s)=>{if(seen.has(s))return;const L=[];let c=s;while(c!==undefined&&!seen.has(c)&&L.length<400){seen.add(c);L.push(c);c=nxt.get(c);}if(c===s&&L.length>=3&&L.length<=400)loops.push(L);});
+    if(!loops.length)return g;
+    const pos=[],nor=[],uv=[],idx=Array.from(I);let m=n;
+    for(let i=0;i<n;i++){pos.push(P.getX(i),P.getY(i),P.getZ(i));nor.push(N?N.getX(i):0,N?N.getY(i):0,N?N.getZ(i):1);uv.push(UV.getX(i),UV.getY(i));}
+    const src=[];
+    loops.forEach(L=>{const vs=L.map(w=>vof.get(w)??rep[w]);let cx=0,cy=0,cz=0,nx=0,ny=0,nz=0;vs.forEach(v=>{cx+=pos[v*3];cy+=pos[v*3+1];cz+=pos[v*3+2];nx+=nor[v*3];ny+=nor[v*3+1];nz+=nor[v*3+2];});
+      const k=vs.length;cx/=k;cy/=k;cz/=k;const nl=Math.hypot(nx,ny,nz)||1;
+      // color de la orilla: si casi todo es tela azul, se tapa con tela; si no, con piel
+      let best=vs[0],blue=0;const sc=vs.map(v=>{const c=col(uv[v*2],uv[v*2+1]);const b=c?(c[2]-c[0]):0;if(b>55)blue++;return b;});
+      const wantBlue=blue*2>=k;let bs=-1e9;vs.forEach((v,i)=>{const s=wantBlue?sc[i]:-Math.abs(sc[i]+60);if(s>bs){bs=s;best=v;}});const U0=uv[best*2],V0=uv[best*2+1];
+      const base=m;vs.forEach(v=>{pos.push(pos[v*3],pos[v*3+1],pos[v*3+2]);nor.push(nx/nl,ny/nl,nz/nl);uv.push(U0,V0);src.push(v);m++;});
+      pos.push(cx,cy,cz);nor.push(nx/nl,ny/nl,nz/nl);uv.push(U0,V0);src.push(vs[0]);const c=m++;
+      for(let i=0;i<k;i++)idx.push(base+i,base+(i+1)%k,c);});
+    const out=new THREE.BufferGeometry();out.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));out.setAttribute('normal',new THREE.Float32BufferAttribute(nor,3));
+    out.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));out.setIndex(idx);return out;};
+    const g0=fillHoles(body.geometry,body.material.map),P=g0.attributes.position,N=g0.attributes.normal,UV=g0.attributes.uv,n=P.count,off=model.position;
     const pos=new Float32Array(n*3),nor=new Float32Array(n*3),uv=UV?new Float32Array(n*2):null,si=new Uint16Array(n*4),sw=new Float32Array(n*4),q=V3();
     const ss=(e0,e1,x)=>{const k=Math.min(1,Math.max(0,(x-e0)/(e1-e0)));return k*k*(3-2*k);};
     const isAnkle=new Uint8Array(n),PXa=new Float32Array(n),PYa=new Float32Array(n),La=new Float32Array(n);
@@ -2045,6 +2069,7 @@ try{
   const sph=new THREE.SphereGeometry(1,24,16),ringGeo=new THREE.RingGeometry(.8,1,48);
   const mat=(c,o=.85)=>new THREE.MeshBasicMaterial({color:c,transparent:true,opacity:o,depthWrite:false});
   const A=id=>anchors[id]||anchors.rcp;
+  window.__V={camera,controls,A,wp,THREE,mark:()=>{dirty=true;}};
   const onSurf=(g,p,n)=>{g.position.copy(p);g.quaternion.setFromUnitVectors(V3(0,1,0),n);fxL.add(g);return g;};
   const basis=(yAxis,zHint)=>{const y=yAxis.clone().normalize(),x=V3().crossVectors(y,zHint).normalize(),z=V3().crossVectors(x,y);
     return new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(x,y,z));};
