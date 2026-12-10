@@ -1818,7 +1818,7 @@ try{
    model.traverse(o=>{if(o.isMesh&&!body){let q=o,inHead=false;while(q){if(q===head)inHead=true;q=q.parent;}if(!inHead)body=o;}});
    if(body){const rel=new THREE.Matrix4().copy(model.matrixWorld).invert().multiply(body.matrixWorld),nm=new THREE.Matrix3().getNormalMatrix(rel);
   // tapa los huecos de la malla de Meshy (orillas abiertas): cada hueco se cierra con un abanico del color de su orilla (tela o piel)
-  const fillHoles=(g,map)=>{const P=g.attributes.position,N=g.attributes.normal,UV=g.attributes.uv,n=P.count;if(!g.index||!UV)return g;const I=g.index.array;
+  const BIG=[];const fillHoles=(g,map)=>{const P=g.attributes.position,N=g.attributes.normal,UV=g.attributes.uv,n=P.count;if(!g.index||!UV)return g;const I=g.index.array;
     const wid=new Int32Array(n),km=new Map();for(let i=0;i<n;i++){const k=Math.round(P.getX(i)*1e4)+','+Math.round(P.getY(i)*1e4)+','+Math.round(P.getZ(i)*1e4);let w=km.get(k);if(w===undefined){w=km.size;km.set(k,w);}wid[i]=w;}
     const rep=new Int32Array(km.size).fill(-1);for(let i=0;i<n;i++)if(rep[wid[i]]<0)rep[wid[i]]=i;
     const ec=new Map();for(let t=0;t<I.length;t+=3)for(let k=0;k<3;k++){const a=wid[I[t+k]],b=wid[I[t+(k+1)%3]];if(a===b)continue;const key=a<b?a+'_'+b:b+'_'+a;const e=ec.get(key);if(e)e.c++;else ec.set(key,{c:1,a,b,va:I[t+k],vb:I[t+(k+1)%3]});}
@@ -1836,10 +1836,8 @@ try{
       // color de la orilla: si casi todo es tela azul, se tapa con tela; si no, con piel
       let best=vs[0],blue=0;const sc=vs.map(v=>{const c=col(uv[v*2],uv[v*2+1]);const b=c?(c[2]-c[0]):0;if(b>55)blue++;return b;});
       const wantBlue=k<=40&&blue*2>=k;let bs=-1e9;vs.forEach((v,i)=>{const s=wantBlue?sc[i]:-Math.abs(sc[i]+60);if(s>bs){bs=s;best=v;}});const U0=uv[best*2],V0=uv[best*2+1];
-      if(k>40){// orilla larga = la unión con la malla de la cabeza: en vez de tapar, sube una franja de tela por debajo de la blusa de arriba
-        const base=m,UB=uv[best*2],VB=uv[best*2+1];let bu=UB,bv=VB,bb=-1e9;vs.forEach((v,i)=>{if(sc[i]>bb){bb=sc[i];bu=uv[v*2];bv=uv[v*2+1];}});
-        for(const f of [0,1])vs.forEach(v=>{const n0=[nor[v*3],nor[v*3+1],nor[v*3+2]];pos.push(pos[v*3]-n0[0]*.012*f,pos[v*3+1]+.05*f,pos[v*3+2]-n0[2]*.012*f);nor.push(...n0);uv.push(bu,bv);src.push(v);m++;});
-        for(let i=0;i<k;i++){const a0=base+i,a1=base+(i+1)%k,b0=base+k+i,b1=base+k+(i+1)%k;idx.push(a0,a1,b1,a0,b1,b0);}return;}
+      if(k>40){BIG.push(vs);return;}   // la unión con la blusa de la cabeza se cierra con un faldón aparte
+
       const R=k>40?6:2,base=m,ring=r=>base+r*k;   // anillos 0..R-1 y el centro
       for(let r=0;r<R;r++)vs.forEach(v=>{const f=r/R;pos.push(pos[v*3]+(cx-pos[v*3])*f,pos[v*3+1]+(cy-pos[v*3+1])*f,pos[v*3+2]+(cz-pos[v*3+2])*f);nor.push(nx/nl,ny/nl,nz/nl);uv.push(U0,V0);src.push(v);m++;});
       pos.push(cx,cy,cz);nor.push(nx/nl,ny/nl,nz/nl);uv.push(U0,V0);src.push(vs[0]);const c=m++;
@@ -1870,6 +1868,11 @@ try{
       const ws=[ra*(1-S)*(1-bel),L*(1-k)*sR,L*k*(1-a)*sR,L*k*a*sR,L*(1-k)*(1-sR),L*k*(1-a)*(1-sR),L*k*a*(1-sR),ra*S*(1-ch),r*Aw*(px<400?1:0),r*Aw*(px<400?0:1),ra*S*ch,ra*(1-S)*bel];
       const top=ws.map((w,j)=>[w,j]).sort((a,b)=>b[0]-a[0]).slice(0,4),sum=top.reduce((a,b)=>a+b[0],0)||1;
       top.forEach(([w,j],kk)=>{si[i*4+kk]=j;sw[i*4+kk]=w/sum;});}
+    // normales invertidas de Meshy (manchas grises en los brazos): si la normal guardada apunta contra las caras, se usa la de las caras
+    if(N&&g0.index){const I=g0.index.array,fn=new Float32Array(n*3),a=V3(),b=V3(),c=V3();
+      for(let t=0;t<I.length;t+=3){const i0=I[t],i1=I[t+1],i2=I[t+2];a.fromArray(pos,i0*3);b.fromArray(pos,i1*3).sub(a);c.fromArray(pos,i2*3).sub(a);b.cross(c);for(const v of [i0,i1,i2]){fn[v*3]+=b.x;fn[v*3+1]+=b.y;fn[v*3+2]+=b.z;}}
+      let fx=0;for(let i=0;i<n;i++){const x=fn[i*3],y=fn[i*3+1],z=fn[i*3+2],l=Math.hypot(x,y,z);if(!l)continue;if((x*nor[i*3]+y*nor[i*3+1]+z*nor[i*3+2])/l<.1){nor[i*3]=x/l;nor[i*3+1]=y/l;nor[i*3+2]=z/l;fx++;}}
+      if(window.DBG)console.warn('normales corregidas',fx);}
     const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.BufferAttribute(pos,3));if(N)geo.setAttribute('normal',new THREE.BufferAttribute(nor,3));else geo.computeVertexNormals();
     if(uv)geo.setAttribute('uv',new THREE.BufferAttribute(uv,2));if(g0.index)geo.setIndex(g0.index.clone());
     const restGeo=geo.clone();geo.setAttribute('skinIndex',new THREE.BufferAttribute(si,4));geo.setAttribute('skinWeight',new THREE.BufferAttribute(sw,4));
@@ -1898,7 +1901,7 @@ try{
     // la rodilla se ajusta para que la planta quede apoyada sobre la cama
     const bedZ=-size.z/2+.004+off.z*0,footMin=()=>{let m=1e9;const v=V3();for(let i=0;i<n;i+=3)if(isAnkle[i]){v.fromBufferAttribute(geo.attributes.position,i);sk.applyBoneTransform(i,v);m=Math.min(m,v.z+off.z);}return m;};
     // posición de litotomía: caderas flexionadas y separadas, rodillas dobladas y pantorrillas apoyadas en perneras
-    const P0={hip:84,abd:30,ext:12,knee:92,ankle:6,arm:14};
+    const P0={hip:84,abd:30,ext:12,knee:92,ankle:6,arm:0};   // brazos sin girar: al separarlos se veía el costado del torso sin pintar
     // perneras: almohadilla bajo cada pantorrilla y un tubo hasta el riel de la cama; siguen a la pierna y se ocultan si sale de ellas
     const metal=new THREE.MeshStandardMaterial({color:0xb9c0c4,metalness:.75,roughness:.3}),pad=new THREE.MeshStandardMaterial({color:0x2f4f6e,roughness:.7});
     const STIR=[1,4].map(i=>{const g=new THREE.Group(),boot=new THREE.Mesh(new THREE.CapsuleGeometry(.042,1,6,16),pad),pole=new THREE.Mesh(new THREE.CylinderGeometry(.011,.011,1,12),metal),
@@ -1984,6 +1987,35 @@ try{
         // color también suavizado (sin la textura rasgada)
         for(let it=0;it<2;it++){const D=new Float32Array(M*3);for(let i=0;i<M;i++){const d=lap(C,i);D.set(d,i*3);}for(let i=0;i<M*3;i++)C[i]+=.5*D[i];}
         for(let i=0;i<M*3;i++)C[i]=Math.pow(C[i],2.2);   // de sRGB a lineal
+        {const cs=.03,grid=new Map(),kf=(x,y,z)=>Math.floor(x/cs)+','+Math.floor(y/cs)+','+Math.floor(z/cs);
+          for(let i=0;i<n;i++){if(PART[i]>=3)continue;const k=kf(pos[i*3],pos[i*3+1],pos[i*3+2]);let L=grid.get(k);if(!L)grid.set(k,L=[]);L.push(i);}
+          for(let q=0;q<M;q++){const x=P[q*3],y=P[q*3+1],z=P[q*3+2],gx=Math.floor(x/cs),gy=Math.floor(y/cs),gz=Math.floor(z/cs);let best=-1,bd=1e9;
+            for(let r=1;r<=2&&best<0;r++)for(let dx=-r;dx<=r;dx++)for(let dy=-r;dy<=r;dy++)for(let dz=-r;dz<=r;dz++){const L=grid.get((gx+dx)+','+(gy+dy)+','+(gz+dz));if(!L)continue;
+              for(const i of L){const d=(pos[i*3]-x)**2+(pos[i*3+1]-y)**2+(pos[i*3+2]-z)**2;if(d<bd){bd=d;best=i;}}}
+            if(best>=0)for(let k=0;k<4;k++){SI[q*4+k]=si[best*4+k];SW[q*4+k]=sw[best*4+k];}}}
+        // faldón: baja de la orilla de la blusa de la cabeza hasta la blusa nueva, para que no quede una ranura en el pecho
+        try{const hm=[];head&&head.traverse(o=>{if(o.isMesh)hm.push(o);});const hmesh=hm[0];
+          if(hmesh&&hmesh.geometry.index){model.updateMatrixWorld(true);const Mx=new THREE.Matrix4().copy(model.matrixWorld).invert().multiply(hmesh.matrixWorld);
+            const HP=hmesh.geometry.attributes.position,HI=hmesh.geometry.index.array,hk=new Map(),hw=new Int32Array(HP.count),hp=[];
+            for(let i=0;i<HP.count;i++){const v=V3().fromBufferAttribute(HP,i).applyMatrix4(Mx);const k=Math.round(v.x*1e4)+','+Math.round(v.y*1e4)+','+Math.round(v.z*1e4);let w=hk.get(k);if(w===undefined){w=hk.size;hk.set(k,w);hp.push(v);}hw[i]=w;}
+            const he=new Map();for(let t=0;t<HI.length;t+=3)for(let k=0;k<3;k++){const a=hw[HI[t+k]],b=hw[HI[t+(k+1)%3]];if(a===b)continue;const key=a<b?a+'_'+b:b+'_'+a;const e=he.get(key);if(e)e.c++;else he.set(key,{c:1,a,b});}
+            // franja desde la orilla de arriba del cuerpo (debajo de la blusa de la cabeza) hasta la superficie de la blusa de la cabeza: cierra la ranura del pecho
+            const cs=.02,grid=new Map(),kf=(x,y,z)=>Math.floor(x/cs)+','+Math.floor(y/cs)+','+Math.floor(z/cs);
+            hp.forEach((v,i)=>{const k=kf(v.x,v.y,v.z);let L=grid.get(k);if(!L)grid.set(k,L=[]);L.push(i);});
+            const nearH=v=>{const gx=Math.floor(v.x/cs),gy=Math.floor(v.y/cs),gz=Math.floor(v.z/cs);let best=-1,bd=1e9;
+              for(let r=1;r<=4&&best<0;r++)for(let dx=-r;dx<=r;dx++)for(let dy=-r;dy<=r;dy++)for(let dz=-r;dz<=r;dz++){const L=grid.get((gx+dx)+','+(gy+dy)+','+(gz+dz));if(!L)continue;for(const i of L){const d=hp[i].distanceToSquared(v);if(d<bd){bd=d;best=i;}}}
+              return best<0?null:hp[best];};
+            const sp=[],sidx=[];let ne=0;
+            BIG.forEach(vs=>{const base=sp.length/3,k=vs.length,ok=[];
+              vs.forEach(v=>{const b=V3(pos[v*3],pos[v*3+1],pos[v*3+2]),nb=V3(nor[v*3],nor[v*3+1],nor[v*3+2]);const lo=b.clone().addScaledVector(nb,3*u);
+                const h=nearH(b);const good=!!h&&h.distanceTo(b)<.08;const hi=good?h.clone().lerp(b,.08):lo.clone().add(V3(0,.01,0));ok.push(good);
+                sp.push(lo.x,lo.y,lo.z,hi.x,hi.y,hi.z);});
+              // alisa las dos orillas de la franja a lo largo del lazo (sin dientes)
+              for(let it=0;it<14;it++)for(const off2 of [0,3]){const tmp=sp.slice(base*3,(base+k*2)*3);for(let i=0;i<k;i++){const p0=((i+k-1)%k)*6+off2,p1=i*6+off2,p2=((i+1)%k)*6+off2;for(let d=0;d<3;d++)sp[base*3+p1+d]=tmp[p1+d]*.4+(tmp[p0+d]+tmp[p2+d])*.3;}}
+              for(let i=0;i<k;i++){const j=(i+1)%k;if(!ok[i]&&!ok[j])continue;const a0=base+i*2,a1=base+j*2;sidx.push(a0,a1,a1+1,a0,a1+1,a0+1);ne++;}});
+            if(sidx.length){const fg=new THREE.BufferGeometry();fg.setAttribute('position',new THREE.Float32BufferAttribute(sp,3));fg.setIndex(sidx);fg.computeVertexNormals();
+              const fm=new THREE.MeshStandardMaterial({color:new THREE.Color().setRGB(Math.pow(87/255,2.2),Math.pow(110/255,2.2),Math.pow(203/255,2.2)),roughness:.9,side:THREE.DoubleSide});MATS.push(fm);
+              const sk2=new THREE.Mesh(fg,fm);sk2.name='faldon';model.add(sk2);window.__FALDON=sk2;}}}catch(e){console.warn('faldón',e);}
         const sg=new THREE.BufferGeometry();sg.setAttribute('position',new THREE.BufferAttribute(P,3));sg.setAttribute('color',new THREE.BufferAttribute(C,3));sg.setIndex(ind);sg.computeVertexNormals();
         sg.setAttribute('skinIndex',new THREE.BufferAttribute(SI,4));sg.setAttribute('skinWeight',new THREE.BufferAttribute(SW,4));
         const rm=new THREE.MeshStandardMaterial({vertexColors:true,roughness:.9,side:THREE.DoubleSide});
@@ -2130,7 +2162,7 @@ try{
   const sph=new THREE.SphereGeometry(1,24,16),ringGeo=new THREE.RingGeometry(.8,1,48);
   const mat=(c,o=.85)=>new THREE.MeshBasicMaterial({color:c,transparent:true,opacity:o,depthWrite:false});
   const A=id=>anchors[id]||anchors.rcp;
-  window.__V={camera,controls,A,wp,THREE,mark:()=>{dirty=true;}};
+  window.__V={camera,controls,A,wp,THREE,LEG,mark:()=>{dirty=true;}};
   const onSurf=(g,p,n)=>{g.position.copy(p);g.quaternion.setFromUnitVectors(V3(0,1,0),n);fxL.add(g);return g;};
   const basis=(yAxis,zHint)=>{const y=yAxis.clone().normalize(),x=V3().crossVectors(y,zHint).normalize(),z=V3().crossVectors(x,y);
     return new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(x,y,z));};
