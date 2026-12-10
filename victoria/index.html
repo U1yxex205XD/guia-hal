@@ -1897,12 +1897,12 @@ try{
       for(let t=0;t<T;t++)for(let k=0;k<3;k++){pidA[3*t+k]=triP[t];seamA[3*t+k]=(mask[wid[idxA[3*t+k]]]&~(1<<triP[t]))?1:0;}
       gN.setAttribute('partId',new THREE.BufferAttribute(pidA,1));gN.setAttribute('seam',new THREE.BufferAttribute(seamA,1));
       sk.geometry=gN;geo.dispose&&0;}
-    const PU={uPart:{value:[V3(),V3(),V3(),V3(),V3()]},uSeam:{value:.32}};
-    {const bm=sk.material;bm.onBeforeCompile=sh=>{sh.uniforms.uPart=PU.uPart;sh.uniforms.uSeam=PU.uSeam;
+    const PU={uPart:{value:[V3(),V3(),V3(),V3(),V3()]},uSeam:{value:0},uOpen:{value:0}};
+    {const bm=sk.material;bm.side=THREE.DoubleSide;bm.onBeforeCompile=sh=>{sh.uniforms.uPart=PU.uPart;sh.uniforms.uSeam=PU.uSeam;sh.uniforms.uOpen=PU.uOpen;
       sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nattribute float partId;attribute float seam;uniform vec3 uPart[5];varying float vSeam;')
         .replace('#include <skinning_vertex>','#include <skinning_vertex>\ntransformed+=uPart[int(partId+.5)];vSeam=seam;');
-      sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nvarying float vSeam;uniform float uSeam;')
-        .replace('#include <map_fragment>','#include <map_fragment>\ndiffuseColor.rgb*=1.-uSeam*smoothstep(.55,1.,vSeam);if(!gl_FrontFacing)diffuseColor.rgb*=.4;');};
+      sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nvarying float vSeam;uniform float uSeam;uniform float uOpen;')
+        .replace('#include <map_fragment>','#include <map_fragment>\ndiffuseColor.rgb*=1.-uSeam*smoothstep(.55,1.,vSeam);if(!gl_FrontFacing)diffuseColor.rgb*=mix(.8,.4,uOpen);');};
       bm.customProgramCacheKey=()=>'vic-piezas';bm.needsUpdate=true;}
     LEG={sk,pose:poseL,P0,restGeo,off,mats:[metal,pad],set:setU,spineBone:B[7],PU,B,ix:idxA};
    }else HIT.push(model);}
@@ -2560,12 +2560,12 @@ try{
     if(pts.length<20)return null;const m=new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts,true),128,3.2*u,8,true),KM.metal);m.castShadow=true;return m;};
   // separa las piezas del cuerpo (0 = armado, 1 = separado) y mueve con ellas el canal y el cuello
   const partOff=(k,o={})=>{if(!LEG||!LEG.PU)return;const v=LEG.PU.uPart.value,B=LEG.B;
-    v[1].set(0,.04,.26).multiplyScalar(o.cover!=null?o.cover:k);
+    v[1].set(0,.04,.26).multiplyScalar(o.cover!=null?o.cover:k);if(SEAMLINE)SEAMLINE.visible=v[1].lengthSq()<1e-6;
     if(o.canal)v[2].copy(o.canal);else v[2].set(0,-.3,.05).multiplyScalar(k);
     [[3,2,3,-1],[4,5,6,1]].forEach(([p,kn,an,sd])=>{if(!k){v[p].set(0,0,0);return;}const a=LEG.sk.worldToLocal(B[an].getWorldPosition(V3())),b=LEG.sk.worldToLocal(B[kn].getWorldPosition(V3()));
       v[p].copy(a.sub(b).normalize().multiplyScalar(.2)).add(V3(sd*.05,0,0)).multiplyScalar(k);});dirty=true;};
   // botón Piezas: Victoria se separa en sus partes, con nombre, y se vuelve a armar
-  let PZ=null;
+  let PZ=null,SEAMLINE=null;
   const pzLabel=(t)=>{const tx=canvasTex(512,96,(x,w,h)=>{x.font='600 40px system-ui,sans-serif';const tw=x.measureText(t).width+44;x.fillStyle='rgba(255,255,255,.94)';x.strokeStyle='#1f7a5a';x.lineWidth=4;
       x.beginPath();x.roundRect((w-tw)/2,10,tw,h-20,30);x.fill();x.stroke();x.fillStyle='#163b30';x.textAlign='center';x.textBaseline='middle';x.fillText(t,w/2,h/2+2);});
     const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:tx,depthTest:false,transparent:true}));sp.scale.set(.32,.06,1);sp.renderOrder=10;return sp;};
@@ -2587,7 +2587,7 @@ try{
       PZ={g,K,lab,collars,k:0,to:1};const tg=C[0].clone().lerp(C[2],.85).applyMatrix4(pivot.matrixWorld);flyTo(tg.clone().add(V3(.9,.75,.55).normalize().multiplyScalar(H*1.5)),tg);}
     else if(PZ){PZ.to=on?1:0;if(!on)goHome();}dirty=true;};
   const stepPiezas=dt=>{if(!PZ)return false;const d=PZ.to-PZ.k;if(Math.abs(d)<1e-3&&PZ.to===1){return false;}
-    PZ.k+=Math.sign(d)*Math.min(Math.abs(d),dt/0.9);const e=PZ.k*PZ.k*(3-2*PZ.k);partOff(e);
+    PZ.k+=Math.sign(d)*Math.min(Math.abs(d),dt/0.9);const e=PZ.k*PZ.k*(3-2*PZ.k);partOff(e);LEG.PU.uOpen.value=e;
     if(PZ.K)PZ.K.set({canal:e*1.5,cerv:e*1.2,green:0,clear:0,clip:0,u1:e>0?0:1,u2:e>0?0:1});
     (PZ.collars||[]).forEach(o=>o.m.position.copy(o.c).add(LEG.PU.uPart.value[o.p]));
     PZ.lab.forEach(l=>{l.s.position.copy(l.fn(e));l.s.material.opacity=smooth((e-.6)/.3);l.s.visible=e>.6;});
